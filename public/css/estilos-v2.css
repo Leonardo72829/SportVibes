@@ -45,6 +45,7 @@ body.v2 .etiqueta {
 }
 
 body.v2 h1 { font-size: clamp(2.6rem, 5vw, 4.1rem); letter-spacing: -.015em; text-transform: uppercase; }
+body.v2 .hero h1 span { color: #e8edf6; }
 body.v2 h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); text-transform: uppercase; }
 body.v2 h3 { font-size: 1.2rem; }
 body.v2 .texto-suave,
@@ -136,10 +137,20 @@ body.v2 .etiqueta-variante {
   border: 1px solid var(--borde); border-radius: 9px; letter-spacing: .1em;
 }
 body.v2 .etiqueta-variante--esports { color: #dbe3f0; }
-body.v2 .tarjeta-liga__icono { display: grid; place-items: center; overflow: hidden; }
+body.v2 .tarjeta-liga { border-radius: var(--radio); }
+body.v2 .tarjeta-liga:hover { border-color: rgba(255, 255, 255, .3); }
+body.v2 .tarjeta-liga__icono {
+  display: grid; place-items: center; overflow: hidden;
+  width: 64px; height: 64px; border-radius: 14px;
+}
 body.v2 .tarjeta-liga__icono img {
   width: 86%; height: 86%; object-fit: contain;
   filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .35));
+}
+body.v2 .tarjeta__marca {
+  position: absolute; inset: 50% auto auto 50%; z-index: 0;
+  width: 68%; transform: translate(-50%, -50%);
+  opacity: .09; pointer-events: none;
 }
 
 /* Inicio */
@@ -220,6 +231,7 @@ body.v2 .vista-previa__lienzo {
   background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .07), transparent 58%), #101829;
 }
 body.v2 .vista-previa__lienzo img { width: 92%; height: 92%; object-fit: contain; z-index: 1; }
+body.v2 .vista-previa__lienzo .etiqueta-variante { display: none; }
 body.v2 .vista-previa__nombre,
 body.v2 .vista-previa__dorsal {
   position: absolute; z-index: 2; color: #f6f8fc; font-family: 'Barlow Condensed', system-ui, sans-serif;
