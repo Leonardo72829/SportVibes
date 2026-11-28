@@ -80,11 +80,13 @@ TEMA_V2=1
 
 Con `TEMA_V2=1` se cargan `public/css/estilos-v2.css`, `public/js/app-v2.js`, la tipografía local de `public/fonts/`, las plantillas de `app/views/v2/` y las copias normalizadas de `public/assets/img/v2/`. Con `TEMA_V2=0` (valor por defecto, el de `.env.example`) la salida HTML de `/`, `/catalogo`, `/producto/1`, `/carrito` y `/checkout` es idéntica a la del diseño original. No hace falta reiniciar el servidor: basta con editar `.env` y recargar la página.
 
+La portada v2 muestra una playera protagonista de gran formato que rota cada 4 segundos (se detiene al pasar el cursor y con `prefers-reduced-motion`), tres playeras secundarias, una demostración de personalización en vivo, una franja de ligas en marquesina y la sección «Colección 2026/27». El catálogo v2 filtra por liga mediante chips, mantiene la búsqueda y permite `?orden=precio_asc` o `?orden=precio_desc` (lista blanca en `CatalogoController.php`; cualquier otro valor se ignora). El stock se muestra como «Últimas N piezas», «N disponibles» o «Agotado». En la ficha, la vista previa del nombre y el dorsal se superpone a la imagen principal.
+
 - **Volver al diseño actual:** poner `TEMA_V2=0` o eliminar la línea de `.env`.
 - **Eliminar el tema por completo:** borrar `app/v2/`, `app/views/v2/`, `public/css/estilos-v2.css`, `public/js/app-v2.js`, `public/fonts/` y `public/assets/img/v2/`, y quitar los condicionales de `TEMA_V2` en `app/config/config.php`, `app/core/helpers.php`, `app/views/layout.php` y `.env.example`.
 - **Descartar la prueba sin borrar archivos:** `git checkout main` y `git branch -D rediseno-v2` (después de confirmar que no hay cambios propios que conservar).
 
-La capa v2 no modifica los archivos originales de `estilos.css`, `app.js`, `app/views/` ni `public/assets/img/`. CSRF, roles, PDO, validación del servidor y funcionamiento sin JavaScript se mantienen; solo la vista previa en vivo y el menú desplegable del panel usan el JavaScript nuevo. Las copias v2 se generaron con `php -d extension=gd database/herramientas/normalizar_imagenes.php` y no amplían las tres fotos originales de baja resolución (Liverpool, PSG e Inter).
+La capa v2 no modifica los archivos originales de `estilos.css`, `app.js`, `app/views/` ni `public/assets/img/`. CSRF, roles, PDO, validación del servidor y funcionamiento sin JavaScript se mantienen; solo la vista previa en vivo, la rotación del hero y el menú desplegable del panel usan el JavaScript nuevo. Las copias v2 se generaron con `php -d extension=gd database/herramientas/normalizar_imagenes.php`: todas las prendas se enmarcan al 84 % del lienzo y las tres fotos originales de baja resolución (Liverpool, PSG e Inter) se amplían con Lanczos3 hasta un máximo de 2×; el detalle se lista en `public/assets/img/v2/baja-resolucion.txt` y el proceso no inventa información nueva.
 
 ### Cuentas de demostración
 
