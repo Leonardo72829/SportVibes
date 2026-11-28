@@ -657,3 +657,26 @@ Formato para nuevas entradas:
 - **Artefactos:** `public/css/estilos.css`, `bitacora.md`
 - **Responsable:** Usuario / Agente de IA
 - **Acción derivada:** Publicar el cambio en `main`; pendientes el despliegue en VPS, credenciales SMTP reales y licencias de uso comercial de las imágenes.
+
+### 2026-11-28 15:34 — Capa visual v2 aislada tras interruptor `TEMA_V2`
+
+| # | Hora | Actividad | Resultado |
+|---|---|---|---|
+| 117 | 14:05 | Descartar la prueba previa y restaurar `main` | `estilos.css`, `catalogo.php` y `bitacora.md` vuelven a su estado original; diff guardado fuera del repo |
+| 118 | 14:08 | Crear la rama `rediseno-v2` desde `main` | Sin merge ni push; `main` queda en `3b05a33` |
+| 119 | 14:12 | Verificar sintaxis PHP y capturar base con `TEMA_V2=0` | 53 PHP sin errores; cinco rutas en 200 y HTML base guardado |
+| 120 | 14:20 | Añadir el interruptor `TEMA_V2` y el selector de vistas | `cc2b6e4`; con `0` las cinco rutas siguen idénticas byte a byte |
+| 121 | 14:26 | Normalizar las 21 imágenes para v2 | `cb46221`; 21 WebP de 1000×1000 con alfa y esquinas transparentes |
+| 122 | 14:31 | Añadir tipografía local, CSS y JS del tema | `ef71ef9`; Barlow Condensed 700/800 bajo licencia OFL, sin dependencias externas |
+| 123 | 14:44 | Crear las cinco vistas v2 | `ab1bf72`; catálogo con 21 tarjetas, ficha con vista previa y resumen de carrito corregido solo en v2 |
+| 124 | 15:12 | Probar `TEMA_V2=1` | Cinco rutas en 200, 27 recursos estáticos en 200, 0 imágenes rotas y 0 errores de consola |
+| 125 | 15:31 | Probar carrito → checkout → pago aprobado | Subtotal 2697, envío 99 y total 2796; pago confirmado; base restaurada después |
+| 126 | 15:32 | Verificar CSRF y roles con el tema activo | CSRF inválido 419; cliente 403 en `/admin`, `/inventario` y `/logistica` |
+| 127 | 15:33 | Comprobar responsive en 1366×768 y 390×844 | Cinco rutas sin desplazamiento horizontal ni imágenes rotas en ambos tamaños |
+| 128 | 15:34 | Documentar el interruptor y la reversión | `README.md`, `claude.md` y esta entrada actualizados; sin merge ni push a `main` |
+
+- **Tipo:** interfaz / rediseño aislado / documentación / verificación
+- **Descripción:** El usuario pidió un rediseño visual temporal que no afectara el sitio actual ni `main`. Se restauró la prueba anterior aplicada directamente en `public/css/estilos.css` y `app/views/catalogo.php`, se guardó su diff en la carpeta temporal y se creó `rediseno-v2` desde `main`. La capa se controla con `TEMA_V2`: `.env.example` incluye `TEMA_V2=0`, `app/config/config.php` define la constante con valor por defecto `0` y registra un autoloader que solo con `1` antepone `app/v2/View.php` para elegir `app/views/v2/` cuando existe. `layout.php` añade condicionalmente `class="v2"`, el CSS/JS v2, el SVG de marca, los enlaces del pie y el contador del carrito; `helpers.php` usa las copias normalizadas de `public/assets/img/v2/` con caída a la original. Se generaron 21 WebP de 1000×1000 desde las imágenes originales sin editarlas, con `database/herramientas/normalizar_imagenes.php`; las tres de baja resolución (Liverpool, PSG e Inter) no se ampliaron y se listan en `public/assets/img/v2/baja-resolucion.txt`. La identidad v2 usa Barlow Condensed alojada localmente, paleta oscura con verde neón reservado a botón principal y precio, escenario con sombra para las playeras, tarjetas de liga con imagen, ficha con tallas tipo radio y vista previa en vivo, carrito en tarjetas y checkout con pasos. CSRF, roles, PDO y validación del servidor quedaron intactos; el funcionamiento sin JavaScript se conserva salvo la vista previa y el menú desplegable. Verificación final: `php -l` sin errores; con `TEMA_V2=0` las cinco rutas son byte a byte idénticas a la captura base (comparando hashes con el token CSRF normalizado); con `TEMA_V2=1` hay 21 tarjetas, 27 recursos en 200, flujo de pago correcto, CSRF 419, roles 403 y sin desplazamiento horizontal a 1366×768 ni a 390 px. Se restauró la base SQLite y se borraron los dos `.eml` generados por la prueba para no dejar datos de prueba.
+- **Artefactos:** rama `rediseno-v2`, commits `cc2b6e4`, `cb46221`, `ef71ef9` y `ab1bf72`, `.env.example`, `app/config/config.php`, `app/core/helpers.php`, `app/views/layout.php`, `app/v2/View.php`, `app/views/v2/`, `public/css/estilos-v2.css`, `public/js/app-v2.js`, `public/fonts/`, `public/assets/img/v2/`, `database/herramientas/normalizar_imagenes.php`, `README.md`, `claude.md`, `bitacora.md`
+- **Responsable:** Usuario / Agente de IA
+- **Acción derivada:** El usuario debe revisar y aprobar antes de cualquier merge o push a `main`. Sin corregir: `camiseta-leverkusen-local.png` corresponde a VfB Stuttgart y la imagen de Bayern es modelo 2023/24; baja resolución: Liverpool, PSG e Inter.

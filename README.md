@@ -70,6 +70,22 @@ Abrir `http://127.0.0.1:8000`. `GET /health` devuelve un JSON con el estado de l
 
 Las 21 prendas del catálogo (tres equipos por liga) muestran su playera sobre fondo transparente, guardada en `public/assets/img/` como WebP o PNG con el mismo marco proporcional. Las prendas de fútbol llevan una insignia visible **LOCAL** o **VISITANTE** según `productos.variante`; los tres equipos de Esports (Gen.G, Leviatán y Faze Clan) usan una sola playera con variante `unica` y muestran la insignia **ESPORTS** en la misma esquina inferior derecha. El nombre del archivo se guarda en `productos.imagen`. Las fotos, sus fuentes y la validación de transparencia están documentadas en `docs/FUENTES_IMAGENES.md`; para uso comercial deben sustituirse por imágenes propias o licenciadas.
 
+### Tema visual v2 (prueba temporal y reversible)
+
+El rediseño visual vive en la rama `rediseno-v2` y **no está fusionado en `main`**. Se activa con una sola clave de `.env`:
+
+```ini
+TEMA_V2=1
+```
+
+Con `TEMA_V2=1` se cargan `public/css/estilos-v2.css`, `public/js/app-v2.js`, la tipografía local de `public/fonts/`, las plantillas de `app/views/v2/` y las copias normalizadas de `public/assets/img/v2/`. Con `TEMA_V2=0` (valor por defecto, el de `.env.example`) la salida HTML de `/`, `/catalogo`, `/producto/1`, `/carrito` y `/checkout` es idéntica a la del diseño original. No hace falta reiniciar el servidor: basta con editar `.env` y recargar la página.
+
+- **Volver al diseño actual:** poner `TEMA_V2=0` o eliminar la línea de `.env`.
+- **Eliminar el tema por completo:** borrar `app/v2/`, `app/views/v2/`, `public/css/estilos-v2.css`, `public/js/app-v2.js`, `public/fonts/` y `public/assets/img/v2/`, y quitar los condicionales de `TEMA_V2` en `app/config/config.php`, `app/core/helpers.php`, `app/views/layout.php` y `.env.example`.
+- **Descartar la prueba sin borrar archivos:** `git checkout main` y `git branch -D rediseno-v2` (después de confirmar que no hay cambios propios que conservar).
+
+La capa v2 no modifica los archivos originales de `estilos.css`, `app.js`, `app/views/` ni `public/assets/img/`. CSRF, roles, PDO, validación del servidor y funcionamiento sin JavaScript se mantienen; solo la vista previa en vivo y el menú desplegable del panel usan el JavaScript nuevo. Las copias v2 se generaron con `php -d extension=gd database/herramientas/normalizar_imagenes.php` y no amplían las tres fotos originales de baja resolución (Liverpool, PSG e Inter).
+
 ### Cuentas de demostración
 
 | Rol | Correo | Contraseña |
