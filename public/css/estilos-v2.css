@@ -153,14 +153,18 @@ body.v2 .etiqueta-variante {
   border: 1px solid var(--borde); border-radius: 9px; letter-spacing: .1em;
 }
 body.v2 .etiqueta-variante--esports { color: #dbe3f0; }
-body.v2 .tarjeta-liga { border-radius: var(--radio); }
+body.v2 .tarjeta-liga {
+  flex-direction: column; justify-content: center; text-align: center;
+  gap: .65rem; padding: 1rem .55rem; border-radius: var(--radio);
+  font-size: .88rem; line-height: 1.2;
+}
 body.v2 .tarjeta-liga:hover { border-color: rgba(255, 255, 255, .3); }
 body.v2 .tarjeta-liga__icono {
-  display: grid; place-items: center; overflow: hidden;
-  width: 96px; height: 96px; border-radius: 20px;
+  display: grid; place-items: center; overflow: hidden; flex: 0 0 auto;
+  width: 104px; height: 104px; border-radius: 20px;
 }
 body.v2 .tarjeta-liga__icono img {
-  position: relative; z-index: 1; width: 92%; height: 92%; object-fit: contain;
+  position: relative; z-index: 1; width: 94%; height: 94%; object-fit: contain;
   filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .35));
 }
 body.v2 .tarjeta__marca {
