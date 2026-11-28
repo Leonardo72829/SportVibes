@@ -55,6 +55,63 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Portada: la playera protagonista rota sola, con fundido y pausa al interactuar.
+  const escenario = document.querySelector('[data-hero-escenario]');
+  if (escenario) {
+    const playeras = Array.from(escenario.querySelectorAll('[data-hero-jersey]'));
+    if (playeras.length > 1) {
+      let indice = 0;
+      const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let enPausa = false;
+
+      const mostrar = (siguiente) => {
+        playeras.forEach((img, i) => img.classList.toggle('activo', i === siguiente));
+        escenario.style.setProperty('--color-equipo', playeras[siguiente].dataset.color || '#5aa0ff');
+      };
+
+      escenario.addEventListener('mouseenter', () => { enPausa = true; });
+      escenario.addEventListener('mouseleave', () => { enPausa = false; });
+      escenario.addEventListener('focusin', () => { enPausa = true; });
+      escenario.addEventListener('focusout', () => { enPausa = false; });
+
+      if (!movimientoReducido.matches) {
+        window.setInterval(() => {
+          if (enPausa || document.hidden) {
+            return;
+          }
+          indice = (indice + 1) % playeras.length;
+          mostrar(indice);
+        }, 4000);
+      }
+    }
+
+    // Demostración de personalización sobre la espalda del jersey del hero.
+    const nombreHero = escenario.querySelector('[data-hero-nombre]');
+    const dorsalHero = escenario.querySelector('[data-hero-dorsal]');
+    const vistaNombreHero = escenario.querySelector('[data-hero-vista-nombre]');
+    const vistaDorsalHero = escenario.querySelector('[data-hero-vista-dorsal]');
+
+    const actualizarHero = () => {
+      if (nombreHero && vistaNombreHero) {
+        if (nombreHero.value.length > 12) {
+          nombreHero.value = nombreHero.value.slice(0, 12);
+        }
+        vistaNombreHero.textContent = nombreHero.value.trim() || 'TU NOMBRE';
+      }
+      if (dorsalHero && vistaDorsalHero) {
+        const limpio = dorsalHero.value.replace(/\D/g, '').slice(0, 2);
+        if (dorsalHero.value !== limpio) {
+          dorsalHero.value = limpio;
+        }
+        vistaDorsalHero.textContent = limpio || '00';
+      }
+    };
+
+    nombreHero?.addEventListener('input', actualizarHero);
+    dorsalHero?.addEventListener('input', actualizarHero);
+    actualizarHero();
+  }
+
   // Vista previa en vivo de la personalización; el servidor sigue validando.
   const nombre = document.querySelector('#nombre_personalizado');
   const dorsal = document.querySelector('#dorsal');

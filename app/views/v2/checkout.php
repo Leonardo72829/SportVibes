@@ -80,6 +80,6 @@
     <p><span>Subtotal</span><strong><?= dinero($subtotal) ?></strong></p>
     <p><span>Envío</span><strong><?= dinero($envio) ?></strong></p>
     <p class="resumen__total"><span>Total</span><strong><?= dinero($total) ?></strong></p>
-    <p class="texto-suave">Pago simulado: no se guardan datos de tarjeta (RNF-04).</p>
+    <p class="texto-suave">Pago en línea (modo demo): no se guardan datos de tarjeta (RNF-04).</p>
   </aside>
 </div>
