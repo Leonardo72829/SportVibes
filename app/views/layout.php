@@ -8,6 +8,11 @@ if ($usuarioActual !== null) {
     $fila = Database::uno('SELECT COUNT(*) AS n FROM notificaciones WHERE usuario_id = ? AND leida = 0', [(int) $usuarioActual['id']]);
     $sinLeer = (int) ($fila['n'] ?? 0);
 }
+$carritoV2 = 0;
+if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
+    $filaCarrito = Database::uno('SELECT COALESCE(SUM(cantidad), 0) AS n FROM carrito WHERE usuario_id = ?', [(int) $usuarioActual['id']]);
+    $carritoV2 = (int) ($filaCarrito['n'] ?? 0);
+}
 ?>
 <!doctype html>
 <html lang="es">
@@ -17,14 +22,19 @@ if ($usuarioActual !== null) {
   <meta name="description" content="SportVibes: ropa deportiva y personalizada de fútbol y Esports. Elige tu liga, tu talla y tu dorsal.">
   <title><?= e($titulo !== '' ? $titulo . ' | ' . APP_NAME : APP_NAME) ?></title>
   <link rel="stylesheet" href="<?= url('css/estilos.css') ?>">
+<?php if (TEMA_V2) { ?>
+  <link rel="stylesheet" href="<?= url('css/estilos-v2.css') ?>">
+  <script src="<?= url('js/app-v2.js') ?>" defer></script>
+<?php } ?>
   <script src="<?= url('js/app.js') ?>" defer></script>
 </head>
-<body>
+<body<?= TEMA_V2 ? ' class="v2" data-carrito="' . $carritoV2 . '"' : '' ?>>
   <header class="cabecera">
     <div class="contenedor cabecera__interno">
       <a class="marca" href="<?= url() ?>" aria-label="Ir al inicio de SportVibes">
-        <span class="marca__icono" aria-hidden="true">◆</span> Sport<span>Vibes</span>
-      </a>
+<?php if (TEMA_V2) { ?>        <svg class="marca__svg" viewBox="0 0 190 34" role="img" aria-label="SportVibes"><text x="0" y="26" font-family="Barlow Condensed, system-ui, sans-serif" font-size="30" font-weight="800" fill="currentColor">Sport<tspan fill="#c8d0de">Vibes</tspan></text></svg>
+      <?php } else { ?>        <span class="marca__icono" aria-hidden="true">◆</span> Sport<span>Vibes</span>
+      <?php } ?></a>
 
       <button class="menu-boton" type="button" aria-expanded="false" aria-controls="navegacion" data-menu-boton>
         <span></span><span></span><span></span>
@@ -82,7 +92,7 @@ if ($usuarioActual !== null) {
   <footer class="pie">
     <div class="contenedor pie__interno">
       <p>SportVibes — Ropa deportiva y Esports. Hecho en México.</p>
-      <p><a href="<?= url('health') ?>">Estado del sistema</a> · &copy; <span data-anio><?= date('Y') ?></span></p>
+      <p><a href="<?= url('health') ?>">Estado del sistema</a><?php if (TEMA_V2): ?> · <a href="<?= url('catalogo') ?>">Catálogo</a> · <a href="<?= url('consultas') ?>">Consultas</a> · <a href="<?= url('pedidos') ?>">Mis pedidos</a><?php endif; ?> · &copy; <span data-anio><?= date('Y') ?></span></p>
     </div>
   </footer>
 </body>

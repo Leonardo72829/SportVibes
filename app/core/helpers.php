@@ -131,15 +131,29 @@ function imagen_producto(array $producto): string
 
     // Foto real del club: se guarda en productos.imagen y se sirve desde public/.
     $archivo = basename((string) ($producto['imagen'] ?? ''));
+    $prefijoV2 = '';
     if ($archivo !== '' && $archivo !== '.') {
         $ruta = dirname(__DIR__, 2) . '/public/assets/img/' . $archivo;
+        if (TEMA_V2) {
+            // El tema v2 usa la versión normalizada; si falta, cae a la original.
+            $carpetaV2 = dirname(__DIR__, 2) . '/public/assets/img/v2/';
+            $sinExtension = pathinfo($archivo, PATHINFO_FILENAME);
+            foreach ([$archivo, $sinExtension . '.webp'] as $candidato) {
+                if (is_file($carpetaV2 . $candidato)) {
+                    $archivo = $candidato;
+                    $prefijoV2 = 'v2/';
+                    $ruta = $carpetaV2 . $candidato;
+                    break;
+                }
+            }
+        }
         if (is_file($ruta)) {
             $alt = $unica
                 ? e('Jersey ' . $equipo . ', Esports')
                 : e('Camiseta ' . $equipo . ', versión ' . strtolower($etiqueta));
             $clase = $unica ? 'esports' : ($visitante ? 'visitante' : 'local');
             $html = '<span class="imagen-producto imagen-producto--foto">'
-                . '<img src="' . e(url('assets/img/' . rawurlencode($archivo))) . '" alt="' . $alt . '" loading="lazy">'
+                . '<img src="' . e(url('assets/img/' . $prefijoV2 . rawurlencode($archivo))) . '" alt="' . $alt . '" loading="lazy">'
                 . '<span class="etiqueta-variante etiqueta-variante--' . $clase . '">' . e($etiqueta) . '</span>';
             return $html . '</span>';
         }
