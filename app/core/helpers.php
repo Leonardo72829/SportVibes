@@ -229,3 +229,30 @@ SVG;
 </svg>
 SVG;
 }
+
+/**
+ * Color dominante del equipo para el tema v2. Se usa como foco de fondo y como
+ * tinte de la espalda en las vistas previas. Solo se llama desde las plantillas
+ * de app/views/v2/, por lo que no altera la salida con TEMA_V2=0.
+ */
+function colorEquipoV2(string $texto): string
+{
+    $texto = mb_strtolower($texto);
+    $colores = [
+        'américa' => '#f5d20a', 'america' => '#f5d20a',
+        'cruz azul' => '#1646b8', 'santos laguna' => '#00a550',
+        'liverpool' => '#c8102e', 'aston villa' => '#8fb7dd', 'manchester city' => '#6cabdd',
+        'bayern' => '#d30b2f', 'dortmund' => '#f5d400', 'leverkusen' => '#e32219',
+        'psg' => '#102a63', 'lens' => '#f2c300', 'lyon' => '#e0231a',
+        'inter' => '#0068a8', 'milan' => '#c8102e', 'roma' => '#8e1f2f',
+        'flamengo' => '#d90b1c', 'fluminense' => '#7c1f2e', 'palmeiras' => '#006437',
+        'geng' => '#e8c03b', 'leviatán' => '#e8342b', 'leviatan' => '#e8342b',
+        'faze clan' => '#d8a22b', 'esports' => '#00c8ff',
+    ];
+    foreach ($colores as $clave => $color) {
+        if (str_contains($texto, $clave)) {
+            return $color;
+        }
+    }
+    return '#5aa0ff';
+}

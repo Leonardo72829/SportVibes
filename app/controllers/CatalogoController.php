@@ -31,6 +31,17 @@ final class CatalogoController
             $busqueda = mb_substr($busqueda, 0, 80);
         }
 
+        // Orden opcional por precio. Lista blanca: cualquier otro valor se ignora
+        // y mantiene el orden histórico por identificador.
+        $ordenSolicitado = $_GET['orden'] ?? null;
+        $ordenSolicitado = is_string($ordenSolicitado) ? $ordenSolicitado : '';
+        $ordenes = [
+            'precio_asc' => 'p.precio ASC, p.id ASC',
+            'precio_desc' => 'p.precio DESC, p.id ASC',
+        ];
+        $ordenActivo = isset($ordenes[$ordenSolicitado]) ? $ordenSolicitado : '';
+        $ordenSql = $ordenes[$ordenSolicitado] ?? 'p.id';
+
         $where = ['p.activo = 1'];
         $parametros = [];
         if ($ligaId !== null) {
@@ -50,7 +61,7 @@ final class CatalogoController
              LEFT JOIN inventario i ON i.producto_id = p.id
              WHERE ' . implode(' AND ', $where) . '
              GROUP BY p.id
-             ORDER BY p.id',
+             ORDER BY ' . $ordenSql,
             $parametros
         );
         $ligas = Database::todos('SELECT id, nombre FROM ligas WHERE activa = 1 ORDER BY id');
@@ -60,6 +71,7 @@ final class CatalogoController
             'ligas' => $ligas,
             'liga_activa' => $ligaId,
             'busqueda' => $busqueda,
+            'orden_activo' => $ordenActivo,
         ], 'Catálogo');
     }
 
