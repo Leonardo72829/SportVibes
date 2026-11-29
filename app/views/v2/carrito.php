@@ -5,7 +5,7 @@ $urlImagenItem = static function (array $item): string {
     if ($archivo === '' || $archivo === '.') {
         return '';
     }
-    $base = dirname(__DIR__, 2) . '/public/assets/img/';
+    $base = dirname(__DIR__, 3) . '/public/assets/img/';
     $candidatos = [
         'v2/' . $archivo,
         'v2/' . pathinfo($archivo, PATHINFO_FILENAME) . '.webp',
@@ -24,7 +24,7 @@ $urlImagenItem = static function (array $item): string {
     <p class="etiqueta">Tu selección</p>
     <h1>Mi carrito</h1>
   </div>
-  <a class="enlace" href="<?= url('catalogo') ?>">Seguir comprando →</a>
+  <a class="enlace-secundario" href="<?= url('catalogo') ?>">Seguir comprando →</a>
 </div>
 
 <?php if ($items === []): ?>
@@ -56,18 +56,20 @@ $urlImagenItem = static function (array $item): string {
           <div>
             <p class="precio"><?= dinero($subtotalFila) ?></p>
             <div class="carrito-item__acciones">
-              <form method="post" action="<?= url('carrito/actualizar') ?>" class="formulario-inline">
+              <form method="post" action="<?= url('carrito/actualizar') ?>" class="formulario-inline" data-cantidad-form>
                 <?= csrf_field() ?>
                 <input type="hidden" name="producto_id" value="<?= (int) $item['producto_id'] ?>">
                 <input type="hidden" name="talla_id" value="<?= (int) $item['talla_id'] ?>">
-                <input type="number" name="cantidad" value="<?= (int) $item['cantidad'] ?>" min="0" max="20" aria-label="Cantidad">
-                <button class="boton boton--pequeno boton--claro" type="submit">Actualizar</button>
+                <button class="cantidad-btn" type="button" data-cantidad-menos aria-label="Quitar una unidad de <?= e($item['nombre']) ?>">−</button>
+                <input type="number" name="cantidad" value="<?= (int) $item['cantidad'] ?>" min="0" max="20" inputmode="numeric" aria-label="Cantidad de <?= e($item['nombre']) ?>">
+                <button class="cantidad-btn" type="button" data-cantidad-mas aria-label="Agregar una unidad de <?= e($item['nombre']) ?>">+</button>
+                <button class="boton boton--pequeno boton--claro" type="submit" data-actualizar>Actualizar</button>
               </form>
               <form method="post" action="<?= url('carrito/quitar') ?>" class="formulario-inline" data-confirmar="¿Quitar este artículo del carrito?">
                 <?= csrf_field() ?>
                 <input type="hidden" name="producto_id" value="<?= (int) $item['producto_id'] ?>">
                 <input type="hidden" name="talla_id" value="<?= (int) $item['talla_id'] ?>">
-                <button class="enlace-boton enlace-boton--peligro" type="submit">Quitar</button>
+                <button class="enlace-boton enlace-boton--peligro boton--pequeno" type="submit">Quitar</button>
               </form>
             </div>
           </div>

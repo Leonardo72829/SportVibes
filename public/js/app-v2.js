@@ -1,5 +1,9 @@
 /* SportVibes — complementos del tema v2. Sin frameworks y sin dependencias. */
 
+// Marca la presencia de JS para que el CSS pueda ocultar los controles de
+// respaldo (formularios y botones que deben seguir visibles sin JavaScript).
+document.documentElement.classList.add('v2-js');
+
 document.addEventListener('DOMContentLoaded', () => {
   // Agrupa los enlaces de gestión en un <details> nativo: funciona con teclado.
   const navegacion = document.querySelector('[data-navegacion]');
@@ -24,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Carrito con icono y contador visible para el cliente.
+  // Carrito solo con icono y contador; el texto queda disponible para lectores.
   if (document.body.hasAttribute('data-carrito')) {
     const enlaceCarrito = Array.from(document.querySelectorAll('[data-navegacion] a')).find((enlace) =>
       (enlace.getAttribute('href') || '').endsWith('/carrito')
@@ -32,6 +36,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (enlaceCarrito && !enlaceCarrito.classList.contains('carrito-enlace')) {
       enlaceCarrito.classList.add('carrito-enlace');
+
+      const texto = Array.from(enlaceCarrito.childNodes).find((nodo) =>
+        nodo.nodeType === Node.TEXT_NODE && nodo.textContent.trim() !== ''
+      );
+      if (texto && texto.textContent.trim() === 'Carrito') {
+        const soloLector = document.createElement('span');
+        soloLector.className = 'solo-lector';
+        soloLector.textContent = texto.textContent.trim();
+        texto.replaceWith(soloLector);
+      }
+      enlaceCarrito.setAttribute('aria-label', 'Carrito');
+      enlaceCarrito.setAttribute('title', 'Carrito');
 
       const icono = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       icono.setAttribute('class', 'carrito-icono');
@@ -55,71 +71,110 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Portada: la playera protagonista rota sola, con fundido y pausa al interactuar.
-  const escenario = document.querySelector('[data-hero-escenario]');
-  if (escenario) {
-    const playeras = Array.from(escenario.querySelectorAll('[data-hero-jersey]'));
-    if (playeras.length > 1) {
-      let indice = 0;
-      const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Cantidad del carrito: los botones −/+ envían el mismo formulario que
+  // "Actualizar". Ese botón se oculta con CSS cuando hay JavaScript.
+  document.querySelectorAll('[data-cantidad-form]').forEach((formulario) => {
+    const entrada = formulario.querySelector('input[name="cantidad"]');
+    if (!entrada) {
+      return;
+    }
+
+    const ajustar = (delta) => {
+      const valor = Number.parseInt(entrada.value, 10);
+      const base = Number.isFinite(valor) ? valor : 0;
+      const minimo = Number.parseInt(entrada.min, 10) || 0;
+      const maximo = Number.parseInt(entrada.max, 10) || 20;
+      entrada.value = String(Math.min(maximo, Math.max(minimo, base + delta)));
+      formulario.requestSubmit();
+    };
+
+    formulario.querySelector('[data-cantidad-menos]')?.addEventListener('click', () => ajustar(-1));
+    formulario.querySelector('[data-cantidad-mas]')?.addEventListener('click', () => ajustar(1));
+  });
+
+  // Portada: banner de campañas con fundido, flechas, puntos y pausa al interactuar.
+  const carrusel = document.querySelector('[data-carrusel]');
+  if (carrusel) {
+    carrusel.classList.add('hero-banner--js');
+    const diapositivas = Array.from(carrusel.querySelectorAll('[data-diapositiva]'));
+    const puntos = Array.from(carrusel.querySelectorAll('[data-punto]'));
+
+    if (diapositivas.length > 0) {
+      let indice = Math.max(0, diapositivas.findIndex((diapositiva) => diapositiva.classList.contains('activa')));
       let enPausa = false;
 
       const mostrar = (siguiente) => {
-        playeras.forEach((img, i) => img.classList.toggle('activo', i === siguiente));
-        escenario.style.setProperty('--color-equipo', playeras[siguiente].dataset.color || '#5aa0ff');
+        indice = (siguiente + diapositivas.length) % diapositivas.length;
+        diapositivas.forEach((diapositiva, i) => {
+          const activa = i === indice;
+          diapositiva.classList.toggle('activa', activa);
+          diapositiva.setAttribute('aria-hidden', activa ? 'false' : 'true');
+        });
+        puntos.forEach((punto, i) => {
+          if (i === indice) {
+            punto.setAttribute('aria-current', 'true');
+          } else {
+            punto.removeAttribute('aria-current');
+          }
+        });
       };
 
-      escenario.addEventListener('mouseenter', () => { enPausa = true; });
-      escenario.addEventListener('mouseleave', () => { enPausa = false; });
-      escenario.addEventListener('focusin', () => { enPausa = true; });
-      escenario.addEventListener('focusout', () => { enPausa = false; });
+      const avanzar = (paso) => mostrar(indice + paso);
 
+      carrusel.querySelectorAll('[data-flecha]').forEach((boton) => {
+        boton.addEventListener('click', () => avanzar(boton.dataset.flecha === 'anterior' ? -1 : 1));
+      });
+      puntos.forEach((punto, i) => punto.addEventListener('click', () => mostrar(i)));
+
+      carrusel.addEventListener('keydown', (evento) => {
+        if (evento.key === 'ArrowRight') {
+          evento.preventDefault();
+          avanzar(1);
+        } else if (evento.key === 'ArrowLeft') {
+          evento.preventDefault();
+          avanzar(-1);
+        }
+      });
+
+      carrusel.addEventListener('mouseenter', () => { enPausa = true; });
+      carrusel.addEventListener('mouseleave', () => { enPausa = false; });
+      carrusel.addEventListener('focusin', () => { enPausa = true; });
+      carrusel.addEventListener('focusout', () => { enPausa = false; });
+
+      const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)');
       if (!movimientoReducido.matches) {
         window.setInterval(() => {
-          if (enPausa || document.hidden) {
-            return;
+          if (!enPausa && !document.hidden) {
+            avanzar(1);
           }
-          indice = (indice + 1) % playeras.length;
-          mostrar(indice);
-        }, 4000);
+        }, 5000);
       }
+
+      mostrar(indice);
     }
-
-    // Demostración de personalización sobre la espalda del jersey del hero.
-    const nombreHero = escenario.querySelector('[data-hero-nombre]');
-    const dorsalHero = escenario.querySelector('[data-hero-dorsal]');
-    const vistaNombreHero = escenario.querySelector('[data-hero-vista-nombre]');
-    const vistaDorsalHero = escenario.querySelector('[data-hero-vista-dorsal]');
-
-    const actualizarHero = () => {
-      if (nombreHero && vistaNombreHero) {
-        if (nombreHero.value.length > 12) {
-          nombreHero.value = nombreHero.value.slice(0, 12);
-        }
-        vistaNombreHero.textContent = nombreHero.value.trim() || 'TU NOMBRE';
-      }
-      if (dorsalHero && vistaDorsalHero) {
-        const limpio = dorsalHero.value.replace(/\D/g, '').slice(0, 2);
-        if (dorsalHero.value !== limpio) {
-          dorsalHero.value = limpio;
-        }
-        vistaDorsalHero.textContent = limpio || '00';
-      }
-    };
-
-    nombreHero?.addEventListener('input', actualizarHero);
-    dorsalHero?.addEventListener('input', actualizarHero);
-    actualizarHero();
   }
 
-  // Vista previa en vivo de la personalización; el servidor sigue validando.
-  const nombre = document.querySelector('#nombre_personalizado');
-  const dorsal = document.querySelector('#dorsal');
-  const vistaNombre = document.querySelector('[data-vista-nombre]');
-  const vistaDorsal = document.querySelector('[data-vista-dorsal]');
+  // Personalización: el diálogo solo envía nombre/dorsal cuando se aplica.
+  const botonPersonalizar = document.querySelector('[data-abrir-personalizacion]');
+  const dialogo = document.querySelector('[data-dialogo-personalizacion]');
+  if (botonPersonalizar && dialogo) {
+    const formulario = botonPersonalizar.closest('form');
+    const nombre = dialogo.querySelector('[data-personaliza-nombre]');
+    const dorsal = dialogo.querySelector('[data-personaliza-dorsal]');
+    const vistaNombre = dialogo.querySelector('[data-vista-nombre]');
+    const vistaDorsal = dialogo.querySelector('[data-vista-dorsal]');
+    const resumen = document.querySelector('[data-resumen-personalizacion]');
+    const textoResumen = resumen?.querySelector('[data-resumen-texto]');
+    const botonCambiar = resumen?.querySelector('[data-cambiar-personalizacion]');
+    const ocultoNombre = formulario?.querySelector('[data-personalizacion-nombre]');
+    const ocultoDorsal = formulario?.querySelector('[data-personalizacion-dorsal]');
 
-  if (vistaNombre || vistaDorsal) {
-    const actualizar = () => {
+    // Sin JS estos campos son los que se envían; con JS se desactivan.
+    formulario?.querySelectorAll('[data-fallback-personalizacion]').forEach((campo) => {
+      campo.disabled = true;
+    });
+
+    const actualizarVista = () => {
       if (nombre && vistaNombre) {
         if (nombre.value.length > 12) {
           nombre.value = nombre.value.slice(0, 12);
@@ -135,8 +190,47 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    nombre?.addEventListener('input', actualizar);
-    dorsal?.addEventListener('input', actualizar);
-    actualizar();
+    const asignarOculto = (campo, valor) => {
+      if (!campo) {
+        return;
+      }
+      campo.value = valor;
+      campo.disabled = valor === '';
+    };
+
+    const sincronizarResumen = () => {
+      if (!resumen) {
+        return;
+      }
+      const aplicadoNombre = ocultoNombre && !ocultoNombre.disabled ? ocultoNombre.value : '';
+      const aplicadoDorsal = ocultoDorsal && !ocultoDorsal.disabled ? ocultoDorsal.value : '';
+      resumen.hidden = aplicadoNombre === '' && aplicadoDorsal === '';
+      if (textoResumen) {
+        textoResumen.textContent = (aplicadoNombre || '—') + ' · #' + (aplicadoDorsal || '—');
+      }
+    };
+
+    const abrirDialogo = () => {
+      actualizarVista();
+      dialogo.showModal();
+      nombre?.focus();
+    };
+
+    botonPersonalizar.addEventListener('click', abrirDialogo);
+    botonCambiar?.addEventListener('click', abrirDialogo);
+
+    dialogo.querySelector('[data-cerrar-personalizacion]')?.addEventListener('click', () => dialogo.close());
+    dialogo.querySelector('[data-aplicar-personalizacion]')?.addEventListener('click', () => {
+      actualizarVista();
+      asignarOculto(ocultoNombre, nombre?.value.trim() || '');
+      asignarOculto(ocultoDorsal, dorsal?.value.replace(/\D/g, '').slice(0, 2) || '');
+      sincronizarResumen();
+      dialogo.close();
+    });
+
+    nombre?.addEventListener('input', actualizarVista);
+    dorsal?.addEventListener('input', actualizarVista);
+    actualizarVista();
+    sincronizarResumen();
   }
 });

@@ -1,14 +1,5 @@
 <?php
-/** Inicio del tema v2: hero protagonista, demostración, marquee y colección. */
-$imagenesLigas = [
-    'Liga MX' => 'camiseta-america-local.webp',
-    'Premier League' => 'camiseta-liverpool-local.webp',
-    'Bundesliga' => 'camiseta-bayern-munich-local.webp',
-    'Ligue 1' => 'camiseta-psg-local.webp',
-    'Serie A' => 'camiseta-inter-local.webp',
-    'Brasil A' => 'camiseta-flamengo-local.webp',
-    'Esports' => 'camiseta-faze-clan-esports.webp',
-];
+/** Inicio del tema v2: banner de campañas, compra por liga y colección. */
 $coloresLigas = [
     'Liga MX' => colorEquipoV2('América'),
     'Premier League' => colorEquipoV2('Liverpool'),
@@ -18,81 +9,72 @@ $coloresLigas = [
     'Brasil A' => colorEquipoV2('Flamengo'),
     'Esports' => colorEquipoV2('Esports'),
 ];
-$heroJerseys = [
-    ['archivo' => 'camiseta-liverpool-local.webp', 'color' => colorEquipoV2('Liverpool'), 'nombre' => 'Liverpool'],
-    ['archivo' => 'camiseta-america-local.webp', 'color' => colorEquipoV2('América'), 'nombre' => 'América'],
-    ['archivo' => 'camiseta-flamengo-local.webp', 'color' => colorEquipoV2('Flamengo'), 'nombre' => 'Flamengo'],
-    ['archivo' => 'camiseta-faze-clan-esports.webp', 'color' => colorEquipoV2('Esports'), 'nombre' => 'Faze Clan'],
-];
-$heroSecundarias = [
-    'camiseta-psg-local.webp',
-    'camiseta-bayern-munich-local.webp',
-    'camiseta-inter-local.webp',
-];
-$colorColeccion = colorEquipoV2('Flamengo');
+$colorColeccion = $coleccion === null ? '#5aa0ff' : colorEquipoV2($coleccion['nombre']);
 ?>
-<section class="hero">
-  <div class="hero__contenido">
-    <p class="etiqueta">Fútbol · Esports · 2026/27</p>
-    <h1>Tu equipo, <span>tu estilo</span>, tu jersey.</h1>
-    <p class="hero__texto">Elige tu liga favorita, personaliza nombre y dorsal y recibe tu prenda en casa. Sin filas, sin complicaciones.</p>
-    <div class="hero__acciones">
-      <a class="boton" href="<?= url('catalogo') ?>">Ver catálogo</a>
-      <a class="boton boton--secundario" href="<?= url('registro') ?>">Crear mi cuenta</a>
-    </div>
-
-    <div class="hero__demo">
-      <label for="hero_nombre">Escribe tu nombre</label>
-      <input id="hero_nombre" type="text" maxlength="12" placeholder="Ej. LEO" data-hero-nombre>
-      <label for="hero_dorsal">Dorsal</label>
-      <input id="hero_dorsal" type="number" min="0" max="99" inputmode="numeric" placeholder="10" data-hero-dorsal>
-      <a class="boton" href="<?= url('catalogo') ?>">Personalizar el mío</a>
-    </div>
-
-    <div class="confianza" aria-label="Ventajas de SportVibes">
-      <span>Envío fijo en México</span>
-      <span>Pago en línea (modo demo)</span>
-      <span>Seguimiento con guía</span>
-    </div>
-  </div>
-
-  <div class="hero__escenario" style="--color-equipo: <?= e($heroJerseys[0]['color']) ?>" data-hero-escenario>
-    <span class="hero__foco" aria-hidden="true"></span>
-    <span class="hero__fondo-texto" aria-hidden="true">VIBES</span>
-
-    <?php foreach ($heroSecundarias as $indice => $archivo): ?>
-      <img class="hero__secundaria hero__secundaria--<?= $indice + 1 ?>" src="<?= e(url('assets/img/v2/' . $archivo)) ?>" alt="" aria-hidden="true" loading="lazy">
-    <?php endforeach; ?>
-
-    <div class="hero__principal" aria-label="Playera destacada de la temporada">
-      <?php foreach ($heroJerseys as $indice => $jersey): ?>
-        <img class="hero__principal-img <?= $indice === 0 ? 'activo' : '' ?>"
-             src="<?= e(url('assets/img/v2/' . $jersey['archivo'])) ?>"
-             alt="Jersey <?= e($jersey['nombre']) ?>"
-             data-color="<?= e($jersey['color']) ?>"
-             data-hero-jersey
-             loading="<?= $indice === 0 ? 'eager' : 'lazy' ?>">
-      <?php endforeach; ?>
-      <svg class="hero__espalda" viewBox="0 0 300 400" aria-hidden="true">
-        <path d="M105 18 L75 30 L32 78 L70 104 L90 80 L90 300 Q150 316 210 300 L210 80 L230 104 L268 78 L225 30 L195 18 Q180 40 150 40 Q120 40 105 18 Z" fill="currentColor" opacity=".94"/>
-        <path d="M105 18 L75 30 L32 78 L70 104 L90 80 L90 300 Q150 316 210 300 L210 80 L230 104 L268 78 L225 30 L195 18" fill="none" stroke="#ffffff" stroke-opacity=".24" stroke-width="3"/>
-        <rect x="62" y="298" width="176" height="24" rx="12" fill="#0d1408" opacity=".28"/>
-      </svg>
-      <span class="hero__nombre" data-hero-vista-nombre>TU NOMBRE</span>
-      <span class="hero__dorsal" data-hero-vista-dorsal>00</span>
-    </div>
-  </div>
-</section>
-
-<section class="marca-ligas" aria-label="Ligas disponibles">
-  <div class="marca-ligas__pista">
-    <?php for ($copia = 0; $copia < 2; $copia++): ?>
-      <div class="marca-ligas__grupo" <?= $copia === 1 ? 'aria-hidden="true"' : '' ?>>
-        <?php foreach ($ligas as $liga): ?>
-          <span class="marca-ligas__item" style="--color-equipo: <?= e($coloresLigas[$liga['nombre']] ?? '#5aa0ff') ?>"><?= e($liga['nombre']) ?></span>
-        <?php endforeach; ?>
+<section class="hero-banner" data-carrusel aria-roledescription="carrusel" aria-label="Campañas SportVibes">
+  <?php foreach ($campanas as $indice => $campana): ?>
+    <?php
+    $productoCampana = $campana['producto'];
+    $archivoFrente = basename((string) ($productoCampana['imagen'] ?? ''));
+    $slugEspalda = preg_replace('/^camiseta-/i', '', pathinfo($archivoFrente, PATHINFO_FILENAME)) ?? '';
+    $configEspalda = configuracionEspaldaV2(slug_v2($slugEspalda));
+    $estiloEspalda = '--texto-espalda:' . $configEspalda['color_texto']
+        . ';--nombre-y:' . $configEspalda['nombre_y']
+        . ';--dorsal-y:' . $configEspalda['dorsal_y']
+        . ';--tamano-nombre:' . $configEspalda['tamano_nombre']
+        . ';--tamano-dorsal:' . $configEspalda['tamano_dorsal']
+        . ';--curvatura:' . $configEspalda['curvatura'];
+    ?>
+    <article class="hero-banner__diapositiva <?= $indice === 0 ? 'activa' : '' ?>"
+             data-diapositiva
+             role="group"
+             aria-roledescription="diapositiva"
+             aria-label="<?= e(($indice + 1) . ' de ' . count($campanas) . ': ' . $campana['titulo']) ?>"
+             <?= $indice === 0 ? '' : 'aria-hidden="true"' ?>
+             style="--color-equipo: <?= e($campana['color']) ?>">
+      <div class="hero-banner__texto">
+        <p class="etiqueta">Colección 2026/27 · Fútbol y Esports</p>
+        <?php if ($indice === 0): ?>
+          <h1 class="hero-banner__titulo"><?= e($campana['titulo']) ?></h1>
+        <?php else: ?>
+          <h2 class="hero-banner__titulo"><?= e($campana['titulo']) ?></h2>
+        <?php endif; ?>
+        <p class="hero-banner__copia"><?= e($campana['texto']) ?></p>
+        <div class="hero-banner__acciones">
+          <a class="boton" href="<?= e(url('catalogo?liga=' . (int) $campana['liga_id'])) ?>">Clic y compra</a>
+        </div>
+        <div class="confianza" aria-label="Ventajas de SportVibes">
+          <span>Envío fijo en México</span>
+          <span>Pago en línea (modo demo)</span>
+          <span>Seguimiento con guía</span>
+        </div>
       </div>
-    <?php endfor; ?>
+
+      <div class="hero-banner__visual">
+        <span class="hero-banner__fondo-texto" aria-hidden="true">VIBES</span>
+        <?php if ($campana['modo'] === 'espalda'): ?>
+          <div class="espalda-v2" style="<?= e($estiloEspalda) ?>">
+            <?= imagen_espalda_v2($archivoFrente, $campana['color']) ?>
+            <span class="espalda-v2__nombre">TU NOMBRE</span>
+            <span class="espalda-v2__dorsal">10</span>
+          </div>
+        <?php else: ?>
+          <?= imagen_producto($productoCampana) ?>
+        <?php endif; ?>
+      </div>
+    </article>
+  <?php endforeach; ?>
+
+  <div class="hero-banner__controles">
+    <button class="hero-banner__flecha" type="button" data-flecha="anterior" aria-label="Diapositiva anterior">←</button>
+    <div class="hero-banner__puntos" role="group" aria-label="Elegir campaña">
+      <?php foreach ($campanas as $indice => $campana): ?>
+        <button class="hero-banner__punto" type="button" data-punto
+                aria-label="Mostrar campaña <?= $indice + 1 ?>: <?= e($campana['titulo']) ?>"
+                <?= $indice === 0 ? 'aria-current="true"' : '' ?>></button>
+      <?php endforeach; ?>
+    </div>
+    <button class="hero-banner__flecha" type="button" data-flecha="siguiente" aria-label="Diapositiva siguiente">→</button>
   </div>
 </section>
 
@@ -102,18 +84,13 @@ $colorColeccion = colorEquipoV2('Flamengo');
       <p class="etiqueta">Explora</p>
       <h2>Compra por liga</h2>
     </div>
-    <a class="enlace" href="<?= url('catalogo') ?>">Ver todo →</a>
+    <a class="enlace-secundario" href="<?= url('catalogo') ?>">Ver todo →</a>
   </div>
   <div class="cuadricula cuadricula--ligas">
     <?php foreach ($ligas as $liga): ?>
-      <?php
-      $archivoLiga = $imagenesLigas[$liga['nombre']] ?? 'camiseta-america-local.webp';
-      $colorLiga = $coloresLigas[$liga['nombre']] ?? '#5aa0ff';
-      ?>
-      <a class="tarjeta-liga" href="<?= url('catalogo?liga=' . (int) $liga['id']) ?>" style="--color-equipo: <?= e($colorLiga) ?>">
-        <span class="tarjeta-liga__icono" aria-hidden="true">
-          <img src="<?= e(url('assets/img/v2/' . $archivoLiga)) ?>" alt="" loading="lazy">
-        </span>
+      <a class="tarjeta-liga" href="<?= url('catalogo?liga=' . (int) $liga['id']) ?>"
+         style="--color-equipo: <?= e($coloresLigas[$liga['nombre']] ?? '#5aa0ff') ?>">
+        <span class="tarjeta-liga__icono"><?= logo_liga_v2((string) $liga['nombre']) ?></span>
         <span><?= e($liga['nombre']) ?></span>
       </a>
     <?php endforeach; ?>
@@ -126,7 +103,7 @@ $colorColeccion = colorEquipoV2('Flamengo');
       <p class="etiqueta">Lo más buscado</p>
       <h2>Destacados</h2>
     </div>
-    <a class="enlace" href="<?= url('catalogo') ?>">Ver catálogo completo →</a>
+    <a class="enlace-secundario" href="<?= url('catalogo') ?>">Ver catálogo completo →</a>
   </div>
   <div class="cuadricula">
     <?php foreach ($destacados as $producto): ?>
@@ -145,17 +122,17 @@ $colorColeccion = colorEquipoV2('Flamengo');
   </div>
 </section>
 
-<section class="seccion coleccion" style="--color-equipo: <?= e($colorColeccion) ?>">
-  <div class="coleccion__visual">
-    <img src="<?= e(url('assets/img/v2/camiseta-flamengo-local.webp')) ?>" alt="Jersey Flamengo de la colección 2026/27" loading="lazy">
-  </div>
-  <div class="coleccion__texto">
-    <p class="etiqueta">Nueva temporada</p>
-    <h2>Colección 2026/27</h2>
-    <p class="texto-suave">Los diseños de la temporada, listos para llevar tu nombre y tu dorsal.</p>
-    <a class="boton" href="<?= url('catalogo') ?>">Ver la colección</a>
-  </div>
-</section>
+<?php if ($coleccion !== null): ?>
+  <section class="seccion coleccion" style="--color-equipo: <?= e($colorColeccion) ?>">
+    <div class="coleccion__visual"><?= imagen_producto($coleccion) ?></div>
+    <div class="coleccion__texto">
+      <p class="etiqueta">Nueva temporada</p>
+      <h2>Colección 2026/27</h2>
+      <p class="texto-suave">Los diseños de la temporada, listos para llevar tu nombre y tu dorsal.</p>
+      <a class="boton" href="<?= url('catalogo') ?>">Ver la colección</a>
+    </div>
+  </section>
+<?php endif; ?>
 
 <section class="seccion bloque-info">
   <div>
