@@ -256,3 +256,119 @@ function colorEquipoV2(string $texto): string
     }
     return '#5aa0ff';
 }
+
+/**
+ * Normaliza un nombre a minúsculas, sin acentos y con guiones. Se usa para
+ * resolver los archivos de ligas y de espaldas del tema v2.
+ */
+function slug_v2(string $texto): string
+{
+    $texto = html_entity_decode($texto, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $texto = mb_strtolower(trim($texto));
+    $mapa = [
+        'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u',
+        'ñ' => 'n', 'ç' => 'c', 'å' => 'a', 'ä' => 'a', 'ö' => 'o', 'ß' => 'ss',
+    ];
+    $texto = strtr($texto, $mapa);
+    $texto = preg_replace('/[^a-z0-9]+/', '-', $texto) ?? '';
+    return trim($texto, '-');
+}
+
+/**
+ * Logo de una liga para la portada v2. Busca public/assets/img/ligas/<slug>
+ * (y su copia normalizada en v2/) en ese orden. Si no existe archivo, devuelve
+ * el nombre de la liga como texto dentro de la cápsula.
+ */
+function logo_liga_v2(string $nombre): string
+{
+    $slug = slug_v2($nombre);
+    $base = dirname(__DIR__, 2) . '/public/assets/img/';
+    $extensiones = ['svg', 'png', 'webp', 'jpg', 'jpeg'];
+
+    foreach ($extensiones as $extension) {
+        foreach (['ligas/', 'v2/ligas/'] as $carpeta) {
+            $ruta = $carpeta . $slug . '.' . $extension;
+            if (is_file($base . $ruta)) {
+                return '<img class="logo-liga" src="' . e(url('assets/img/' . $ruta))
+                    . '" alt="' . e($nombre) . '" loading="lazy">';
+            }
+        }
+    }
+
+    return '<span class="tarjeta-liga__texto' . ($slug === 'esports' ? ' tarjeta-liga__texto--esports' : '')
+        . '" role="img" aria-label="' . e($nombre) . '">' . e($nombre) . '</span>';
+}
+
+/**
+ * Configuración visual de la espalda de cada prenda. Las prendas sin entrada
+ * usan los valores por defecto. Solo se invoca desde plantillas v2.
+ */
+function configuracionEspaldaV2(string $slug): array
+{
+    $porDefecto = [
+        'color_texto' => '#ffffff',
+        'nombre_y' => '31%',
+        'dorsal_y' => '47%',
+        'tamano_nombre' => '7cqi',
+        'tamano_dorsal' => '17cqi',
+        'curvatura' => '0deg',
+    ];
+    $archivo = dirname(__DIR__, 2) . '/app/v2/espaldas.php';
+    $configuraciones = is_file($archivo) ? (require $archivo) : [];
+    if (!is_array($configuraciones)) {
+        $configuraciones = [];
+    }
+
+    return array_merge($porDefecto, $configuraciones[$slug] ?? []);
+}
+
+/**
+ * Espalda real de una prenda del tema v2. Recibe el nombre del archivo de frente
+ * (camiseta-<slug>.<ext>) y busca espalda-<slug> en v2/espaldas/ y en espaldas/.
+ * Si no hay foto todavía, entrega un SVG genérico teñido con el color del equipo.
+ */
+function imagen_espalda_v2(string $archivoFrente, string $colorEquipo): string
+{
+    $archivoFrente = basename($archivoFrente);
+    $slug = preg_replace('/^camiseta-/i', '', pathinfo($archivoFrente, PATHINFO_FILENAME)) ?? '';
+    $slug = slug_v2($slug);
+    $base = dirname(__DIR__, 2) . '/public/assets/img/';
+    $extensiones = ['webp', 'png', 'jpg', 'jpeg'];
+
+    if ($slug !== '') {
+        foreach ($extensiones as $extension) {
+            foreach (['v2/espaldas/', 'espaldas/'] as $carpeta) {
+                $ruta = $carpeta . 'espalda-' . $slug . '.' . $extension;
+                if (is_file($base . $ruta)) {
+                    return '<img class="espalda-v2__img" src="' . e(url('assets/img/' . $ruta))
+                        . '" alt="Espalda de la prenda" loading="lazy">';
+                }
+            }
+        }
+    }
+
+    $color = e($colorEquipo);
+    return '<svg class="espalda-v2__img espalda-v2__img--svg" viewBox="0 0 300 400" '
+        . 'style="color:' . $color . '" role="img" aria-label="Espalda genérica de la prenda">'
+        . '<path d="M105 18 L75 30 L32 78 L70 104 L90 80 L90 300 Q150 316 210 300 '
+        . 'L210 80 L230 104 L268 78 L225 30 L195 18 Q180 40 150 40 Q120 40 105 18 Z" '
+        . 'fill="currentColor" opacity=".94"/>'
+        . '<path d="M105 18 L75 30 L32 78 L70 104 L90 80 L90 300 Q150 316 210 300 '
+        . 'L210 80 L230 104 L268 78 L225 30 L195 18" fill="none" stroke="#ffffff" '
+        . 'stroke-opacity=".24" stroke-width="3"/></svg>';
+}
+
+/** Indicador accesible de los tres pasos del checkout v2. */
+function pasos_checkout_v2(int $pasoActual): string
+{
+    $pasos = [1 => '1. Dirección', 2 => '2. Pago', 3 => '3. Confirmación'];
+    $html = '<ol class="pasos-checkout" aria-label="Pasos de la compra">';
+    foreach ($pasos as $numero => $etiqueta) {
+        $estado = $numero < $pasoActual ? 'completado' : ($numero === $pasoActual ? 'activo' : '');
+        $atributo = $numero === $pasoActual ? ' aria-current="step"' : '';
+        $prefijo = $numero < $pasoActual ? '<span aria-hidden="true">✓ </span>' : '';
+        $html .= '<li class="' . $estado . '"' . $atributo . '>' . $prefijo
+            . '<span>' . e($etiqueta) . '</span></li>';
+    }
+    return $html . '</ol>';
+}

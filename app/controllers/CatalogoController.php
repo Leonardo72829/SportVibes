@@ -20,6 +20,88 @@ final class CatalogoController
              LIMIT 4'
         );
 
+        // El tema v2 necesita además las campañas del banner y una colección que
+        // no repita las playeras ya mostradas arriba. Con el interruptor apagado
+        // la respuesta es exactamente la misma de siempre.
+        if (TEMA_V2) {
+            $campanasIds = [3, 21, 1, 6];
+            $marcadores = implode(',', array_fill(0, count($campanasIds), '?'));
+            $filasCampanas = Database::todos(
+                'SELECT p.*, l.nombre AS liga, l.id AS liga_id
+                 FROM productos p
+                 LEFT JOIN ligas l ON l.id = p.liga_id
+                 WHERE p.activo = 1 AND p.id IN (' . $marcadores . ')',
+                $campanasIds
+            );
+            $porId = [];
+            foreach ($filasCampanas as $fila) {
+                $porId[(int) $fila['id']] = $fila;
+            }
+
+            $definiciones = [
+                [3, 'espalda', 'Personaliza tu jersey', 'Pon tu nombre y tu dorsal en la espalda de tu prenda favorita.'],
+                [21, 'frente', 'Esports', 'Equipos de competencia con identidad propia y estilo propio.'],
+                [1, 'frente', 'Liga MX', 'Las camisetas de tus equipos de siempre, listas para personalizar.'],
+                [6, 'frente', 'Clásicos de Europa', 'Diseños de la temporada para los grandes clubes europeos.'],
+            ];
+            $campanas = [];
+            $idsBanner = [];
+            foreach ($definiciones as [$id, $modo, $titulo, $texto]) {
+                if (!isset($porId[$id])) {
+                    continue;
+                }
+                $producto = $porId[$id];
+                $campanas[] = [
+                    'producto' => $producto,
+                    'modo' => $modo,
+                    'titulo' => $titulo,
+                    'texto' => $texto,
+                    'liga_id' => (int) ($producto['liga_id'] ?? 0),
+                    'color' => colorEquipoV2((string) $producto['nombre']),
+                ];
+                $idsBanner[] = $id;
+            }
+
+            $marcadoresBanner = $idsBanner === []
+                ? '0'
+                : implode(',', array_fill(0, count($idsBanner), '?'));
+            $destacados = Database::todos(
+                'SELECT p.*, l.nombre AS liga, COALESCE(SUM(i.existencias), 0) AS stock
+                 FROM productos p
+                 LEFT JOIN ligas l ON l.id = p.liga_id
+                 LEFT JOIN inventario i ON i.producto_id = p.id
+                 WHERE p.activo = 1 AND p.id NOT IN (' . $marcadoresBanner . ')
+                 GROUP BY p.id
+                 ORDER BY p.id
+                 LIMIT 4',
+                $idsBanner
+            );
+
+            $idsOcupados = array_merge($idsBanner, array_map(static fn(array $p): int => (int) $p['id'], $destacados));
+            $marcadoresOcupados = $idsOcupados === []
+                ? '0'
+                : implode(',', array_fill(0, count($idsOcupados), '?'));
+            $coleccion = Database::todos(
+                'SELECT p.*, l.nombre AS liga, COALESCE(SUM(i.existencias), 0) AS stock
+                 FROM productos p
+                 LEFT JOIN ligas l ON l.id = p.liga_id
+                 LEFT JOIN inventario i ON i.producto_id = p.id
+                 WHERE p.activo = 1 AND p.id NOT IN (' . $marcadoresOcupados . ')
+                 GROUP BY p.id
+                 ORDER BY p.id
+                 LIMIT 1',
+                $idsOcupados
+            );
+
+            View::render('inicio', [
+                'ligas' => $ligas,
+                'destacados' => $destacados,
+                'campanas' => $campanas,
+                'coleccion' => $coleccion[0] ?? null,
+            ], 'Inicio');
+            return;
+        }
+
         View::render('inicio', ['ligas' => $ligas, 'destacados' => $destacados], 'Inicio');
     }
 
