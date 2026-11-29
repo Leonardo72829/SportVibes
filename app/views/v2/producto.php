@@ -1,25 +1,22 @@
 <?php
-/** Ficha del tema v2: la vista previa vive sobre la imagen principal. */
+/** Ficha del tema v2: personalización en un diálogo con espalda real. */
 $colorEquipo = colorEquipoV2($producto['nombre']);
+$archivoFrente = basename((string) ($producto['imagen'] ?? ''));
+$slugEspalda = preg_replace('/^camiseta-/i', '', pathinfo($archivoFrente, PATHINFO_FILENAME)) ?? '';
+$configEspalda = configuracionEspaldaV2(slug_v2($slugEspalda));
+$estiloEspalda = '--color-equipo:' . $colorEquipo
+    . ';--texto-espalda:' . $configEspalda['color_texto']
+    . ';--nombre-y:' . $configEspalda['nombre_y']
+    . ';--dorsal-y:' . $configEspalda['dorsal_y']
+    . ';--tamano-nombre:' . $configEspalda['tamano_nombre']
+    . ';--tamano-dorsal:' . $configEspalda['tamano_dorsal']
+    . ';--curvatura:' . $configEspalda['curvatura'];
 ?>
 <nav class="migas"><a href="<?= url('catalogo') ?>">Catálogo</a> / <?= e($producto['nombre']) ?></nav>
 
 <div class="detalle-producto">
-  <div class="detalle-producto__visual" style="--color-equipo: <?= e($colorEquipo) ?>" data-color="<?= e($colorEquipo) ?>">
+  <div class="detalle-producto__visual" style="--color-equipo: <?= e($colorEquipo) ?>">
     <?= imagen_producto($producto) ?>
-
-    <?php if ((int) $producto['personalizable'] === 1): ?>
-      <div class="vista-previa" aria-label="Vista previa de la personalización en la espalda">
-        <span class="vista-previa__etiqueta">Espalda</span>
-        <svg class="vista-previa__espada" viewBox="0 0 300 400" aria-hidden="true">
-          <path d="M105 18 L75 30 L32 78 L70 104 L90 80 L90 300 Q150 316 210 300 L210 80 L230 104 L268 78 L225 30 L195 18 Q180 40 150 40 Q120 40 105 18 Z" fill="currentColor" opacity=".94"/>
-          <path d="M105 18 L75 30 L32 78 L70 104 L90 80 L90 300 Q150 316 210 300 L210 80 L230 104 L268 78 L225 30 L195 18" fill="none" stroke="#ffffff" stroke-opacity=".24" stroke-width="3"/>
-          <rect x="62" y="298" width="176" height="24" rx="12" fill="#0d1408" opacity=".28"/>
-        </svg>
-        <span class="vista-previa__nombre" data-vista-nombre>TU NOMBRE</span>
-        <span class="vista-previa__dorsal" data-vista-dorsal>00</span>
-      </div>
-    <?php endif; ?>
   </div>
 
   <div class="detalle-producto__info">
@@ -50,17 +47,61 @@ $colorEquipo = colorEquipoV2($producto['nombre']);
       <input id="cantidad" type="number" name="cantidad" value="1" min="1" max="20" required>
 
       <?php if ((int) $producto['personalizable'] === 1): ?>
-        <fieldset class="personalizacion">
-          <legend>Personaliza tu jersey</legend>
+        <input type="hidden" name="nombre_personalizado" value="" data-personalizacion-nombre disabled>
+        <input type="hidden" name="dorsal" value="" data-personalizacion-dorsal disabled>
+
+        <button class="boton boton--claro personalizar-boton" type="button" data-abrir-personalizacion>
+          Personalizar mi jersey
+        </button>
+
+        <div class="resumen-personalizacion" data-resumen-personalizacion hidden>
+          <span data-resumen-texto></span>
+          <button class="enlace-boton" type="button" data-cambiar-personalizacion>Cambiar</button>
+        </div>
+
+        <details class="personalizacion-fallback">
+          <summary>Personalización (sin JavaScript)</summary>
           <label for="nombre_personalizado">Nombre (máx. 12 caracteres, sin palabras ofensivas)</label>
-          <input id="nombre_personalizado" name="nombre_personalizado" maxlength="12" placeholder="Ej. LEO">
+          <input id="nombre_personalizado" name="nombre_personalizado" maxlength="12" placeholder="Ej. LEO" data-fallback-personalizacion>
           <label for="dorsal">Dorsal (máx. 2 dígitos)</label>
-          <input id="dorsal" type="number" name="dorsal" min="0" max="99" placeholder="Ej. 10">
+          <input id="dorsal" type="number" name="dorsal" min="0" max="99" placeholder="Ej. 10" data-fallback-personalizacion>
           <p class="texto-suave">La validación definitiva la realiza el servidor al agregar al carrito.</p>
-        </fieldset>
+        </details>
       <?php endif; ?>
 
       <button class="boton" type="submit">Agregar al carrito</button>
     </form>
   </div>
 </div>
+
+<?php if ((int) $producto['personalizable'] === 1): ?>
+  <dialog data-dialogo-personalizacion aria-labelledby="titulo-personalizacion">
+    <div class="dialogo__contenido">
+      <div class="dialogo__cabecera">
+        <h2 id="titulo-personalizacion">Personaliza tu jersey</h2>
+        <button class="enlace-boton" type="button" data-cerrar-personalizacion>Cerrar</button>
+      </div>
+
+      <div class="dialogo__cuerpo">
+        <div class="espalda-v2" style="<?= e($estiloEspalda) ?>">
+          <?= imagen_espalda_v2($archivoFrente, $colorEquipo) ?>
+          <span class="espalda-v2__nombre" data-vista-nombre>TU NOMBRE</span>
+          <span class="espalda-v2__dorsal" data-vista-dorsal>00</span>
+        </div>
+
+        <div class="formulario">
+          <p class="texto-suave">Vista previa sobre la espalda de <?= e($producto['nombre']) ?>.</p>
+          <label for="dialogo-nombre">Nombre (máx. 12 caracteres)</label>
+          <input id="dialogo-nombre" type="text" maxlength="12" placeholder="Ej. LEO" data-personaliza-nombre>
+          <label for="dialogo-dorsal">Dorsal (máx. 2 dígitos)</label>
+          <input id="dialogo-dorsal" type="text" inputmode="numeric" maxlength="2" placeholder="10" data-personaliza-dorsal>
+          <p class="texto-suave">El servidor vuelve a validar nombre y dorsal. Pulsa «Aplicar» para enviarlos con el pedido.</p>
+        </div>
+      </div>
+
+      <div class="dialogo__acciones">
+        <button class="boton" type="button" data-aplicar-personalizacion>Aplicar</button>
+      </div>
+    </div>
+  </dialog>
+<?php endif; ?>

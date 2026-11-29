@@ -220,34 +220,37 @@ function redimensionarLanczos(GdImage $imagen, int $nuevoAncho, int $nuevoAlto):
     return $vertical;
 }
 
-$archivos = glob($origen . '/camiseta-*');
-if ($archivos === false || $archivos === []) {
-    fwrite(STDERR, "No se encontraron imágenes camiseta-* en {$origen}\n");
-    exit(1);
-}
-
-sort($archivos, SORT_STRING);
-$finfo = new finfo(FILEINFO_MIME_TYPE);
-$procesadas = [];
-$bajaResolucion = [];
-
-foreach ($archivos as $archivo) {
+/**
+ * Normaliza un archivo de imagen con el mismo criterio para frentes y espaldas:
+ * recorte por alfa, lienzo cuadrado de 1000×1000 y prenda al 84 % como máximo.
+ * Devuelve el nombre del archivo escrito o null cuando se omite.
+ */
+function procesarImagen(
+    string $archivo,
+    string $carpetaDestino,
+    array $extensiones,
+    string $prefijoLista,
+    array &$bajaResolucion
+): ?string {
     $nombre = basename($archivo);
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = (string) $finfo->file($archivo);
     $extension = strtolower(pathinfo($nombre, PATHINFO_EXTENSION));
+    $tipos = ['png' => 'image/png', 'webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg'];
 
-    if ($extension === 'png' && $mime === 'image/png') {
-        $origenGd = imagecreatefrompng($archivo);
-    } elseif ($extension === 'webp' && $mime === 'image/webp') {
-        $origenGd = imagecreatefromwebp($archivo);
-    } else {
+    if (!in_array($extension, $extensiones, true) || ($tipos[$extension] ?? '') !== $mime) {
         fwrite(STDERR, "Omitido (MIME inesperado {$mime}): {$nombre}\n");
-        continue;
+        return null;
     }
 
+    $origenGd = match ($extension) {
+        'png' => imagecreatefrompng($archivo),
+        'webp' => imagecreatefromwebp($archivo),
+        default => imagecreatefromjpeg($archivo),
+    };
     if ($origenGd === false) {
         fwrite(STDERR, "No se pudo leer: {$nombre}\n");
-        continue;
+        return null;
     }
 
     if (!imageistruecolor($origenGd)) {
@@ -287,14 +290,15 @@ foreach ($archivos as $archivo) {
             fwrite(STDERR, "No se pudo recortar: {$nombre}\n");
             imagedestroy($lienzo);
             imagedestroy($origenGd);
-            continue;
+            return null;
         }
         $redimensionado = redimensionarLanczos($recorte, $nuevoAncho, $nuevoAlto);
         imagecopy($lienzo, $redimensionado, $destinoX, $destinoY, 0, 0, $nuevoAncho, $nuevoAlto);
         imagedestroy($redimensionado);
         imagedestroy($recorte);
         $bajaResolucion[] = sprintf(
-            '%s (%d×%d px → %d×%d px en v2, ×%.2f, Lanczos3)',
+            '%s%s (%d×%d px → %d×%d px en v2, ×%.2f, Lanczos3)',
+            $prefijoLista,
             $nombre,
             $anchoOriginal,
             $altoOriginal,
@@ -317,17 +321,56 @@ foreach ($archivos as $archivo) {
         );
     }
 
-    $salida = $destino . '/' . pathinfo($nombre, PATHINFO_FILENAME) . '.webp';
+    $salida = $carpetaDestino . '/' . pathinfo($nombre, PATHINFO_FILENAME) . '.webp';
     $guardado = imagewebp($lienzo, $salida, 90);
     imagedestroy($lienzo);
     imagedestroy($origenGd);
 
     if (!$guardado) {
         fwrite(STDERR, "No se pudo escribir: {$salida}\n");
-        continue;
+        return null;
     }
 
-    $procesadas[] = basename($salida);
+    return basename($salida);
+}
+
+$archivos = glob($origen . '/camiseta-*');
+if ($archivos === false || $archivos === []) {
+    fwrite(STDERR, "No se encontraron imágenes camiseta-* en {$origen}\n");
+    exit(1);
+}
+
+sort($archivos, SORT_STRING);
+$procesadas = [];
+$bajaResolucion = [];
+
+foreach ($archivos as $archivo) {
+    $salida = procesarImagen($archivo, $destino, ['png', 'webp'], '', $bajaResolucion);
+    if ($salida !== null) {
+        $procesadas[] = $salida;
+    }
+}
+
+// Las fotos de espalda entregadas por el usuario se normalizan igual que las de
+// frente, pero se escriben en v2/espaldas/ y no se versionan aquí si faltan.
+$origenEspaldas = $origen . '/espaldas';
+$destinoEspaldas = $destino . '/espaldas';
+$espaldasProcesadas = [];
+if (is_dir($origenEspaldas)) {
+    $archivosEspaldas = glob($origenEspaldas . '/espalda-*');
+    if ($archivosEspaldas !== false && $archivosEspaldas !== []) {
+        if (!is_dir($destinoEspaldas) && !mkdir($destinoEspaldas, 0775, true) && !is_dir($destinoEspaldas)) {
+            fwrite(STDERR, "No se pudo crear el directorio: {$destinoEspaldas}\n");
+            exit(1);
+        }
+        sort($archivosEspaldas, SORT_STRING);
+        foreach ($archivosEspaldas as $archivo) {
+            $salida = procesarImagen($archivo, $destinoEspaldas, ['webp', 'png', 'jpg', 'jpeg'], 'espaldas/', $bajaResolucion);
+            if ($salida !== null) {
+                $espaldasProcesadas[] = $salida;
+            }
+        }
+    }
 }
 
 $lista = $bajaResolucion === []
@@ -337,6 +380,7 @@ file_put_contents($destino . '/baja-resolucion.txt', $lista);
 
 echo json_encode([
     'procesadas' => count($procesadas),
+    'espaldas' => count($espaldasProcesadas),
     'destino' => 'public/assets/img/v2/',
     'bajaResolucion' => $bajaResolucion,
 ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), PHP_EOL;
