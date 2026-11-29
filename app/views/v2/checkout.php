@@ -1,40 +1,28 @@
 <div class="seccion__cabecera">
   <div>
-    <p class="etiqueta">Último paso</p>
-    <h1>Finalizar compra</h1>
+    <p class="etiqueta">Paso 1 de 3</p>
+    <h1>¿Dónde entregamos tu pedido?</h1>
   </div>
-  <a class="enlace" href="<?= url('carrito') ?>">← Volver al carrito</a>
+  <a class="enlace-secundario" href="<?= url('carrito') ?>">← Volver al carrito</a>
 </div>
 
-<ol class="pasos-checkout" aria-label="Pasos de la compra">
-  <li class="activo">1. Carrito</li>
-  <li class="activo">2. Dirección y pago</li>
-  <li>3. Confirmación</li>
-</ol>
+<?= pasos_checkout_v2(1) ?>
 
 <div class="checkout">
   <section class="tarjeta-form">
-    <h2>1. Dirección de entrega</h2>
     <?php if ($direcciones !== []): ?>
-      <form method="post" action="<?= url('pedidos') ?>" class="formulario" data-confirmar="¿Confirmar el pedido con la dirección seleccionada?">
-        <?= csrf_field() ?>
-        <?php foreach ($direcciones as $direccion): ?>
+      <h2>Tus direcciones</h2>
+      <form method="get" action="<?= url('checkout/pago') ?>" class="formulario">
+        <?php foreach ($direcciones as $indice => $direccion): ?>
           <label class="opcion">
-            <input type="radio" name="direccion_id" value="<?= (int) $direccion['id'] ?>" required>
+            <input type="radio" name="direccion" value="<?= (int) $direccion['id'] ?>" <?= $indice === 0 ? 'checked' : '' ?> required>
             <span>
               <strong><?= e($direccion['calle']) ?> <?= e($direccion['numero_ext'] ?? '') ?></strong><br>
               <?= e($direccion['colonia']) ?>, <?= e($direccion['codigo_postal']) ?> <?= e($direccion['ciudad']) ?>, <?= e($direccion['estado']) ?>
             </span>
           </label>
         <?php endforeach; ?>
-
-        <label for="resultado">Resultado del pago simulado</label>
-        <select id="resultado" name="resultado">
-          <option value="aprobado">Aprobar pago (demo)</option>
-          <option value="rechazado">Rechazar pago (demo)</option>
-        </select>
-
-        <button class="boton" type="submit">Confirmar y pagar</button>
+        <button class="boton" type="submit">Continuar al pago</button>
       </form>
     <?php endif; ?>
 
@@ -61,13 +49,8 @@
     </details>
 
     <?php if ($direcciones === []): ?>
-      <div class="aviso aviso--info">Guarda una dirección para poder confirmar tu pedido.</div>
+      <div class="aviso aviso--info">Guarda una dirección para continuar con el pago.</div>
     <?php endif; ?>
-
-    <div class="modo-demo">
-      <p class="etiqueta">Modo demostración</p>
-      <p class="texto-suave">La pasarela es simulada: elige «Aprobar pago» o «Rechazar pago». No se solicitan ni guardan datos de tarjeta.</p>
-    </div>
   </section>
 
   <aside class="resumen">
@@ -80,6 +63,5 @@
     <p><span>Subtotal</span><strong><?= dinero($subtotal) ?></strong></p>
     <p><span>Envío</span><strong><?= dinero($envio) ?></strong></p>
     <p class="resumen__total"><span>Total</span><strong><?= dinero($total) ?></strong></p>
-    <p class="texto-suave">Pago en línea (modo demo): no se guardan datos de tarjeta (RNF-04).</p>
   </aside>
 </div>

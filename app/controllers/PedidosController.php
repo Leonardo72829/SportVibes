@@ -31,6 +31,43 @@ final class PedidosController
         ] + CarritoController::calcularTotales($items), 'Finalizar compra');
     }
 
+    /**
+     * Paso 2 del checkout v2. Solo lectura: valida la dirección y el carrito y
+     * muestra el resumen antes del POST a /pedidos. Con el tema apagado, la ruta
+     * vuelve al checkout clásico.
+     */
+    public static function checkoutPago(): void
+    {
+        if (!TEMA_V2) {
+            redirect('checkout');
+        }
+
+        Auth::requerirLogin();
+        $usuarioId = (int) Auth::id();
+        $items = CarritoController::obtenerItems($usuarioId);
+        if ($items === []) {
+            flash('error', 'Tu carrito está vacío.');
+            redirect('checkout');
+        }
+
+        $direccionId = Validator::entero($_GET['direccion'] ?? null, 1);
+        $direccion = $direccionId === null
+            ? null
+            : Database::uno(
+                'SELECT * FROM direcciones WHERE id = ? AND usuario_id = ?',
+                [$direccionId, $usuarioId]
+            );
+        if ($direccion === null) {
+            flash('error', 'Selecciona una dirección de entrega válida.');
+            redirect('checkout');
+        }
+
+        View::render('checkout/pago', [
+            'items' => $items,
+            'direccion' => $direccion,
+        ] + CarritoController::calcularTotales($items), 'Pago del pedido');
+    }
+
     public static function guardarDireccion(): void
     {
         Auth::requerirLogin();
@@ -179,7 +216,13 @@ final class PedidosController
             flash('error', 'El pago fue rechazado. Tu carrito se conserva para intentarlo otra vez.');
         }
 
-        redirect('pedidos/' . $pedidoId);
+        // El comportamiento del pedido no cambia: aprobado muestra el detalle
+        // (paso 3). Solo el rechazo vuelve al paso 2 en el tema v2, para que el
+        // cliente pueda elegir otro resultado sin rehacer su dirección.
+        $destino = TEMA_V2 && !$pago['aprobado']
+            ? 'checkout/pago?direccion=' . (int) $direccionId
+            : 'pedidos/' . $pedidoId;
+        redirect($destino);
     }
 
     public static function historial(): void

@@ -57,6 +57,8 @@ $rutas = [
 
     // Pedidos, pago y seguimiento (RF-10 a RF-14, RF-16, RF-17)
     ['GET',  '#^/checkout$#',                 'PedidosController',       'checkout'],
+    // Ruta nueva del tema v2. Con TEMA_V2=0 el controlador redirige a /checkout.
+    ['GET',  '#^/checkout/pago$#',            'PedidosController',       'checkoutPago'],
     ['POST', '#^/direcciones$#',              'PedidosController',       'guardarDireccion'],
     ['POST', '#^/pedidos$#',                  'PedidosController',       'crear'],
     ['GET',  '#^/pedidos$#',                  'PedidosController',       'historial'],
