@@ -92,10 +92,9 @@ document.addEventListener('DOMContentLoaded', () => {
     formulario.querySelector('[data-cantidad-mas]')?.addEventListener('click', () => ajustar(1));
   });
 
-  // Portada: banner de campañas con fundido, flechas, puntos y pausa al interactuar.
+  // Portada: carrusel de campañas con fundido, pausa, teclado y deslizamiento táctil.
   const carrusel = document.querySelector('[data-carrusel]');
   if (carrusel) {
-    carrusel.classList.add('hero-banner--js');
     const diapositivas = Array.from(carrusel.querySelectorAll('[data-diapositiva]'));
     const puntos = Array.from(carrusel.querySelectorAll('[data-punto]'));
 
@@ -108,7 +107,13 @@ document.addEventListener('DOMContentLoaded', () => {
         diapositivas.forEach((diapositiva, i) => {
           const activa = i === indice;
           diapositiva.classList.toggle('activa', activa);
-          diapositiva.setAttribute('aria-hidden', activa ? 'false' : 'true');
+          if (activa) {
+            diapositiva.removeAttribute('aria-hidden');
+            diapositiva.removeAttribute('inert');
+          } else {
+            diapositiva.setAttribute('aria-hidden', 'true');
+            diapositiva.setAttribute('inert', '');
+          }
         });
         puntos.forEach((punto, i) => {
           if (i === indice) {
@@ -139,17 +144,50 @@ document.addEventListener('DOMContentLoaded', () => {
       carrusel.addEventListener('mouseenter', () => { enPausa = true; });
       carrusel.addEventListener('mouseleave', () => { enPausa = false; });
       carrusel.addEventListener('focusin', () => { enPausa = true; });
-      carrusel.addEventListener('focusout', () => { enPausa = false; });
+      carrusel.addEventListener('focusout', (evento) => {
+        if (!carrusel.contains(evento.relatedTarget)) {
+          enPausa = false;
+        }
+      });
+
+      let toqueX = null;
+      let toqueY = null;
+      carrusel.addEventListener('touchstart', (evento) => {
+        if (evento.touches.length === 1) {
+          toqueX = evento.touches[0].clientX;
+          toqueY = evento.touches[0].clientY;
+        }
+      }, { passive: true });
+      carrusel.addEventListener('touchend', (evento) => {
+        if (toqueX === null || evento.changedTouches.length === 0) {
+          return;
+        }
+        const deltaX = evento.changedTouches[0].clientX - toqueX;
+        const deltaY = evento.changedTouches[0].clientY - toqueY;
+        toqueX = null;
+        toqueY = null;
+        if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          avanzar(deltaX < 0 ? 1 : -1);
+        }
+      }, { passive: true });
 
       const movimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)');
-      if (!movimientoReducido.matches) {
-        window.setInterval(() => {
-          if (!enPausa && !document.hidden) {
-            avanzar(1);
-          }
-        }, 5000);
-      }
-
+      let temporizador = null;
+      const configurarRotacion = () => {
+        if (temporizador !== null) {
+          window.clearInterval(temporizador);
+          temporizador = null;
+        }
+        if (!movimientoReducido.matches) {
+          temporizador = window.setInterval(() => {
+            if (!enPausa && !document.hidden) {
+              avanzar(1);
+            }
+          }, 5000);
+        }
+      };
+      movimientoReducido.addEventListener?.('change', configurarRotacion);
+      configurarRotacion();
       mostrar(indice);
     }
   }

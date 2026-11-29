@@ -1,5 +1,7 @@
 <?php
-/** Inicio del tema v2: banner de campañas, compra por liga y colección. */
+/** Inicio del tema v2: carrusel de campañas, compra por liga y colección. */
+require_once __DIR__ . '/../../v2/banners.php';
+
 $coloresLigas = [
     'Liga MX' => colorEquipoV2('América'),
     'Premier League' => colorEquipoV2('Liverpool'),
@@ -10,73 +12,67 @@ $coloresLigas = [
     'Esports' => colorEquipoV2('Esports'),
 ];
 $colorColeccion = $coleccion === null ? '#5aa0ff' : colorEquipoV2($coleccion['nombre']);
+
+$datosBanners = banners_v2();
+$diapositivas = $datosBanners['diapositivas'];
+$omitidasBanners = $datosBanners['omitidas'];
+$totalDiapositivas = count($diapositivas);
 ?>
+<h1 class="solo-lector">SportVibes — jerseys de fútbol y Esports</h1>
+
+<?php if ($omitidasBanners !== []): ?>
+  <!-- Imágenes de banner omitidas por no estar disponibles: <?= e(implode(', ', $omitidasBanners)) ?> -->
+<?php endif; ?>
+
 <section class="hero-banner" data-carrusel aria-roledescription="carrusel" aria-label="Campañas SportVibes">
-  <?php foreach ($campanas as $indice => $campana): ?>
+  <?php foreach ($diapositivas as $indice => $banner): ?>
     <?php
-    $productoCampana = $campana['producto'];
-    $archivoFrente = basename((string) ($productoCampana['imagen'] ?? ''));
-    $slugEspalda = preg_replace('/^camiseta-/i', '', pathinfo($archivoFrente, PATHINFO_FILENAME)) ?? '';
-    $configEspalda = configuracionEspaldaV2(slug_v2($slugEspalda));
-    $estiloEspalda = '--texto-espalda:' . $configEspalda['color_texto']
-        . ';--nombre-y:' . $configEspalda['nombre_y']
-        . ';--dorsal-y:' . $configEspalda['dorsal_y']
-        . ';--tamano-nombre:' . $configEspalda['tamano_nombre']
-        . ';--tamano-dorsal:' . $configEspalda['tamano_dorsal']
-        . ';--curvatura:' . $configEspalda['curvatura'];
+    $esCompleta = $banner['variante'] === 'completa';
+    $claseOculta = $esCompleta ? ' solo-lector' : '';
     ?>
-    <article class="hero-banner__diapositiva <?= $indice === 0 ? 'activa' : '' ?>"
+    <section class="slide <?= e($banner['clase']) ?> <?= $indice === 0 ? 'activa' : '' ?>"
              data-diapositiva
              role="group"
              aria-roledescription="diapositiva"
-             aria-label="<?= e(($indice + 1) . ' de ' . count($campanas) . ': ' . $campana['titulo']) ?>"
-             <?= $indice === 0 ? '' : 'aria-hidden="true"' ?>
-             style="--color-equipo: <?= e($campana['color']) ?>">
-      <div class="hero-banner__texto">
-        <p class="etiqueta">Colección 2026/27 · Fútbol y Esports</p>
-        <?php if ($indice === 0): ?>
-          <h1 class="hero-banner__titulo"><?= e($campana['titulo']) ?></h1>
-        <?php else: ?>
-          <h2 class="hero-banner__titulo"><?= e($campana['titulo']) ?></h2>
-        <?php endif; ?>
-        <p class="hero-banner__copia"><?= e($campana['texto']) ?></p>
-        <div class="hero-banner__acciones">
-          <a class="boton" href="<?= e(url('catalogo?liga=' . (int) $campana['liga_id'])) ?>">Clic y compra</a>
-        </div>
-        <div class="confianza" aria-label="Ventajas de SportVibes">
-          <span>Envío fijo en México</span>
-          <span>Pago en línea (modo demo)</span>
-          <span>Seguimiento con guía</span>
-        </div>
+             aria-label="<?= e(($indice + 1) . ' de ' . $totalDiapositivas . ': ' . $banner['rotulo']) ?>"
+             <?= $indice === 0 ? '' : 'aria-hidden="true" inert' ?>
+             style="<?= e($banner['estilo']) ?>">
+      <div class="slide__texto">
+        <p class="slide__eyebrow<?= $claseOculta ?>"><?= e($banner['etiqueta']) ?></p>
+        <h2<?= $esCompleta ? ' class="solo-lector"' : '' ?>><?= titular_banner_v2($banner['titular']) ?></h2>
+        <p class="slide__desc<?= $claseOculta ?>"><?= e($banner['descripcion']) ?></p>
+        <a class="slide__boton" href="<?= e($banner['enlace']) ?>"><?= e($banner['boton']) ?></a>
       </div>
-
-      <div class="hero-banner__visual">
-        <span class="hero-banner__fondo-texto" aria-hidden="true">VIBES</span>
-        <?php if ($campana['modo'] === 'espalda'): ?>
-          <div class="espalda-v2" style="<?= e($estiloEspalda) ?>">
-            <?= imagen_espalda_v2($archivoFrente, $campana['color']) ?>
-            <span class="espalda-v2__nombre">TU NOMBRE</span>
-            <span class="espalda-v2__dorsal">10</span>
-          </div>
-        <?php else: ?>
-          <?= imagen_producto($productoCampana) ?>
-        <?php endif; ?>
+      <div class="slide__foto">
+        <img src="<?= e($banner['imagen']) ?>"
+             alt="<?= e($banner['alt']) ?>"
+             width="<?= (int) $banner['ancho'] ?>"
+             height="<?= (int) $banner['alto'] ?>"
+             <?= $indice === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
       </div>
-    </article>
+    </section>
   <?php endforeach; ?>
 
-  <div class="hero-banner__controles">
-    <button class="hero-banner__flecha" type="button" data-flecha="anterior" aria-label="Diapositiva anterior">←</button>
-    <div class="hero-banner__puntos" role="group" aria-label="Elegir campaña">
-      <?php foreach ($campanas as $indice => $campana): ?>
-        <button class="hero-banner__punto" type="button" data-punto
-                aria-label="Mostrar campaña <?= $indice + 1 ?>: <?= e($campana['titulo']) ?>"
-                <?= $indice === 0 ? 'aria-current="true"' : '' ?>></button>
-      <?php endforeach; ?>
+  <?php if ($totalDiapositivas > 1): ?>
+    <div class="hero-banner__controles">
+      <button class="slide__flecha slide__flecha--anterior" type="button" data-flecha="anterior" aria-label="Diapositiva anterior">←</button>
+      <button class="slide__flecha slide__flecha--siguiente" type="button" data-flecha="siguiente" aria-label="Diapositiva siguiente">→</button>
+      <div class="slide__puntos" role="group" aria-label="Elegir diapositiva">
+        <?php for ($i = 0; $i < $totalDiapositivas; $i++): ?>
+          <button type="button" data-punto
+                  aria-label="Ir a la diapositiva <?= $i + 1 ?>"
+                  <?= $i === 0 ? 'aria-current="true"' : '' ?>></button>
+        <?php endfor; ?>
+      </div>
     </div>
-    <button class="hero-banner__flecha" type="button" data-flecha="siguiente" aria-label="Diapositiva siguiente">→</button>
-  </div>
+  <?php endif; ?>
 </section>
+
+<div class="confianza" aria-label="Ventajas de SportVibes">
+  <span>Envío fijo en México</span>
+  <span>Pago en línea (modo demo)</span>
+  <span>Seguimiento con guía</span>
+</div>
 
 <section class="seccion">
   <div class="seccion__cabecera">
