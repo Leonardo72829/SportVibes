@@ -396,6 +396,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const cantidad = document.querySelector('input[name="cantidad"]');
   const radios = document.querySelectorAll('input[name="talla_id"][data-stock]');
   const botonAgregar = document.querySelector('button[type="submit"]');
+  if (radios.length === 0) {
+    return;
+  }
   const actualizarStock = () => {
     const seleccionado = document.querySelector('input[name="talla_id"]:checked');
     const stock = Number.parseInt(seleccionado?.dataset.stock || '0', 10);
