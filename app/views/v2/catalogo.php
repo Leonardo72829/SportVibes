@@ -39,14 +39,12 @@ $textoStock = static function (int $stock): string {
   <div>
     <p class="etiqueta">Tienda</p>
     <h1>Catálogo</h1>
-    <p class="texto-suave">Encuentra la prenda de tu liga favorita y hazla tuya.</p>
+    <p class="texto-suave">Encuentra el jersey de tu liga favorita y personalízalo con tu nombre y dorsal.</p>
   </div>
-  <p class="texto-suave"><?= count($productos) ?> prendas</p>
 </div>
 
 <div class="catalogo-barra">
   <div class="catalogo-barra__buscar">
-    <label for="q">Buscar</label>
     <form method="get" action="<?= url('catalogo') ?>" class="catalogo-busqueda" data-catalogo-busqueda>
       <?php if ($liga_activa !== null): ?>
         <input type="hidden" name="liga" value="<?= (int) $liga_activa ?>">

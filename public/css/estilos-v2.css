@@ -337,7 +337,7 @@ body.v2 .catalogo-barra {
   padding: 1rem 1.15rem; margin-bottom: .75rem;
   border: 1px solid var(--borde); border-radius: var(--radio); background: rgba(21, 28, 43, .8);
 }
-body.v2 .catalogo-barra label { font-size: .78rem; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .1em; }
+body.v2 .catalogo-barra label { font-size: .9rem; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .1em; font-family: 'Barlow Condensed', system-ui, sans-serif; }
 body.v2 .catalogo-barra__buscar { flex: 1 1 240px; }
 body.v2 .catalogo-barra__buscar input { width: 100%; border-radius: 11px; background: #0d1422; }
 body.v2 .orden-precio { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
