@@ -44,37 +44,42 @@ $textoStock = static function (int $stock): string {
   <p class="texto-suave"><?= count($productos) ?> prendas</p>
 </div>
 
-<div class="chips" aria-label="Filtrar por liga">
-  <a class="chip <?= $liga_activa === null ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => null])) ?>">Todas</a>
-  <?php foreach ($ligas as $liga): ?>
-    <a class="chip <?= $liga_activa === (int) $liga['id'] ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => (int) $liga['id']])) ?>">
-      <?= e($liga['nombre']) ?>
-    </a>
-  <?php endforeach; ?>
-</div>
-
-<form method="get" action="<?= url('catalogo') ?>" class="catalogo-busqueda" data-catalogo-busqueda>
-  <?php if ($liga_activa !== null): ?>
-    <input type="hidden" name="liga" value="<?= (int) $liga_activa ?>">
-  <?php endif; ?>
-  <?php if ($orden_activo !== ''): ?>
-    <input type="hidden" name="orden" value="<?= e($orden_activo) ?>">
-  <?php endif; ?>
-  <div class="catalogo-busqueda__campo">
-    <svg class="catalogo-busqueda__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
-      <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-    </svg>
-    <input id="q" type="search" name="q" value="<?= e($busqueda) ?>" placeholder="Buscar por equipo, liga o prenda..." aria-label="Buscar" autocomplete="off" data-busqueda-input>
-    <button type="button" class="catalogo-busqueda__limpiar" data-limpiar-busqueda aria-label="Limpiar búsqueda" <?= $busqueda === '' ? 'hidden' : '' ?>>×</button>
+<div class="catalogo-barra">
+  <div class="catalogo-barra__buscar">
+    <label for="q">Buscar</label>
+    <form method="get" action="<?= url('catalogo') ?>" class="catalogo-busqueda" data-catalogo-busqueda>
+      <?php if ($liga_activa !== null): ?>
+        <input type="hidden" name="liga" value="<?= (int) $liga_activa ?>">
+      <?php endif; ?>
+      <?php if ($orden_activo !== ''): ?>
+        <input type="hidden" name="orden" value="<?= e($orden_activo) ?>">
+      <?php endif; ?>
+      <div class="catalogo-busqueda__campo">
+        <svg class="catalogo-busqueda__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input id="q" type="search" name="q" value="<?= e($busqueda) ?>" placeholder="Buscar por equipo, liga o prenda..." aria-label="Buscar" autocomplete="off" data-busqueda-input>
+        <button type="button" class="catalogo-busqueda__limpiar" data-limpiar-busqueda aria-label="Limpiar búsqueda" <?= $busqueda === '' ? 'hidden' : '' ?>>×</button>
+      </div>
+    </form>
   </div>
-</form>
 
-<div class="orden-precio" aria-label="Ordenar por precio">
-  <span class="etiqueta">Ordenar</span>
-  <a class="chip <?= $orden_activo === '' ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['orden' => null])) ?>">Predeterminado</a>
-  <a class="chip <?= $orden_activo === 'precio_asc' ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['orden' => 'precio_asc'])) ?>">Precio: menor a mayor</a>
-  <a class="chip <?= $orden_activo === 'precio_desc' ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['orden' => 'precio_desc'])) ?>">Precio: mayor a menor</a>
+  <div class="orden-precio" aria-label="Ordenar por precio">
+    <span class="etiqueta">Ordenar</span>
+    <a class="chip <?= $orden_activo === '' ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['orden' => null])) ?>">Predeterminado</a>
+    <a class="chip <?= $orden_activo === 'precio_asc' ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['orden' => 'precio_asc'])) ?>">Menor precio</a>
+    <a class="chip <?= $orden_activo === 'precio_desc' ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['orden' => 'precio_desc'])) ?>">Mayor precio</a>
+  </div>
+
+  <div class="chips" aria-label="Filtrar por liga">
+    <a class="chip <?= $liga_activa === null ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => null])) ?>">Todas</a>
+    <?php foreach ($ligas as $liga): ?>
+      <a class="chip <?= $liga_activa === (int) $liga['id'] ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => (int) $liga['id']])) ?>">
+        <?= e($liga['nombre']) ?>
+      </a>
+    <?php endforeach; ?>
+  </div>
 </div>
 
 <?php if ($productos === []): ?>
