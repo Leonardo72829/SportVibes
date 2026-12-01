@@ -308,8 +308,9 @@ body.v2 .coleccion__visual img {
   position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center;
   border-radius: var(--radio);
 }
-body.v2 .coleccion__texto h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
-body.v2 .coleccion__texto p { max-width: 42ch; }
+body.v2 .coleccion__texto h2 { font-size: clamp(2.8rem, 5vw, 4rem); }
+body.v2 .coleccion__texto p { max-width: 42ch; font-size: 1.15rem; }
+body.v2 .coleccion__texto .etiqueta { font-size: 1.05rem; }
 
 /* Tarjetas y catálogo */
 body.v2 .cuadricula { gap: 1.5rem; }
