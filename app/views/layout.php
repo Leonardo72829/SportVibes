@@ -23,8 +23,21 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
   <title><?= e($titulo !== '' ? $titulo . ' | ' . APP_NAME : APP_NAME) ?></title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Barlow+Condensed:wght@700;800&family=Commissioner:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <link rel="icon" href="<?= url('assets/img/ligas/liga-mx.png') ?>">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: {
+      colors: { 'primary':'#C8FF3D','on-primary':'#151F00','surface':'#0B0E16','surface-container-low':'#111726','surface-container':'#141B2A','surface-container-high':'#293040','on-surface':'#F6F8FC','on-surface-variant':'#A4ABBF','outline':'#575E70','outline-variant':'#293040','secondary':'#99B658' },
+      borderRadius: { 'sm':'6px','DEFAULT':'12px','md':'12px','lg':'16px','xl':'20px','full':'9999px' },
+      spacing: { 'gutter-xs':'4px','gutter-sm':'8px','gutter-md':'16px','gutter-lg':'24px','gutter-xl':'32px','section':'48px' },
+      fontFamily: { 'display':['"Barlow Condensed"','sans-serif'],'headline':['"Barlow Condensed"','sans-serif'],'title':['"Commissioner"','sans-serif'],'body':['"Commissioner"','sans-serif'],'label':['"Barlow Condensed"','sans-serif'],'mono':['"Fragment Mono"','monospace'] },
+    } }
+  };
+  </script>
   <link rel="stylesheet" href="<?= url('css/estilos.css') ?>">
 <?php if (TEMA_V2) { ?>
   <link rel="stylesheet" href="<?= url('css/estilos-v2.css') ?>">
@@ -33,57 +46,79 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
   <script src="<?= url('js/app.js') ?>" defer></script>
 </head>
 <body<?= TEMA_V2 ? ' class="v2" data-carrito="' . $carritoV2 . '"' : '' ?>>
-  <header class="cabecera">
-    <div class="contenedor cabecera__interno">
-      <a class="marca" href="<?= url() ?>" aria-label="Ir al inicio de SportVibes">
-<?php if (TEMA_V2) { ?>        <svg class="marca__svg" viewBox="0 0 190 34" role="img" aria-label="SportVibes"><text x="0" y="26" font-family="Barlow Condensed, system-ui, sans-serif" font-size="30" font-weight="800" fill="currentColor">Sport<tspan fill="#c8d0de">Vibes</tspan></text></svg>
-      <?php } else { ?>        <span class="marca__icono" aria-hidden="true">◆</span> Sport<span>Vibes</span>
-      <?php } ?></a>
+  <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-lg">
+      <a href="<?= url() ?>" class="font-display text-headline-md uppercase tracking-wider text-on-surface flex items-center gap-gutter-sm">
+        <span class="w-2.5 h-6 bg-primary rounded-sm inline-block" aria-hidden="true"></span>
+        <span>SportVibes</span>
+      </a>
 
-      <button class="menu-boton" type="button" aria-expanded="false" aria-controls="navegacion" data-menu-boton>
-        <span></span><span></span><span></span>
-        <span class="sr-only">Abrir menú</span>
-      </button>
+      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-lg">
+        <?php
+        $rutaActual = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $claseEnlace = static function (string $ruta) use ($rutaActual): string {
+            $activa = rtrim($rutaActual, '/') === rtrim($ruta, '/');
+            return $activa ? 'font-body text-body-md text-primary' : 'font-body text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change';
+        };
+        ?>
+        <a href="<?= url() ?>" class="<?= $claseEnlace(url()) ?>">Inicio</a>
+        <a href="<?= url('catalogo') ?>" class="<?= $claseEnlace(url('catalogo')) ?>">Catálogo</a>
 
-      <nav class="navegacion" id="navegacion" data-navegacion aria-label="Navegación principal">
-        <a href="<?= url() ?>">Inicio</a>
-        <a href="<?= url('catalogo') ?>">Catálogo</a>
+        <?php if ($usuarioActual !== null && $rolActual === 'cliente'): ?>
+          <a href="<?= url('pedidos') ?>" class="<?= $claseEnlace(url('pedidos')) ?>">Mis pedidos</a>
+          <a href="<?= url('consultas') ?>" class="<?= $claseEnlace(url('consultas')) ?>">Consultas</a>
+        <?php endif; ?>
 
-        <?php if ($usuarioActual !== null): ?>
-          <?php if ($rolActual === 'cliente'): ?>
-            <a href="<?= url('carrito') ?>">Carrito</a>
-            <a href="<?= url('pedidos') ?>">Mis pedidos</a>
-            <a href="<?= url('consultas') ?>">Consultas</a>
-            <a href="<?= url('notificaciones') ?>">Avisos<?= $sinLeer > 0 ? ' <span class="contador">' . $sinLeer . '</span>' : '' ?></a>
-          <?php endif; ?>
-
-          <?php if (in_array($rolActual, ['inventario', 'administrador'], true)): ?>
-            <a href="<?= url('inventario') ?>">Inventario</a>
-          <?php endif; ?>
-          <?php if ($rolActual === 'logistica'): ?>
-            <a href="<?= url('logistica') ?>">Logística</a>
-          <?php endif; ?>
-          <?php if ($rolActual === 'soporte'): ?>
-            <a href="<?= url('soporte') ?>">Soporte</a>
-          <?php endif; ?>
-          <?php if ($rolActual === 'administrador'): ?>
-            <a href="<?= url('admin') ?>">Reportes</a>
-            <a href="<?= url('admin/ligas') ?>">Ligas</a>
-            <a href="<?= url('admin/categorias') ?>">Categorías</a>
-            <a href="<?= url('admin/usuarios') ?>">Usuarios</a>
-            <a href="<?= url('correos') ?>">Correos</a>
-          <?php endif; ?>
-
-          <span class="navegacion__usuario"><?= e($usuarioActual['nombre']) ?> <small><?= e($rolActual) ?></small></span>
-          <form method="post" action="<?= url('logout') ?>" class="formulario-inline">
-            <?= csrf_field() ?>
-            <button type="submit" class="enlace-boton">Salir</button>
-          </form>
-        <?php else: ?>
-          <a href="<?= url('login') ?>">Ingresar</a>
-          <a class="boton boton--pequeno" href="<?= url('registro') ?>">Crear cuenta</a>
+        <?php if ($usuarioActual !== null && in_array($rolActual, ['inventario', 'administrador'], true)): ?>
+          <a href="<?= url('inventario') ?>" class="<?= $claseEnlace(url('inventario')) ?>">Inventario</a>
+        <?php endif; ?>
+        <?php if ($usuarioActual !== null && $rolActual === 'logistica'): ?>
+          <a href="<?= url('logistica') ?>" class="<?= $claseEnlace(url('logistica')) ?>">Logística</a>
+        <?php endif; ?>
+        <?php if ($usuarioActual !== null && $rolActual === 'soporte'): ?>
+          <a href="<?= url('soporte') ?>" class="<?= $claseEnlace(url('soporte')) ?>">Soporte</a>
+        <?php endif; ?>
+        <?php if ($usuarioActual !== null && $rolActual === 'administrador'): ?>
+          <a href="<?= url('admin') ?>" class="<?= $claseEnlace(url('admin')) ?>">Reportes</a>
+          <a href="<?= url('admin/ligas') ?>" class="<?= $claseEnlace(url('admin/ligas')) ?>">Ligas</a>
+          <a href="<?= url('admin/categorias') ?>" class="<?= $claseEnlace(url('admin/categorias')) ?>">Categorías</a>
+          <a href="<?= url('admin/usuarios') ?>" class="<?= $claseEnlace(url('admin/usuarios')) ?>">Usuarios</a>
+          <a href="<?= url('correos') ?>" class="<?= $claseEnlace(url('correos')) ?>">Correos</a>
         <?php endif; ?>
       </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <?php if ($usuarioActual !== null): ?>
+          <?php if ($rolActual === 'cliente'): ?>
+            <a href="<?= url('notificaciones') ?>" aria-label="Notificaciones" class="relative inline-flex items-center justify-center w-9 h-9 bg-surface-container border border-outline-variant rounded-md text-on-surface hover:border-outline transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+              <?php if ($sinLeer > 0): ?><span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary"></span><?php endif; ?>
+            </a>
+            <a href="<?= url('carrito') ?>" class="inline-flex items-center gap-gutter-xs bg-surface-container border border-outline-variant px-gutter-md py-gutter-xs rounded-md font-body text-body-sm text-on-surface hover:border-outline transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+              <span>Carrito</span>
+              <?php if ($carritoV2 > 0): ?><span class="font-mono text-label-sm bg-primary text-on-primary px-gutter-xs rounded-full tabular-nums"><?= $carritoV2 ?></span><?php endif; ?>
+            </a>
+          <?php endif; ?>
+
+          <details class="relative">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-gutter-xs bg-surface-container border border-outline-variant px-gutter-md py-gutter-xs rounded-md font-body text-body-sm text-on-surface hover:border-outline transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">account_circle</span>
+              <span><?= e($usuarioActual['nombre']) ?></span>
+              <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="absolute right-0 mt-gutter-xs w-52 bg-surface-container border border-outline-variant rounded-lg p-gutter-xs flex flex-col gap-gutter-xs z-20">
+              <form method="post" action="<?= url('logout') ?>" class="border-t border-outline-variant pt-gutter-xs mt-gutter-xs">
+                <?= csrf_field() ?>
+                <button type="submit" class="w-full text-left px-gutter-sm py-gutter-xs rounded-sm font-body text-body-sm text-error hover:bg-surface-container-high">Cerrar sesión</button>
+              </form>
+            </div>
+          </details>
+        <?php else: ?>
+          <a href="<?= url('login') ?>" class="font-body text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Ingresar</a>
+          <a href="<?= url('registro') ?>" class="inline-flex items-center justify-center bg-primary text-on-primary px-gutter-md py-gutter-xs rounded-md font-label text-label-lg uppercase tracking-wider hover:bg-secondary transition-colors duration-state-change">Crear cuenta</a>
+        <?php endif; ?>
+      </div>
     </div>
   </header>
 
