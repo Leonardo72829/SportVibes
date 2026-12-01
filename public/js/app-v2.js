@@ -290,32 +290,135 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  let temporizador = null;
+  const tarjetas = Array.from(document.querySelectorAll('.cuadricula .tarjeta'));
   const actualizarBoton = () => {
     if (limpiar) {
       limpiar.hidden = entrada.value.trim() === '';
     }
   };
 
-  const enviar = () => {
-    if (typeof formulario.requestSubmit === 'function') {
-      formulario.requestSubmit();
-    } else {
-      formulario.submit();
-    }
+  const filtrar = () => {
+    const consulta = entrada.value.trim().toLowerCase();
+    tarjetas.forEach((tarjeta) => {
+      const texto = (tarjeta.textContent || '').toLowerCase();
+      tarjeta.style.display = consulta === '' || texto.includes(consulta) ? '' : 'none';
+    });
+    actualizarBoton();
   };
 
-  entrada.addEventListener('input', () => {
-    actualizarBoton();
-    window.clearTimeout(temporizador);
-    temporizador = window.setTimeout(enviar, 350);
+  entrada.addEventListener('input', filtrar);
+  entrada.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      if (typeof formulario.requestSubmit === 'function') {
+        formulario.requestSubmit();
+      } else {
+        formulario.submit();
+      }
+    }
   });
 
   limpiar?.addEventListener('click', () => {
     entrada.value = '';
-    actualizarBoton();
-    enviar();
+    filtrar();
+    entrada.focus();
   });
 
-  actualizarBoton();
+  filtrar();
+});
+
+// Mostrar/ocultar contraseña y validación en línea.
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('input[type="password"]').forEach((campo) => {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'clave-toggle';
+    boton.textContent = 'Ver';
+    boton.setAttribute('aria-label', 'Mostrar contraseña');
+    boton.addEventListener('click', () => {
+      const visible = campo.type === 'text';
+      campo.type = visible ? 'password' : 'text';
+      boton.textContent = visible ? 'Ver' : 'Ocultar';
+    });
+    campo.insertAdjacentElement('afterend', boton);
+  });
+
+  const clave = document.querySelector('input[name="clave"]');
+  const confirmacion = document.querySelector('input[name="confirmacion"]');
+  if (clave && confirmacion) {
+    const mensaje = document.createElement('p');
+    mensaje.className = 'texto-suave';
+    confirmacion.insertAdjacentElement('afterend', mensaje);
+    const validar = () => {
+      if (confirmacion.value === '') {
+        mensaje.textContent = '';
+        return;
+      }
+      mensaje.textContent = clave.value === confirmacion.value ? 'Las contraseñas coinciden.' : 'Las contraseñas no coinciden.';
+      mensaje.style.color = clave.value === confirmacion.value ? '#c8ff3d' : '#ff8a8a';
+    };
+    clave.addEventListener('input', validar);
+    confirmacion.addEventListener('input', validar);
+  }
+});
+
+// Marca la sección activa en el menú.
+document.addEventListener('DOMContentLoaded', () => {
+  const ruta = location.pathname.replace(/\/+$/, '') || '/';
+  document.querySelectorAll('[data-navegacion] a').forEach((enlace) => {
+    try {
+      const href = new URL(enlace.getAttribute('href'), location.origin).pathname.replace(/\/+$/, '') || '/';
+      if (href === ruta) {
+        enlace.classList.add('activo');
+        enlace.setAttribute('aria-current', 'page');
+      }
+    } catch (e) {
+      // Ignora enlaces no absolutos.
+    }
+  });
+});
+
+// Ficha de producto: alternar frente/espalda y límite dinámico de stock.
+document.addEventListener('DOMContentLoaded', () => {
+  const visor = document.querySelector('[data-detalle-visor]');
+  const visual = document.querySelector('[data-visor]');
+  const frente = visual?.querySelector('.imagen-producto');
+  const espalda = visual?.querySelector('.detalle-espalda');
+  visor?.querySelectorAll('[data-vista]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const vista = boton.dataset.vista;
+      visor.querySelectorAll('[data-vista]').forEach((b) => b.classList.toggle('activo', b === boton));
+      if (frente) frente.style.display = vista === 'frente' ? '' : 'none';
+      if (espalda) espalda.classList.toggle('activo', vista === 'espalda');
+    });
+  });
+
+  const cantidad = document.querySelector('input[name="cantidad"]');
+  const radios = document.querySelectorAll('input[name="talla_id"][data-stock]');
+  const botonAgregar = document.querySelector('button[type="submit"]');
+  const actualizarStock = () => {
+    const seleccionado = document.querySelector('input[name="talla_id"]:checked');
+    const stock = Number.parseInt(seleccionado?.dataset.stock || '0', 10);
+    if (cantidad) {
+      cantidad.max = String(Math.max(1, stock || 1));
+      if (stock <= 0) {
+        cantidad.value = '0';
+        cantidad.disabled = true;
+      } else {
+        cantidad.disabled = false;
+        if (Number.parseInt(cantidad.value, 10) > stock) {
+          cantidad.value = String(stock);
+        }
+        if (cantidad.value === '0') {
+          cantidad.value = '1';
+        }
+      }
+    }
+    const hayStock = Array.from(radios).some((radio) => Number.parseInt(radio.dataset.stock || '0', 10) > 0);
+    if (botonAgregar) {
+      botonAgregar.disabled = !hayStock;
+    }
+  };
+  radios.forEach((radio) => radio.addEventListener('change', actualizarStock));
+  actualizarStock();
 });

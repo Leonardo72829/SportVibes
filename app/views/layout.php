@@ -24,6 +24,7 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet">
+  <link rel="icon" href="<?= url('assets/img/ligas/liga-mx.png') ?>">
   <link rel="stylesheet" href="<?= url('css/estilos.css') ?>">
 <?php if (TEMA_V2) { ?>
   <link rel="stylesheet" href="<?= url('css/estilos-v2.css') ?>">

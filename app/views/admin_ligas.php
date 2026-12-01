@@ -8,13 +8,27 @@
 <div class="checkout">
   <div class="tabla-contenedor">
     <table class="tabla">
-      <thead><tr><th>ID</th><th>Nombre</th><th>Activa</th></tr></thead>
+      <thead><tr><th>ID</th><th>Nombre</th><th>Estado</th><th>Acciones</th></tr></thead>
       <tbody>
         <?php foreach ($ligas as $liga): ?>
           <tr>
             <td><?= (int) $liga['id'] ?></td>
-            <td><strong><?= e($liga['nombre']) ?></strong></td>
-            <td><?= (int) $liga['activa'] === 1 ? 'Sí' : 'No' ?></td>
+            <td>
+              <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/editar') ?>" class="formulario-inline">
+                <?= csrf_field() ?>
+                <input name="nombre" value="<?= e($liga['nombre']) ?>" required maxlength="80" aria-label="Nombre de liga <?= e($liga['nombre']) ?>">
+                <button class="boton boton--pequeno boton--claro" type="submit">Guardar</button>
+              </form>
+            </td>
+            <td><?= (int) $liga['activa'] === 1 ? '<span class="badge badge--pagado">Activa</span>' : '<span class="badge badge--cancelado">Inactiva</span>' ?></td>
+            <td>
+              <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/estado') ?>" class="formulario-inline">
+                <?= csrf_field() ?>
+                <button class="boton boton--pequeno boton--claro" type="submit">
+                  <?= (int) $liga['activa'] === 1 ? 'Desactivar' : 'Activar' ?>
+                </button>
+              </form>
+            </td>
           </tr>
         <?php endforeach; ?>
       </tbody>

@@ -20,6 +20,9 @@ $urlCatalogo = static function (array $cambios = []) use ($liga_activa, $busqued
     if ($busqueda !== '') {
         $parametros['q'] = $busqueda;
     }
+    if ($orden_activo !== '') {
+        $parametros['orden'] = $orden_activo;
+    }
     $parametros = array_merge($parametros, $cambios);
     $parametros = array_filter($parametros, static fn($valor) => $valor !== '' && $valor !== null);
     return url('catalogo' . ($parametros === [] ? '' : '?' . http_build_query($parametros)));

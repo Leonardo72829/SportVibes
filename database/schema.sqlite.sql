@@ -81,15 +81,16 @@ CREATE TABLE IF NOT EXISTS direcciones (
 CREATE INDEX IF NOT EXISTS idx_direcciones_usuario ON direcciones(usuario_id);
 
 CREATE TABLE IF NOT EXISTS carrito (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
   producto_id INTEGER NOT NULL REFERENCES productos(id) ON DELETE CASCADE,
   talla_id INTEGER NOT NULL REFERENCES tallas(id),
   cantidad INTEGER NOT NULL DEFAULT 1,
   nombre_personalizado TEXT,
   dorsal INTEGER,
-  fuente_personalizada TEXT,
-  PRIMARY KEY (usuario_id, producto_id, talla_id)
+  fuente_personalizada TEXT
 );
+CREATE INDEX IF NOT EXISTS idx_carrito_usuario_producto ON carrito(usuario_id, producto_id, talla_id);
 
 CREATE TABLE IF NOT EXISTS pedidos (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -172,3 +173,13 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   fecha TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_notificaciones_usuario ON notificaciones(usuario_id);
+
+CREATE TABLE IF NOT EXISTS recuperacion_claves (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expira_en TEXT NOT NULL,
+  usado INTEGER NOT NULL DEFAULT 0,
+  creado_en TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_recuperacion_usuario ON recuperacion_claves(usuario_id);

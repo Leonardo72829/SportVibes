@@ -10,13 +10,39 @@ final class SoporteController
     public static function index(): void
     {
         Auth::requerirRol(['soporte']);
+        $filtro = (string) ($_GET['filtro'] ?? 'todas');
+        if (!in_array($filtro, ['todas', 'pendientes', 'respondidas'], true)) {
+            $filtro = 'todas';
+        }
+        $busqueda = trim((string) ($_GET['q'] ?? ''));
+
+        $where = [];
+        $parametros = [];
+        if ($filtro === 'pendientes') {
+            $where[] = 'c.atendida = 0';
+        } elseif ($filtro === 'respondidas') {
+            $where[] = 'c.atendida = 1';
+        }
+        if ($busqueda !== '') {
+            $where[] = '(c.folio LIKE ? OR u.nombre LIKE ? OR c.mensaje LIKE ?)';
+            $like = '%' . $busqueda . '%';
+            $parametros[] = $like;
+            $parametros[] = $like;
+            $parametros[] = $like;
+        }
+
+        $sqlWhere = $where === [] ? '' : (' WHERE ' . implode(' AND ', $where));
         View::render('soporte', [
             'consultas' => Database::todos(
                 'SELECT c.*, u.nombre AS cliente, u.correo,
                         (SELECT COUNT(*) FROM consulta_respuestas r WHERE r.consulta_id = c.id) AS respuestas
-                 FROM consultas c JOIN usuarios u ON u.id = c.usuario_id
-                 ORDER BY c.atendida ASC, c.id DESC'
+                 FROM consultas c JOIN usuarios u ON u.id = c.usuario_id' .
+                 $sqlWhere .
+                 ' ORDER BY c.atendida ASC, c.id DESC',
+                $parametros
             ),
+            'filtro' => $filtro,
+            'busqueda' => $busqueda,
         ], 'Soporte');
     }
 
@@ -39,8 +65,33 @@ final class SoporteController
             return;
         }
 
+        $pedido = null;
+        $pedidoItems = [];
+        if ($consulta['pedido_id'] !== null) {
+            $pedidoId = (int) $consulta['pedido_id'];
+            $pedido = Database::uno(
+                'SELECT p.*, d.calle, d.numero_ext, d.colonia, d.codigo_postal, d.ciudad, d.estado AS estado_envio
+                 FROM pedidos p
+                 JOIN direcciones d ON d.id = p.direccion_id
+                 WHERE p.id = ?',
+                [$pedidoId]
+            );
+            if ($pedido !== null) {
+                $pedidoItems = Database::todos(
+                    'SELECT pd.*, p.nombre, t.etiqueta AS talla
+                     FROM pedido_detalle pd
+                     JOIN productos p ON p.id = pd.producto_id
+                     JOIN tallas t ON t.id = pd.talla_id
+                     WHERE pd.pedido_id = ? ORDER BY pd.id',
+                    [$pedidoId]
+                );
+            }
+        }
+
         View::render('soporte_detalle', [
             'consulta' => $consulta,
+            'pedido' => $pedido,
+            'pedidoItems' => $pedidoItems,
             'respuestas' => Database::todos(
                 'SELECT r.*, u.nombre AS autor FROM consulta_respuestas r
                  JOIN usuarios u ON u.id = r.usuario_id

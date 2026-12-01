@@ -82,6 +82,45 @@ final class AdminController
         redirect('admin/ligas');
     }
 
+    public static function editarLiga(array $parametros): void
+    {
+        Auth::requerirRol(['administrador']);
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $nombre = Validator::texto($_POST['nombre'] ?? '', 2, 80);
+        if ($id === null || $nombre === null) {
+            flash('error', 'El nombre de la liga no es válido.');
+            redirect('admin/ligas');
+        }
+        if (Database::uno('SELECT id FROM ligas WHERE nombre = ? AND id <> ?', [$nombre, $id])) {
+            flash('error', 'Ya existe otra liga con ese nombre.');
+            redirect('admin/ligas');
+        }
+
+        Database::ejecutar('UPDATE ligas SET nombre = ? WHERE id = ?', [$nombre, $id]);
+        flash('exito', 'Liga actualizada.');
+        redirect('admin/ligas');
+    }
+
+    public static function cambiarEstadoLiga(array $parametros): void
+    {
+        Auth::requerirRol(['administrador']);
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        if ($id !== null && Database::uno('SELECT id FROM ligas WHERE id = ?', [$id]) !== null) {
+            Database::ejecutar(
+                'UPDATE ligas SET activa = CASE WHEN activa = 1 THEN 0 ELSE 1 END WHERE id = ?',
+                [$id]
+            );
+            flash('exito', 'Estado de la liga actualizado.');
+        }
+        redirect('admin/ligas');
+    }
+
     public static function categorias(): void
     {
         Auth::requerirRol(['administrador']);
@@ -119,15 +158,49 @@ final class AdminController
         redirect('admin/categorias');
     }
 
+    public static function editarCategoria(array $parametros): void
+    {
+        Auth::requerirRol(['administrador']);
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $nombre = Validator::texto($_POST['nombre'] ?? '', 2, 80);
+        $ligaId = Validator::entero($_POST['liga_id'] ?? null, 1);
+        if ($id === null || $nombre === null || $ligaId === null) {
+            flash('error', 'Revisa el nombre y la liga de la categoría.');
+            redirect('admin/categorias');
+        }
+        if (Database::uno('SELECT id FROM categorias WHERE nombre = ? AND id <> ?', [$nombre, $id])) {
+            flash('error', 'Ya existe otra categoría con ese nombre.');
+            redirect('admin/categorias');
+        }
+
+        Database::ejecutar('UPDATE categorias SET nombre = ?, liga_id = ? WHERE id = ?', [$nombre, $ligaId, $id]);
+        flash('exito', 'Categoría actualizada.');
+        redirect('admin/categorias');
+    }
+
     public static function usuarios(): void
     {
         Auth::requerirRol(['administrador']);
+        $busqueda = trim((string) ($_GET['q'] ?? ''));
+        $where = '';
+        $parametros = [];
+        if ($busqueda !== '') {
+            $where = 'WHERE u.nombre LIKE ? OR u.correo LIKE ? OR r.nombre LIKE ?';
+            $like = '%' . $busqueda . '%';
+            $parametros = [$like, $like, $like];
+        }
+
         View::render('admin_usuarios', [
             'usuarios' => Database::todos(
                 'SELECT u.id, u.nombre, u.correo, u.activo, u.fecha_registro, r.nombre AS rol
-                 FROM usuarios u JOIN roles r ON r.id = u.rol_id ORDER BY u.id'
+                 FROM usuarios u JOIN roles r ON r.id = u.rol_id ' . $where . ' ORDER BY u.id',
+                $parametros
             ),
             'roles' => Database::todos("SELECT id, nombre FROM roles WHERE nombre <> 'cliente' ORDER BY id"),
+            'busqueda' => $busqueda,
         ], 'Cuentas del personal');
     }
 

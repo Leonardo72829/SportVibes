@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS direcciones (
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS carrito (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   usuario_id INT UNSIGNED NOT NULL,
   producto_id INT UNSIGNED NOT NULL,
   talla_id TINYINT UNSIGNED NOT NULL,
@@ -110,7 +111,8 @@ CREATE TABLE IF NOT EXISTS carrito (
   nombre_personalizado VARCHAR(50) NULL,
   dorsal TINYINT UNSIGNED NULL,
   fuente_personalizada VARCHAR(40) NULL,
-  PRIMARY KEY (usuario_id, producto_id, talla_id),
+  PRIMARY KEY (id),
+  KEY idx_carrito_usuario_producto (usuario_id, producto_id, talla_id),
   CONSTRAINT fk_carrito_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE,
   CONSTRAINT fk_carrito_producto FOREIGN KEY (producto_id) REFERENCES productos (id) ON DELETE CASCADE,
   CONSTRAINT fk_carrito_talla FOREIGN KEY (talla_id) REFERENCES tallas (id)
@@ -181,7 +183,7 @@ CREATE TABLE IF NOT EXISTS historial_estados (
 CREATE TABLE IF NOT EXISTS consultas (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   folio VARCHAR(30) NOT NULL,
-  pedido_id INT UNSIGNED NOT NULL,
+  pedido_id INT UNSIGNED NULL,
   usuario_id INT UNSIGNED NOT NULL,
   mensaje TEXT NOT NULL,
   fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -190,7 +192,7 @@ CREATE TABLE IF NOT EXISTS consultas (
   UNIQUE KEY uq_consultas_folio (folio),
   KEY idx_consultas_pedido (pedido_id),
   KEY idx_consultas_atendida (atendida),
-  CONSTRAINT fk_consultas_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos (id) ON DELETE CASCADE,
+  CONSTRAINT fk_consultas_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos (id) ON DELETE SET NULL,
   CONSTRAINT fk_consultas_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id)
 ) ENGINE=InnoDB;
 
@@ -219,4 +221,17 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   KEY idx_notificaciones_usuario (usuario_id),
   CONSTRAINT fk_notificaciones_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE,
   CONSTRAINT fk_notificaciones_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos (id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS recuperacion_claves (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  usuario_id INT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expira_en DATETIME NOT NULL,
+  usado TINYINT(1) NOT NULL DEFAULT 0,
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_recuperacion_token (token_hash),
+  KEY idx_recuperacion_usuario (usuario_id),
+  CONSTRAINT fk_recuperacion_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

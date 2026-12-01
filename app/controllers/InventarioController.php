@@ -28,9 +28,124 @@ final class InventarioController
         return is_file($ruta) ? $nombre : null;
     }
 
+    /**
+     * Procesa un archivo subido desde formulario o cae al nombre escrito si no se subió archivo.
+     * Devuelve [nombreArchivo|null, mensajeError|null].
+     */
+    private static function resolverImagen(string $campoArchivo, mixed $valorTexto, string $carpeta, string $prefijo): array
+    {
+        $archivo = $_FILES[$campoArchivo] ?? null;
+        if (is_array($archivo) && ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            if (($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                return [null, 'No se pudo recibir el archivo de imagen.'];
+            }
+            if (($archivo['size'] ?? 0) > 4 * 1024 * 1024) {
+                return [null, 'La imagen no debe superar los 4 MB.'];
+            }
+            $tmp = (string) ($archivo['tmp_name'] ?? '');
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $tmp !== '' ? $finfo->file($tmp) : false;
+            $extensiones = [
+                'image/webp' => 'webp',
+                'image/png' => 'png',
+                'image/jpeg' => 'jpg',
+            ];
+            if (!is_string($mime) || !isset($extensiones[$mime])) {
+                return [null, 'Formato de imagen no válido. Usa WebP, PNG o JPG.'];
+            }
+            $directorio = dirname(__DIR__, 2) . '/public/assets/img/' . $carpeta;
+            if (!is_dir($directorio)) {
+                mkdir($directorio, 0775, true);
+            }
+            $nombreFinal = $prefijo . '-' . bin2hex(random_bytes(5)) . '.' . $extensiones[$mime];
+            if (!move_uploaded_file($tmp, $directorio . $nombreFinal)) {
+                return [null, 'No se pudo guardar la imagen subida en el servidor.'];
+            }
+            return [$nombreFinal, null];
+        }
+
+        $enviado = trim((string) $valorTexto);
+        if ($enviado === '') {
+            return [null, null];
+        }
+        $existente = self::archivoImagen($enviado, $carpeta);
+        if ($existente === null) {
+            return [null, 'Revisa las imágenes: sube un archivo válido o usa un nombre existente en public/assets/img/.'];
+        }
+        return [$existente, null];
+    }
+
+    /** Valida campos comunes al crear o editar un producto. */
+    private static function validarProducto(?int $ignorarId = null): ?array
+    {
+        $codigo = Validator::texto($_POST['codigo_barras'] ?? '', 3, 64);
+        $nombre = Validator::texto($_POST['nombre'] ?? '', 3, 150);
+        $precio = Validator::decimal($_POST['precio'] ?? null, 1);
+        $costo = Validator::decimal($_POST['costo'] ?? 0, 0);
+        $ligaId = Validator::entero($_POST['liga_id'] ?? null, 1);
+        $categoriaId = Validator::entero($_POST['categoria_id'] ?? null, 1);
+        $variante = mb_strtolower(trim((string) ($_POST['variante'] ?? 'local')));
+        $variante = in_array($variante, ['local', 'visitante', 'unica'], true) ? $variante : 'local';
+
+        if ($codigo === null || $nombre === null || $precio === null || $costo === null) {
+            flash('error', 'Revisa el código, nombre, precio y costo del artículo.');
+            return null;
+        }
+        if ($ligaId === null || $categoriaId === null
+            || Database::uno('SELECT id FROM categorias WHERE id = ? AND liga_id = ?', [$categoriaId, $ligaId]) === null) {
+            flash('error', 'La categoría seleccionada no pertenece a la liga elegida.');
+            return null;
+        }
+        $duplicado = $ignorarId === null
+            ? Database::uno('SELECT id FROM productos WHERE codigo_barras = ?', [$codigo])
+            : Database::uno('SELECT id FROM productos WHERE codigo_barras = ? AND id <> ?', [$codigo, $ignorarId]);
+        if ($duplicado !== null) {
+            flash('error', 'Ese código de barras ya está registrado.');
+            return null;
+        }
+        if ($costo > $precio) {
+            flash('error', 'El costo no puede ser mayor que el precio de venta.');
+            return null;
+        }
+
+        [$imagen, $errImg] = self::resolverImagen('imagen_archivo', $_POST['imagen'] ?? '', '', 'camiseta');
+        if ($errImg !== null) {
+            flash('error', $errImg);
+            return null;
+        }
+        [$imagenEspalda, $errEsp] = self::resolverImagen('espalda_archivo', $_POST['imagen_espalda'] ?? '', 'espaldas/', 'espalda');
+        if ($errEsp !== null) {
+            flash('error', $errEsp);
+            return null;
+        }
+
+        return [
+            'codigo_barras' => $codigo,
+            'nombre' => $nombre,
+            'descripcion' => Validator::texto($_POST['descripcion'] ?? '', 0, 1000),
+            'precio' => $precio,
+            'costo' => $costo,
+            'liga_id' => $ligaId,
+            'categoria_id' => $categoriaId,
+            'personalizable' => isset($_POST['personalizable']) ? 1 : 0,
+            'imagen' => $imagen,
+            'imagen_espalda' => $imagenEspalda,
+            'variante' => $variante,
+        ];
+    }
+
     public static function index(): void
     {
         Auth::requerirRol(['inventario', 'administrador']);
+        $busqueda = trim((string) ($_GET['q'] ?? ''));
+        $where = '';
+        $parametros = [];
+        if ($busqueda !== '') {
+            $where = 'WHERE p.codigo_barras LIKE ? OR p.nombre LIKE ? OR l.nombre LIKE ?';
+            $like = '%' . $busqueda . '%';
+            $parametros = [$like, $like, $like];
+        }
+
         View::render('inventario', [
             'productos' => Database::todos(
                 'SELECT p.id, p.codigo_barras, p.nombre, p.precio, p.costo, p.activo,
@@ -38,8 +153,11 @@ final class InventarioController
                  FROM productos p
                  LEFT JOIN ligas l ON l.id = p.liga_id
                  LEFT JOIN inventario i ON i.producto_id = p.id
-                 GROUP BY p.id ORDER BY p.id'
+                 ' . $where . '
+                 GROUP BY p.id ORDER BY p.id',
+                $parametros
             ),
+            'busqueda' => $busqueda,
         ], 'Inventario');
     }
 
@@ -48,7 +166,7 @@ final class InventarioController
         Auth::requerirRol(['inventario', 'administrador']);
         View::render('inventario_crear', [
             'ligas' => Database::todos('SELECT id, nombre FROM ligas WHERE activa = 1 ORDER BY id'),
-            'categorias' => Database::todos('SELECT id, nombre FROM categorias ORDER BY id'),
+            'categorias' => Database::todos('SELECT id, liga_id, nombre FROM categorias ORDER BY id'),
             'tallas' => Database::todos('SELECT id, etiqueta FROM tallas ORDER BY id'),
         ], 'Registrar artículo');
     }
@@ -59,40 +177,9 @@ final class InventarioController
         requerirPost();
         validarCsrf();
 
-        $codigo = Validator::texto($_POST['codigo_barras'] ?? '', 3, 64);
-        $nombre = Validator::texto($_POST['nombre'] ?? '', 3, 150);
-        $precio = Validator::decimal($_POST['precio'] ?? null, 1);
-        $costo = Validator::decimal($_POST['costo'] ?? 0, 0);
-        $ligaId = Validator::entero($_POST['liga_id'] ?? null, 1);
-        $categoriaId = Validator::entero($_POST['categoria_id'] ?? null, 1);
-        $variante = mb_strtolower(trim((string) ($_POST['variante'] ?? 'local')));
-        $variante = in_array($variante, ['local', 'visitante', 'unica'], true) ? $variante : 'local';
-        $imagenEnviada = trim((string) ($_POST['imagen'] ?? ''));
-        $espaldaEnviada = trim((string) ($_POST['imagen_espalda'] ?? ''));
-        $imagen = self::archivoImagen($imagenEnviada, '');
-        $imagenEspalda = self::archivoImagen($espaldaEnviada, 'espaldas/');
-
         guardarOld($_POST);
-
-        if ($codigo === null || $nombre === null || $precio === null || $costo === null) {
-            flash('error', 'Revisa el código, nombre, precio y costo del artículo.');
-            redirect('inventario/crear');
-        }
-        if (($imagenEnviada !== '' && $imagen === null) || ($espaldaEnviada !== '' && $imagenEspalda === null)) {
-            flash('error', 'Revisa las imágenes: usa solo nombres de archivo existentes en public/assets/img/.');
-            redirect('inventario/crear');
-        }
-        if ($ligaId === null || $categoriaId === null
-            || Database::uno('SELECT id FROM categorias WHERE id = ? AND liga_id = ?', [$categoriaId, $ligaId]) === null) {
-            flash('error', 'La categoría seleccionada no pertenece a la liga elegida.');
-            redirect('inventario/crear');
-        }
-        if (Database::uno('SELECT id FROM productos WHERE codigo_barras = ?', [$codigo])) {
-            flash('error', 'Ese código de barras ya está registrado.');
-            redirect('inventario/crear');
-        }
-        if ($costo > $precio) {
-            flash('error', 'El costo no puede ser mayor que el precio de venta.');
+        $datos = self::validarProducto();
+        if ($datos === null) {
             redirect('inventario/crear');
         }
 
@@ -102,17 +189,17 @@ final class InventarioController
               personalizable, imagen, imagen_espalda, variante, activo)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
             [
-                $codigo,
-                $nombre,
-                Validator::texto($_POST['descripcion'] ?? '', 0, 1000),
-                $precio,
-                $costo,
-                $ligaId,
-                $categoriaId,
-                isset($_POST['personalizable']) ? 1 : 0,
-                $imagen,
-                $imagenEspalda,
-                $variante,
+                $datos['codigo_barras'],
+                $datos['nombre'],
+                $datos['descripcion'],
+                $datos['precio'],
+                $datos['costo'],
+                $datos['liga_id'],
+                $datos['categoria_id'],
+                $datos['personalizable'],
+                $datos['imagen'],
+                $datos['imagen_espalda'],
+                $datos['variante'],
             ]
         );
         $productoId = (int) Database::obtenerConexion()->lastInsertId();
@@ -127,6 +214,84 @@ final class InventarioController
 
         limpiarOld();
         flash('exito', 'Artículo registrado con sus existencias.');
+        redirect('inventario');
+    }
+
+    public static function editarForm(array $parametros): void
+    {
+        Auth::requerirRol(['inventario', 'administrador']);
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $producto = $id === null ? null : Database::uno('SELECT * FROM productos WHERE id = ?', [$id]);
+
+        if ($producto === null) {
+            http_response_code(404);
+            View::render('404', [], 'Artículo no encontrado');
+            return;
+        }
+
+        View::render('inventario_editar', [
+            'producto' => $producto,
+            'ligas' => Database::todos('SELECT id, nombre FROM ligas ORDER BY id'),
+            'categorias' => Database::todos('SELECT id, liga_id, nombre FROM categorias ORDER BY id'),
+        ], 'Editar ' . $producto['nombre']);
+    }
+
+    public static function actualizar(array $parametros): void
+    {
+        Auth::requerirRol(['inventario', 'administrador']);
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        if ($id === null || Database::uno('SELECT id FROM productos WHERE id = ?', [$id]) === null) {
+            flash('error', 'Artículo no encontrado.');
+            redirect('inventario');
+        }
+
+        $datos = self::validarProducto($id);
+        if ($datos === null) {
+            redirect('inventario/editar/' . $id);
+        }
+
+        Database::ejecutar(
+            'UPDATE productos
+             SET codigo_barras = ?, nombre = ?, descripcion = ?, precio = ?, costo = ?,
+                 liga_id = ?, categoria_id = ?, personalizable = ?, imagen = ?, imagen_espalda = ?, variante = ?
+             WHERE id = ?',
+            [
+                $datos['codigo_barras'],
+                $datos['nombre'],
+                $datos['descripcion'],
+                $datos['precio'],
+                $datos['costo'],
+                $datos['liga_id'],
+                $datos['categoria_id'],
+                $datos['personalizable'],
+                $datos['imagen'],
+                $datos['imagen_espalda'],
+                $datos['variante'],
+                $id,
+            ]
+        );
+
+        flash('exito', 'Datos del artículo actualizados.');
+        redirect('inventario');
+    }
+
+    public static function cambiarEstado(array $parametros): void
+    {
+        Auth::requerirRol(['inventario', 'administrador']);
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        if ($id !== null && Database::uno('SELECT id FROM productos WHERE id = ?', [$id]) !== null) {
+            Database::ejecutar(
+                'UPDATE productos SET activo = CASE WHEN activo = 1 THEN 0 ELSE 1 END WHERE id = ?',
+                [$id]
+            );
+            flash('exito', 'Estado del artículo actualizado.');
+        }
         redirect('inventario');
     }
 

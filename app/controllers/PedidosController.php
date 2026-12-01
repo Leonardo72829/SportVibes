@@ -83,10 +83,30 @@ final class PedidosController
         Database::ejecutar(
             'INSERT INTO direcciones (usuario_id, calle, numero_ext, colonia, codigo_postal, ciudad, estado, referencia)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [(int) Auth::id()] + $datos
+            array_merge([(int) Auth::id()], $datos)
         );
         flash('exito', 'Dirección guardada.');
-        redirect('checkout');
+        redirect(($_POST['origen'] ?? '') === 'perfil' ? 'perfil' : 'checkout');
+    }
+
+    public static function eliminarDireccion(array $parametros): void
+    {
+        Auth::requerirCliente();
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $usuarioId = (int) Auth::id();
+        if ($id !== null) {
+            $enUso = Database::uno('SELECT id FROM pedidos WHERE direccion_id = ? LIMIT 1', [$id]);
+            if ($enUso !== null) {
+                flash('error', 'No puedes eliminar esa dirección porque ya está asociada a un pedido.');
+                redirect('perfil');
+            }
+            Database::ejecutar('DELETE FROM direcciones WHERE id = ? AND usuario_id = ?', [$id, $usuarioId]);
+            flash('exito', 'Dirección eliminada.');
+        }
+        redirect('perfil');
     }
 
     public static function crear(): void
@@ -102,9 +122,23 @@ final class PedidosController
             redirect('carrito');
         }
 
+        // Agrupar cantidades solicitadas por (producto_id, talla_id) para validar existencias totales.
+        $porTalla = [];
         foreach ($items as $item) {
-            if ((int) $item['existencias'] < (int) $item['cantidad']) {
-                flash('error', 'Ya no hay suficientes existencias de ' . $item['nombre'] . ' (talla ' . $item['talla'] . ').');
+            $clave = (int) $item['producto_id'] . ':' . (int) $item['talla_id'];
+            if (!isset($porTalla[$clave])) {
+                $porTalla[$clave] = [
+                    'nombre' => $item['nombre'],
+                    'talla' => $item['talla'],
+                    'existencias' => (int) $item['existencias'],
+                    'cantidad' => 0,
+                ];
+            }
+            $porTalla[$clave]['cantidad'] += (int) $item['cantidad'];
+        }
+        foreach ($porTalla as $grupo) {
+            if ($grupo['existencias'] < $grupo['cantidad']) {
+                flash('error', 'Ya no hay suficientes existencias de ' . $grupo['nombre'] . ' (talla ' . $grupo['talla'] . ').');
                 redirect('carrito');
             }
         }
@@ -116,12 +150,6 @@ final class PedidosController
                 flash('error', 'Captura una dirección de entrega válida.');
                 redirect('checkout');
             }
-            Database::ejecutar(
-                'INSERT INTO direcciones (usuario_id, calle, numero_ext, colonia, codigo_postal, ciudad, estado, referencia)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                [$usuarioId] + $datos
-            );
-            $direccionId = (int) Database::obtenerConexion()->lastInsertId();
         } else {
             $pertenece = Database::uno(
                 'SELECT id FROM direcciones WHERE id = ? AND usuario_id = ?',
@@ -131,65 +159,93 @@ final class PedidosController
                 flash('error', 'La dirección seleccionada no es válida.');
                 redirect('checkout');
             }
+            $datos = null;
         }
 
         $totales = CarritoController::calcularTotales($items);
         $numeroPedido = 'SV-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
-
-        Database::ejecutar(
-            'INSERT INTO pedidos (numero_pedido, usuario_id, direccion_id, estado, subtotal, envio, total)
-             VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [$numeroPedido, $usuarioId, $direccionId, 'pendiente', $totales['subtotal'], $totales['envio'], $totales['total']]
-        );
-        $pedidoId = (int) Database::obtenerConexion()->lastInsertId();
-
-        foreach ($items as $item) {
-            Database::ejecutar(
-                'INSERT INTO pedido_detalle
-                 (pedido_id, producto_id, talla_id, cantidad, precio_unitario, nombre_personalizado, dorsal, fuente_personalizada)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                [
-                    $pedidoId,
-                    (int) $item['producto_id'],
-                    (int) $item['talla_id'],
-                    (int) $item['cantidad'],
-                    (float) $item['precio'],
-                    $item['nombre_personalizado'] !== '' ? $item['nombre_personalizado'] : null,
-                    $item['dorsal'] !== null ? (int) $item['dorsal'] : null,
-                    $item['fuente_personalizada'] ?? null,
-                ]
-            );
-        }
-
         $resultado = (string) ($_POST['resultado'] ?? 'aprobado');
         $pago = PagoSimulado::procesar($totales['total'], $resultado);
-        Database::ejecutar(
-            'INSERT INTO pagos (pedido_id, pasarela, referencia, monto, estado) VALUES (?, ?, ?, ?, ?)',
-            [$pedidoId, 'simulada', $pago['referencia'], $pago['monto'], $pago['aprobado'] ? 'aprobado' : 'rechazado']
-        );
 
-        $usuario = Auth::usuario();
-        if ($pago['aprobado']) {
+        $pdo = Database::obtenerConexion();
+        try {
+            $pdo->beginTransaction();
+
+            if ($direccionId === null && $datos !== null) {
+                Database::ejecutar(
+                    'INSERT INTO direcciones (usuario_id, calle, numero_ext, colonia, codigo_postal, ciudad, estado, referencia)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    array_merge([$usuarioId], $datos)
+                );
+                $direccionId = (int) $pdo->lastInsertId();
+            }
+
             Database::ejecutar(
-                "UPDATE pedidos SET estado = 'pagado', fecha_pago = CURRENT_TIMESTAMP WHERE id = ?",
-                [$pedidoId]
+                'INSERT INTO pedidos (numero_pedido, usuario_id, direccion_id, estado, subtotal, envio, total)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [$numeroPedido, $usuarioId, $direccionId, 'pendiente', $totales['subtotal'], $totales['envio'], $totales['total']]
             );
+            $pedidoId = (int) $pdo->lastInsertId();
 
-            // SP08: descontar existencias automáticamente al confirmar el pago.
             foreach ($items as $item) {
                 Database::ejecutar(
-                    'UPDATE inventario SET existencias = existencias - ?
-                     WHERE producto_id = ? AND talla_id = ?',
-                    [(int) $item['cantidad'], (int) $item['producto_id'], (int) $item['talla_id']]
+                    'INSERT INTO pedido_detalle
+                     (pedido_id, producto_id, talla_id, cantidad, precio_unitario, nombre_personalizado, dorsal, fuente_personalizada)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                    [
+                        $pedidoId,
+                        (int) $item['producto_id'],
+                        (int) $item['talla_id'],
+                        (int) $item['cantidad'],
+                        (float) $item['precio'],
+                        $item['nombre_personalizado'] !== null && $item['nombre_personalizado'] !== '' ? $item['nombre_personalizado'] : null,
+                        $item['dorsal'] !== null ? (int) $item['dorsal'] : null,
+                        $item['fuente_personalizada'] ?? null,
+                    ]
                 );
             }
 
             Database::ejecutar(
-                'DELETE FROM carrito WHERE usuario_id = ?',
-                [$usuarioId]
+                'INSERT INTO pagos (pedido_id, pasarela, referencia, monto, estado) VALUES (?, ?, ?, ?, ?)',
+                [$pedidoId, 'simulada', $pago['referencia'], $pago['monto'], $pago['aprobado'] ? 'aprobado' : 'rechazado']
             );
-            self::registrarHistorial($pedidoId, 'pagado', $usuarioId);
 
+            if ($pago['aprobado']) {
+                Database::ejecutar(
+                    "UPDATE pedidos SET estado = 'pagado', fecha_pago = CURRENT_TIMESTAMP WHERE id = ?",
+                    [$pedidoId]
+                );
+
+                // SP08: descontar existencias atómicamente al confirmar el pago.
+                foreach ($items as $item) {
+                    $stmt = Database::consultar(
+                        'UPDATE inventario SET existencias = existencias - ?
+                         WHERE producto_id = ? AND talla_id = ? AND existencias >= ?',
+                        [(int) $item['cantidad'], (int) $item['producto_id'], (int) $item['talla_id'], (int) $item['cantidad']]
+                    );
+                    if ($stmt->rowCount() !== 1) {
+                        throw new RuntimeException('Sin existencias suficientes para ' . $item['nombre'] . ' (talla ' . $item['talla'] . ').');
+                    }
+                }
+
+                Database::ejecutar('DELETE FROM carrito WHERE usuario_id = ?', [$usuarioId]);
+                self::registrarHistorial($pedidoId, 'pagado', $usuarioId);
+            } else {
+                Database::ejecutar("UPDATE pedidos SET estado = 'cancelado' WHERE id = ?", [$pedidoId]);
+                self::registrarHistorial($pedidoId, 'cancelado', $usuarioId);
+            }
+
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            flash('error', $error instanceof RuntimeException ? $error->getMessage() : 'No se pudo procesar tu pedido. Inténtalo de nuevo.');
+            redirect('carrito');
+        }
+
+        $usuario = Auth::usuario();
+        if ($pago['aprobado']) {
             Mailer::enviar(
                 (string) $usuario['correo'],
                 (string) $usuario['nombre'],
@@ -203,8 +259,6 @@ final class PedidosController
 
             flash('exito', '¡Pedido confirmado! Revisa el seguimiento y tu correo.');
         } else {
-            Database::ejecutar("UPDATE pedidos SET estado = 'cancelado' WHERE id = ?", [$pedidoId]);
-            self::registrarHistorial($pedidoId, 'cancelado', $usuarioId);
             Mailer::enviar(
                 (string) $usuario['correo'],
                 (string) $usuario['nombre'],
@@ -224,6 +278,69 @@ final class PedidosController
             ? 'checkout/pago?direccion=' . (int) $direccionId
             : 'pedidos/' . $pedidoId;
         redirect($destino);
+    }
+
+    public static function cancelar(array $parametros): void
+    {
+        Auth::requerirCliente();
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $usuarioId = (int) Auth::id();
+        $pedido = $id === null ? null : Database::uno(
+            'SELECT * FROM pedidos WHERE id = ? AND usuario_id = ?',
+            [$id, $usuarioId]
+        );
+
+        if ($pedido === null) {
+            flash('error', 'Pedido no encontrado.');
+            redirect('pedidos');
+        }
+        if (!in_array($pedido['estado'], ['pendiente', 'pagado'], true)) {
+            flash('error', 'Solo puedes cancelar pedidos que aún no entran a preparación o envío.');
+            redirect('pedidos/' . $id);
+        }
+
+        $pdo = Database::obtenerConexion();
+        try {
+            $pdo->beginTransaction();
+            if ($pedido['estado'] === 'pagado') {
+                $detalles = Database::todos(
+                    'SELECT producto_id, talla_id, cantidad FROM pedido_detalle WHERE pedido_id = ?',
+                    [$id]
+                );
+                foreach ($detalles as $detalle) {
+                    Database::ejecutar(
+                        'UPDATE inventario SET existencias = existencias + ? WHERE producto_id = ? AND talla_id = ?',
+                        [(int) $detalle['cantidad'], (int) $detalle['producto_id'], (int) $detalle['talla_id']]
+                    );
+                }
+            }
+            Database::ejecutar("UPDATE pedidos SET estado = 'cancelado' WHERE id = ?", [$id]);
+            self::registrarHistorial($id, 'cancelado', $usuarioId);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            flash('error', 'No se pudo cancelar el pedido.');
+            redirect('pedidos/' . $id);
+        }
+
+        $usuario = Auth::usuario();
+        Mailer::enviar(
+            (string) $usuario['correo'],
+            (string) $usuario['nombre'],
+            'Pedido cancelado ' . $pedido['numero_pedido'],
+            '<p>Hola ' . e($usuario['nombre']) . ':</p><p>Tu pedido <strong>' . e($pedido['numero_pedido']) .
+            '</strong> fue cancelado correctamente.</p>',
+            'cambio_estado',
+            $id
+        );
+
+        flash('exito', 'Pedido cancelado y existencias restauradas.');
+        redirect('pedidos/' . $id);
     }
 
     public static function historial(): void

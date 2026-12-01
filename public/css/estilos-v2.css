@@ -122,6 +122,7 @@ body.v2 .panel-v2__menu {
 }
 body.v2 .panel-v2__menu a { display: block; padding: .45rem .6rem; border-radius: 9px; }
 body.v2 .panel-v2__menu a:hover { background: rgba(255, 255, 255, .06); }
+body.v2 .navegacion a.activo { color: var(--acento); font-weight: 800; }
 body.v2 .carrito-enlace { display: inline-flex; align-items: center; gap: .4rem; }
 body.v2 .carrito-icono { width: 18px; height: 18px; display: inline-block; }
 body.v2 .carrito-enlace .contador { min-width: 20px; height: 20px; display: inline-grid; place-items: center; }
@@ -252,7 +253,10 @@ body.v2 .s-esports {
   --foto-ancho: 60%; --fade-1: 15%; --fade-2: 52%; --opaco: 100%; --ang: 72deg; --pos: 100% 30%;
 }
 /* Variante estándar: texto a la izquierda e imagen a la derecha, como los demás banners. */
-body.v2 .s-personaliza { --fondo: #0b1a3a; --foto-ancho: 52%; --pos: 50% 50%; }
+body.v2 .s-personaliza {
+  --fondo: #081124; --glow1: rgba(200, 255, 61, .16); --glow2: rgba(30, 120, 255, .20);
+  --foto-ancho: 64%; --fade-1: 12%; --fade-2: 42%; --pos: 100% 50%;
+}
 
 /* Controles: flechas laterales y puntos en píldora, como en la referencia. */
 body.v2 .hero-banner__controles { display: none; }
@@ -283,7 +287,7 @@ body.v2 .slide__puntos button:focus-visible { outline: 2px solid var(--texto); o
   }
   body.v2 .slide__texto { padding: 1rem 1.4rem 3.2rem; }
   body.v2 .slide__puntos { left: 1.4rem; }
-  body.v2 .s-personaliza .slide__foto { aspect-ratio: 16 / 9; order: -1; }
+  body.v2 .s-personaliza .slide__foto { aspect-ratio: 4 / 3; order: -1; --pos: 88% 50%; }
   body.v2 .s-esports .slide__foto::before {
     background:
       linear-gradient(90deg, var(--fondo) 0%, var(--fondo) 6%, transparent 26%),
@@ -333,6 +337,10 @@ body.v2 .catalogo-barra label { font-size: .78rem; color: var(--texto-suave); te
 body.v2 .catalogo-barra__buscar { flex: 1 1 240px; }
 body.v2 .catalogo-barra__buscar input { width: 100%; border-radius: 11px; background: #0d1422; }
 body.v2 .orden-precio { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+body.v2 .clave-toggle {
+  margin-left: .5rem; padding: .45rem .7rem; border: 1px solid var(--borde);
+  border-radius: 999px; background: rgba(255,255,255,.05); color: var(--texto); cursor: pointer;
+}
 
 body.v2 .catalogo-busqueda { margin-bottom: .85rem; }
 body.v2 .catalogo-busqueda__campo {
@@ -364,6 +372,18 @@ body.v2 .stock { font-size: .78rem; color: var(--texto-suave); }
 /* Ficha de producto y vista previa de la espalda. */
 body.v2 .detalle-producto { grid-template-columns: 1.05fr .95fr; }
 body.v2 .detalle-producto__visual { min-height: 560px; padding: 1.5rem; border-radius: var(--radio); }
+body.v2 .detalle-espalda {
+  position: absolute; inset: 1.5rem; z-index: 2; width: calc(100% - 3rem); height: calc(100% - 3rem);
+  object-fit: contain; display: none;
+}
+body.v2 .detalle-espalda.activo { display: block; }
+body.v2 .detalle-producto__visual.ocultar-frente .imagen-producto { display: none; }
+body.v2 .detalle-visor { display: flex; gap: .5rem; margin-bottom: 1rem; }
+body.v2 .detalle-visor button {
+  padding: .45rem .9rem; border: 1px solid var(--borde); border-radius: 999px;
+  background: rgba(255,255,255,.04); color: var(--texto-suave); cursor: pointer;
+}
+body.v2 .detalle-visor button.activo { background: #e8edf6; color: #111826; border-color: #e8edf6; font-weight: 800; }
 body.v2 .tallas { display: flex; flex-wrap: wrap; gap: .55rem; }
 body.v2 .talla { position: relative; }
 body.v2 .talla input { position: absolute; width: 1px; height: 1px; opacity: 0; }

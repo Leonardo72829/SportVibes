@@ -21,10 +21,14 @@ final class Validator
 
     public static function entero(mixed $valor, int $min = 0, int $max = PHP_INT_MAX): ?int
     {
-        if (!filter_var($valor, FILTER_VALIDATE_INT)) {
+        if (is_bool($valor) || $valor === null || $valor === '') {
             return null;
         }
-        $numero = (int) $valor;
+        $filtrado = filter_var($valor, FILTER_VALIDATE_INT);
+        if ($filtrado === false) {
+            return null;
+        }
+        $numero = (int) $filtrado;
         return ($numero >= $min && $numero <= $max) ? $numero : null;
     }
 

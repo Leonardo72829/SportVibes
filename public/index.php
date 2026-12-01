@@ -48,6 +48,13 @@ $rutas = [
     ['GET',  '#^/registro$#',                 'CuentasController',       'registroForm'],
     ['POST', '#^/registro$#',                 'CuentasController',       'registrar'],
     ['POST', '#^/logout$#',                   'CuentasController',       'logout'],
+    ['GET',  '#^/perfil$#',                   'CuentasController',       'perfil'],
+    ['POST', '#^/perfil$#',                   'CuentasController',       'actualizarPerfil'],
+    ['POST', '#^/perfil/clave$#',             'CuentasController',       'cambiarClave'],
+    ['GET',  '#^/recuperar$#',                'CuentasController',       'recuperarForm'],
+    ['POST', '#^/recuperar$#',                'CuentasController',       'enviarRecuperacion'],
+    ['GET',  '#^/restablecer$#',              'CuentasController',       'restablecerForm'],
+    ['POST', '#^/restablecer$#',              'CuentasController',       'restablecerClave'],
 
     // Carrito (RF-07 a RF-09)
     ['GET',  '#^/carrito$#',                  'CarritoController',       'index'],
@@ -60,9 +67,11 @@ $rutas = [
     // Ruta nueva del tema v2. Con TEMA_V2=0 el controlador redirige a /checkout.
     ['GET',  '#^/checkout/pago$#',            'PedidosController',       'checkoutPago'],
     ['POST', '#^/direcciones$#',              'PedidosController',       'guardarDireccion'],
+    ['POST', '#^/direcciones/(\d+)/eliminar$#', 'PedidosController',     'eliminarDireccion'],
     ['POST', '#^/pedidos$#',                  'PedidosController',       'crear'],
     ['GET',  '#^/pedidos$#',                  'PedidosController',       'historial'],
     ['GET',  '#^/pedidos/(\d+)$#',            'PedidosController',       'detalle'],
+    ['POST', '#^/pedidos/(\d+)/cancelar$#',   'PedidosController',       'cancelar'],
 
     // Consultas y notificaciones (RF-14, RF-20 a RF-22)
     ['GET',  '#^/consultas$#',                'ConsultasController',     'index'],
@@ -75,11 +84,15 @@ $rutas = [
     ['GET',  '#^/inventario$#',               'InventarioController',    'index'],
     ['GET',  '#^/inventario/crear$#',         'InventarioController',    'crearForm'],
     ['POST', '#^/inventario$#',               'InventarioController',    'guardar'],
+    ['GET',  '#^/inventario/editar/(\d+)$#',  'InventarioController',    'editarForm'],
+    ['POST', '#^/inventario/editar/(\d+)$#',  'InventarioController',    'actualizar'],
+    ['POST', '#^/inventario/(\d+)/estado$#',  'InventarioController',    'cambiarEstado'],
     ['GET',  '#^/inventario/stock/(\d+)$#',   'InventarioController',    'stockForm'],
     ['POST', '#^/inventario/stock/(\d+)$#',   'InventarioController',    'actualizarStock'],
 
     // Logística (RF-12, RF-18, RF-19)
     ['GET',  '#^/logistica$#',                'LogisticaController',     'index'],
+    ['GET',  '#^/logistica/(\d+)$#',          'LogisticaController',     'detalle'],
     ['POST', '#^/logistica/(\d+)/guia$#',     'LogisticaController',     'registrarGuia'],
     ['POST', '#^/logistica/(\d+)/estado$#',   'LogisticaController',     'cambiarEstado'],
 
@@ -92,8 +105,11 @@ $rutas = [
     ['GET',  '#^/admin$#',                    'AdminController',         'reporte'],
     ['GET',  '#^/admin/ligas$#',              'AdminController',         'ligas'],
     ['POST', '#^/admin/ligas$#',              'AdminController',         'guardarLiga'],
+    ['POST', '#^/admin/ligas/(\d+)/editar$#', 'AdminController',         'editarLiga'],
+    ['POST', '#^/admin/ligas/(\d+)/estado$#', 'AdminController',         'cambiarEstadoLiga'],
     ['GET',  '#^/admin/categorias$#',         'AdminController',         'categorias'],
     ['POST', '#^/admin/categorias$#',         'AdminController',         'guardarCategoria'],
+    ['POST', '#^/admin/categorias/(\d+)/editar$#', 'AdminController',    'editarCategoria'],
     ['GET',  '#^/admin/usuarios$#',           'AdminController',         'usuarios'],
     ['POST', '#^/admin/usuarios$#',           'AdminController',         'guardarUsuario'],
     ['POST', '#^/admin/usuarios/(\d+)/estado$#', 'AdminController',      'cambiarEstadoUsuario'],

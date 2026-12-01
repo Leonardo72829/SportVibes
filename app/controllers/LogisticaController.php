@@ -15,17 +15,86 @@ final class LogisticaController
     public static function index(): void
     {
         Auth::requerirRol(['logistica']);
+        $filtro = (string) ($_GET['filtro'] ?? 'activos');
+        if (!in_array($filtro, ['activos', 'entregados', 'todos'], true)) {
+            $filtro = 'activos';
+        }
+        $busqueda = trim((string) ($_GET['q'] ?? ''));
+
+        $where = [];
+        $parametros = [];
+        if ($filtro === 'activos') {
+            $where[] = "p.estado IN ('pagado','en_preparacion','enviado')";
+        } elseif ($filtro === 'entregados') {
+            $where[] = "p.estado = 'entregado'";
+        } else {
+            $where[] = "p.estado IN ('pagado','en_preparacion','enviado','entregado')";
+        }
+
+        if ($busqueda !== '') {
+            $where[] = '(p.numero_pedido LIKE ? OR u.nombre LIKE ? OR p.numero_guia LIKE ?)';
+            $like = '%' . $busqueda . '%';
+            $parametros[] = $like;
+            $parametros[] = $like;
+            $parametros[] = $like;
+        }
+
         View::render('logistica', [
             'pedidos' => Database::todos(
-                "SELECT p.id, p.numero_pedido, p.estado, p.total, p.numero_guia, p.fecha_pago,
-                        u.nombre AS cliente, u.correo,
-                        (SELECT COUNT(*) FROM pedido_detalle d WHERE d.pedido_id = p.id) AS articulos
-                 FROM pedidos p JOIN usuarios u ON u.id = p.usuario_id
-                 WHERE p.estado IN ('pagado','en_preparacion','enviado')
-                 ORDER BY p.id"
+                'SELECT p.id, p.numero_pedido, p.estado, p.total, p.numero_guia, p.fecha_pago,
+                        u.nombre AS cliente, u.correo, d.ciudad, d.estado AS estado_envio,
+                        (SELECT COALESCE(SUM(d2.cantidad), 0) FROM pedido_detalle d2 WHERE d2.pedido_id = p.id) AS articulos
+                 FROM pedidos p
+                 JOIN usuarios u ON u.id = p.usuario_id
+                 JOIN direcciones d ON d.id = p.direccion_id
+                 WHERE ' . implode(' AND ', $where) . '
+                 ORDER BY p.id DESC',
+                $parametros
             ),
             'estados' => self::ESTADOS,
+            'filtro' => $filtro,
+            'busqueda' => $busqueda,
         ], 'Logística');
+    }
+
+    public static function detalle(array $parametros): void
+    {
+        Auth::requerirRol(['logistica']);
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $pedido = $id === null ? null : Database::uno(
+            'SELECT p.*, u.nombre AS cliente, u.correo,
+                    d.calle, d.numero_ext, d.colonia, d.codigo_postal, d.ciudad, d.estado AS estado_envio, d.referencia
+             FROM pedidos p
+             JOIN usuarios u ON u.id = p.usuario_id
+             JOIN direcciones d ON d.id = p.direccion_id
+             WHERE p.id = ?',
+            [$id]
+        );
+
+        if ($pedido === null) {
+            http_response_code(404);
+            View::render('404', [], 'Pedido no encontrado');
+            return;
+        }
+
+        View::render('logistica_detalle', [
+            'pedido' => $pedido,
+            'items' => Database::todos(
+                'SELECT pd.*, p.nombre, t.etiqueta AS talla
+                 FROM pedido_detalle pd
+                 JOIN productos p ON p.id = pd.producto_id
+                 JOIN tallas t ON t.id = pd.talla_id
+                 WHERE pd.pedido_id = ? ORDER BY pd.id',
+                [$id]
+            ),
+            'historial' => Database::todos(
+                'SELECT h.*, u.nombre AS usuario FROM historial_estados h
+                 JOIN usuarios u ON u.id = h.usuario_id
+                 WHERE h.pedido_id = ? ORDER BY h.id',
+                [$id]
+            ),
+            'estados' => self::ESTADOS,
+        ], 'Envío ' . $pedido['numero_pedido']);
     }
 
     public static function registrarGuia(array $parametros): void

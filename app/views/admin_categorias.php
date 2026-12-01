@@ -8,13 +8,25 @@
 <div class="checkout">
   <div class="tabla-contenedor">
     <table class="tabla">
-      <thead><tr><th>ID</th><th>Nombre</th><th>Liga</th></tr></thead>
+      <thead><tr><th>ID</th><th>Nombre y liga</th><th>&nbsp;</th></tr></thead>
       <tbody>
         <?php foreach ($categorias as $categoria): ?>
           <tr>
             <td><?= (int) $categoria['id'] ?></td>
-            <td><strong><?= e($categoria['nombre']) ?></strong></td>
-            <td><?= e($categoria['liga'] ?? '—') ?></td>
+            <td colspan="2">
+              <form method="post" action="<?= url('admin/categorias/' . (int) $categoria['id'] . '/editar') ?>" class="formulario-inline">
+                <?= csrf_field() ?>
+                <input name="nombre" value="<?= e($categoria['nombre']) ?>" required maxlength="80" aria-label="Nombre de categoría">
+                <select name="liga_id" required aria-label="Liga">
+                  <?php foreach ($ligas as $liga): ?>
+                    <option value="<?= (int) $liga['id'] ?>" <?= (int) $liga['id'] === (int) $categoria['liga_id'] ? 'selected' : '' ?>>
+                      <?= e($liga['nombre']) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+                <button class="boton boton--pequeno boton--claro" type="submit">Guardar</button>
+              </form>
+            </td>
           </tr>
         <?php endforeach; ?>
       </tbody>

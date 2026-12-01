@@ -19,12 +19,15 @@ final class Mailer
         string $asunto,
         string $mensaje,
         string $tipo = 'confirmacion',
-        ?int $pedidoId = null
+        ?int $pedidoId = null,
+        bool $guardarNotificacion = true
     ): bool {
-        Database::ejecutar(
-            'INSERT INTO notificaciones (usuario_id, pedido_id, tipo, asunto, mensaje) VALUES (?, ?, ?, ?, ?)',
-            [self::idPorCorreo($destinatario), $pedidoId, $tipo, $asunto, $mensaje]
-        );
+        if ($guardarNotificacion) {
+            Database::ejecutar(
+                'INSERT INTO notificaciones (usuario_id, pedido_id, tipo, asunto, mensaje) VALUES (?, ?, ?, ?, ?)',
+                [self::idPorCorreo($destinatario), $pedidoId, $tipo, $asunto, $mensaje]
+            );
+        }
 
         if (SMTP_HOST === '') {
             // Sin SMTP configurado: modo local. El mensaje queda en storage/correos/

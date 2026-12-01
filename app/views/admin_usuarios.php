@@ -1,9 +1,21 @@
 <div class="seccion__cabecera">
   <div>
-
     <h1>Cuentas del personal</h1>
   </div>
 </div>
+
+<section class="filtros">
+  <form method="get" action="<?= url('admin/usuarios') ?>" class="filtros__form">
+    <div>
+      <label for="q">Buscar por nombre, correo o rol</label>
+      <input id="q" type="search" name="q" value="<?= e($busqueda ?? '') ?>" placeholder="Ej. soporte, correo...">
+    </div>
+    <button class="boton boton--pequeno" type="submit">Buscar</button>
+    <?php if (($busqueda ?? '') !== ''): ?>
+      <a class="enlace" href="<?= url('admin/usuarios') ?>">Limpiar</a>
+    <?php endif; ?>
+  </form>
+</section>
 
 <div class="checkout">
   <div class="tabla-contenedor">

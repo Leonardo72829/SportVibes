@@ -4,7 +4,7 @@
 
   <h1>Registrar artículo</h1>
 
-  <form method="post" action="<?= url('inventario') ?>" class="formulario tarjeta-form">
+  <form method="post" action="<?= url('inventario') ?>" enctype="multipart/form-data" class="formulario tarjeta-form">
     <?= csrf_field() ?>
     <label for="codigo_barras">Código de barras</label>
     <input id="codigo_barras" name="codigo_barras" required maxlength="64" value="<?= old('codigo_barras') ?>">
@@ -15,11 +15,27 @@
     <label for="descripcion">Descripción</label>
     <textarea id="descripcion" name="descripcion" rows="3" maxlength="1000"><?= old('descripcion') ?></textarea>
 
-    <label for="imagen">Imagen frontal (archivo en <code>public/assets/img/</code>)</label>
-    <input id="imagen" name="imagen" maxlength="255" placeholder="camiseta-ejemplo-local.webp" value="<?= old('imagen') ?>">
+    <div class="formulario__fila">
+      <div>
+        <label for="imagen_archivo">Subir imagen frontal (WebP, PNG o JPG, máx. 4 MB)</label>
+        <input id="imagen_archivo" type="file" name="imagen_archivo" accept="image/webp,image/png,image/jpeg">
+      </div>
+      <div>
+        <label for="imagen">O nombre existente en <code>public/assets/img/</code></label>
+        <input id="imagen" name="imagen" maxlength="255" placeholder="camiseta-ejemplo-local.webp" value="<?= old('imagen') ?>">
+      </div>
+    </div>
 
-    <label for="imagen_espalda">Imagen de espalda (archivo en <code>public/assets/img/espaldas/</code>)</label>
-    <input id="imagen_espalda" name="imagen_espalda" maxlength="255" placeholder="espalda-ejemplo-local.webp" value="<?= old('imagen_espalda') ?>">
+    <div class="formulario__fila">
+      <div>
+        <label for="espalda_archivo">Subir imagen de espalda (opcional)</label>
+        <input id="espalda_archivo" type="file" name="espalda_archivo" accept="image/webp,image/png,image/jpeg">
+      </div>
+      <div>
+        <label for="imagen_espalda">O nombre existente en <code>public/assets/img/espaldas/</code></label>
+        <input id="imagen_espalda" name="imagen_espalda" maxlength="255" placeholder="espalda-ejemplo-local.webp" value="<?= old('imagen_espalda') ?>">
+      </div>
+    </div>
 
     <div class="formulario__fila">
       <div>

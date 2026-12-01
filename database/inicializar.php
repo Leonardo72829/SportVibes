@@ -53,6 +53,29 @@ foreach (['carrito', 'pedido_detalle'] as $tabla) {
     }
 }
 
+// Permitir múltiples personalizaciones del mismo producto/talla en carrito.
+$columnasCarrito = array_column($pdo->query('PRAGMA table_info(carrito)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+if (!in_array('id', $columnasCarrito, true)) {
+    $pdo->beginTransaction();
+    $pdo->exec('CREATE TABLE carrito_nuevo (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+        producto_id INTEGER NOT NULL REFERENCES productos(id) ON DELETE CASCADE,
+        talla_id INTEGER NOT NULL REFERENCES tallas(id),
+        cantidad INTEGER NOT NULL DEFAULT 1,
+        nombre_personalizado TEXT,
+        dorsal INTEGER,
+        fuente_personalizada TEXT
+    )');
+    $pdo->exec('INSERT INTO carrito_nuevo (usuario_id, producto_id, talla_id, cantidad, nombre_personalizado, dorsal, fuente_personalizada)
+                SELECT usuario_id, producto_id, talla_id, cantidad, nombre_personalizado, dorsal, fuente_personalizada FROM carrito');
+    $pdo->exec('DROP TABLE carrito');
+    $pdo->exec('ALTER TABLE carrito_nuevo RENAME TO carrito');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_carrito_usuario_producto ON carrito(usuario_id, producto_id, talla_id)');
+    $pdo->commit();
+    echo "Migrada tabla carrito con clave primaria propia (id)\n";
+}
+
 aplicarSql($pdo, $base . '/seed.sqlite.sql');
 
 $tablas = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")

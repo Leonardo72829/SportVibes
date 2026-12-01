@@ -19,8 +19,11 @@ $estiloEspalda = '--color-equipo:' . $colorEquipo
 <nav class="migas"><a href="<?= url('catalogo') ?>">Catálogo</a> / <?= e($producto['nombre']) ?></nav>
 
 <div class="detalle-producto">
-  <div class="detalle-producto__visual" style="--color-equipo: <?= e($colorEquipo) ?>">
+  <div class="detalle-producto__visual" style="--color-equipo: <?= e($colorEquipo) ?>" data-visor>
     <?= imagen_producto($producto) ?>
+    <?php if ($archivoEspalda !== ''): ?>
+      <img class="detalle-espalda" src="<?= e(url('assets/img/espaldas/' . $archivoEspalda)) ?>" alt="Espalda de <?= e($producto['nombre']) ?>" hidden>
+    <?php endif; ?>
   </div>
 
   <div class="detalle-producto__info">
@@ -30,6 +33,13 @@ $estiloEspalda = '--color-equipo:' . $colorEquipo
     <p class="precio precio--grande"><?= dinero((float) $producto['precio']) ?></p>
 
     <?php if (Auth::id() === null || Auth::rol() === 'cliente'): ?>
+    <?php if ($archivoEspalda !== '' && (Auth::id() === null || Auth::rol() === 'cliente')): ?>
+      <div class="detalle-visor" data-detalle-visor>
+        <button type="button" data-vista="frente" class="activo">Frente</button>
+        <button type="button" data-vista="espalda">Espalda</button>
+      </div>
+    <?php endif; ?>
+
     <form method="post" action="<?= url('carrito/agregar') ?>" class="formulario">
       <?= csrf_field() ?>
       <input type="hidden" name="producto_id" value="<?= (int) $producto['id'] ?>">
@@ -42,7 +52,7 @@ $estiloEspalda = '--color-equipo:' . $colorEquipo
           <?php $checked = $disponible && !$marcada; ?>
           <?php if ($checked) { $marcada = true; } ?>
           <label class="talla">
-            <input type="radio" name="talla_id" value="<?= (int) $talla['id'] ?>" <?= $checked ? 'checked' : '' ?> <?= !$disponible ? 'disabled' : '' ?> required>
+            <input type="radio" name="talla_id" value="<?= (int) $talla['id'] ?>" data-stock="<?= (int) $talla['existencias'] ?>" <?= $checked ? 'checked' : '' ?> <?= !$disponible ? 'disabled' : '' ?> required>
             <span><?= e($talla['etiqueta']) ?><?= $disponible ? '' : ' — Agotada' ?></span>
           </label>
         <?php endforeach; ?>
