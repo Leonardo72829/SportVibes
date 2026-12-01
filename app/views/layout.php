@@ -57,6 +57,7 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
         <?php
         $rutaActual = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
         $claseEnlace = static function (string $ruta) use ($rutaActual): string {
+            $ruta = '/' . ltrim(parse_url($ruta, PHP_URL_PATH) ?: $ruta, '/');
             $activa = rtrim($rutaActual, '/') === rtrim($ruta, '/');
             return $activa ? 'font-body text-body-md text-primary' : 'font-body text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change';
         };
