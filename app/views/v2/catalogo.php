@@ -1,5 +1,8 @@
 <?php
 /** Catálogo del tema v2: chips de liga, búsqueda, orden por precio y tarjetas. */
+$liga_activa = $liga_activa ?? null;
+$busqueda = $busqueda ?? '';
+$orden_activo = $orden_activo ?? '';
 $imagenesLigas = [
     'Liga MX' => 'camiseta-america-local.webp',
     'Premier League' => 'camiseta-liverpool-local.webp',
