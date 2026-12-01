@@ -38,3 +38,6 @@ node_modules/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Referencias de diseño locales (no se versionan)
+referencias/

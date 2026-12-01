@@ -66,7 +66,7 @@ body.v2 .solo-lector {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-body.v2 .seccion__cabecera { align-items: end; flex-wrap: wrap; }
+body.v2 .seccion__cabecera { align-items: end; flex-wrap: wrap; margin-bottom: 2rem; }
 body.v2 .enlace-secundario {
   display: inline-flex; align-items: center; padding: .5rem .9rem;
   border: 1px solid var(--borde); border-radius: 10px;
@@ -197,7 +197,9 @@ body.v2 .tarjeta__marca {
 /* Portada: las diapositivas se apilan en una sola celda; cada una copia la referencia. */
 body.v2 .hero-banner {
   position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 2.75rem;
 }
+body.v2 .seccion { margin-top: 1rem; }
 body.v2 .hero-banner > .slide { grid-area: 1 / 1; }
 body.v2 .slide {
   --fondo: #0c1220; --glow1: rgba(200, 255, 61, .18); --glow2: rgba(90, 120, 190, .25);
@@ -311,15 +313,16 @@ body.v2 .coleccion__texto p { max-width: 42ch; }
 
 /* Tarjetas y catálogo */
 body.v2 .cuadricula { gap: 1.5rem; }
-body.v2 .cuadricula--ligas { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .75rem; }
+body.v2 .cuadricula--ligas { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1rem; }
 body.v2 .tarjeta {
   border-radius: var(--radio); box-shadow: 0 12px 32px rgba(0, 0, 0, .2);
   transition: transform .18s ease, border-color .18s ease;
 }
 body.v2 .tarjeta:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, .24); }
 body.v2 a.tarjeta-enlace { color: inherit; text-decoration: none; display: flex; flex-direction: column; height: 100%; }
-body.v2 .tarjeta__cuerpo { padding: 1.1rem; gap: .35rem; }
-body.v2 .tarjeta__descripcion { color: var(--texto-suave); font-size: .84rem; min-height: 2.5em; }
+body.v2 .tarjeta__cuerpo { padding: 1.35rem; gap: .45rem; }
+body.v2 .tarjeta__descripcion { color: var(--texto-suave); font-size: .9rem; min-height: 2.8em; }
+body.v2 .tarjeta .boton { margin-top: auto; }
 body.v2 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.1rem; }
 body.v2 .chip {
   display: inline-block; padding: .45rem .85rem; border-radius: 999px;
