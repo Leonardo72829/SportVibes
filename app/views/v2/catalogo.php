@@ -37,9 +37,8 @@ $textoStock = static function (int $stock): string {
 ?>
 <div class="seccion__cabecera">
   <div>
-    <p class="etiqueta">Tienda</p>
     <h1>Catálogo</h1>
-    <p class="texto-suave">Encuentra el jersey de tu liga favorita y personalízalo con tu nombre y dorsal.</p>
+    <p class="texto-suave" style="font-size:1.25rem;">Encuentra el jersey de tu liga favorita y personalízalo con tu nombre y dorsal.</p>
   </div>
 </div>
 
