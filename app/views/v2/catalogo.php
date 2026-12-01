@@ -15,7 +15,7 @@ $imagenesLigas = [
 ];
 
 /** Conserva liga y búsqueda al cambiar el orden o al filtrar. */
-$urlCatalogo = static function (array $cambios = []) use ($liga_activa, $busqueda): string {
+$urlCatalogo = static function (array $cambios = []) use ($liga_activa, $busqueda, $orden_activo): string {
     $parametros = [];
     if ($liga_activa !== null) {
         $parametros['liga'] = (int) $liga_activa;
