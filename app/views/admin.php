@@ -1,6 +1,6 @@
 <div class="seccion__cabecera">
   <div>
-    <p class="etiqueta">RF-15</p>
+
     <h1>Reporte mensual</h1>
   </div>
   <form method="get" action="<?= url('admin') ?>" class="formulario-inline">

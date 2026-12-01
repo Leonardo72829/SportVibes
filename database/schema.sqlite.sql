@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS productos (
   categoria_id INTEGER REFERENCES categorias(id) ON DELETE SET NULL,
   personalizable INTEGER NOT NULL DEFAULT 0,
   imagen TEXT,
+  imagen_espalda TEXT,
   -- 'unica' se usa en Esports: una sola playera con la insignia ESPORTS.
   variante TEXT NOT NULL DEFAULT 'local',
   activo INTEGER NOT NULL DEFAULT 1,
@@ -86,6 +87,7 @@ CREATE TABLE IF NOT EXISTS carrito (
   cantidad INTEGER NOT NULL DEFAULT 1,
   nombre_personalizado TEXT,
   dorsal INTEGER,
+  fuente_personalizada TEXT,
   PRIMARY KEY (usuario_id, producto_id, talla_id)
 );
 
@@ -114,7 +116,8 @@ CREATE TABLE IF NOT EXISTS pedido_detalle (
   cantidad INTEGER NOT NULL,
   precio_unitario REAL NOT NULL,
   nombre_personalizado TEXT,
-  dorsal INTEGER
+  dorsal INTEGER,
+  fuente_personalizada TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_detalle_pedido ON pedido_detalle(pedido_id);
 

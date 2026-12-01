@@ -9,6 +9,7 @@ $coloresLigas = [
     'Ligue 1' => colorEquipoV2('PSG'),
     'Serie A' => colorEquipoV2('Inter'),
     'Brasil A' => colorEquipoV2('Flamengo'),
+    'La Liga' => colorEquipoV2('La Liga'),
     'Esports' => colorEquipoV2('Esports'),
 ];
 $colorColeccion = $coleccion === null ? '#5aa0ff' : colorEquipoV2($coleccion['nombre']);
@@ -68,11 +69,6 @@ $totalDiapositivas = count($diapositivas);
   <?php endif; ?>
 </section>
 
-<div class="confianza" aria-label="Ventajas de SportVibes">
-  <span>Envío fijo en México</span>
-  <span>Pago en línea (modo demo)</span>
-  <span>Seguimiento con guía</span>
-</div>
 
 <section class="seccion">
   <div class="seccion__cabecera">
@@ -120,7 +116,9 @@ $totalDiapositivas = count($diapositivas);
 
 <?php if ($coleccion !== null): ?>
   <section class="seccion coleccion" style="--color-equipo: <?= e($colorColeccion) ?>">
-    <div class="coleccion__visual"><?= imagen_producto($coleccion) ?></div>
+    <div class="coleccion__visual">
+      <img src="<?= e(url('assets/img/coleccion-grupal-2026.png')) ?>" alt="Jugadores con distintas camisetas de la colección 2026/27" loading="lazy">
+    </div>
     <div class="coleccion__texto">
       <p class="etiqueta">Nueva temporada</p>
       <h2>Colección 2026/27</h2>
@@ -130,14 +128,3 @@ $totalDiapositivas = count($diapositivas);
   </section>
 <?php endif; ?>
 
-<section class="seccion bloque-info">
-  <div>
-    <p class="etiqueta">Cómo funciona</p>
-    <h2>De tu liga a tu puerta en 3 pasos</h2>
-  </div>
-  <ol class="pasos">
-    <li><strong>1. Elige</strong><span>Selecciona tu liga, prenda y talla.</span></li>
-    <li><strong>2. Personaliza</strong><span>Agrega nombre y dorsal (hasta 12 caracteres).</span></li>
-    <li><strong>3. Recibe</strong><span>Paga en línea y sigue tu pedido con número de guía.</span></li>
-  </ol>
-</section>

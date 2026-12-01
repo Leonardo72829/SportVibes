@@ -1,6 +1,6 @@
 <div class="seccion__cabecera">
   <div>
-    <p class="etiqueta">RF-24</p>
+
     <h1>Cuentas del personal</h1>
   </div>
 </div>

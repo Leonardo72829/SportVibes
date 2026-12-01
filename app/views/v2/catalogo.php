@@ -7,6 +7,7 @@ $imagenesLigas = [
     'Ligue 1' => 'camiseta-psg-local.webp',
     'Serie A' => 'camiseta-inter-local.webp',
     'Brasil A' => 'camiseta-flamengo-local.webp',
+    'La Liga' => 'camiseta-barcelona-local.webp',
     'Esports' => 'camiseta-faze-clan-esports.webp',
 ];
 
@@ -49,16 +50,21 @@ $textoStock = static function (int $stock): string {
   <?php endforeach; ?>
 </div>
 
-<form method="get" action="<?= url('catalogo') ?>" class="catalogo-barra">
+<form method="get" action="<?= url('catalogo') ?>" class="catalogo-busqueda" data-catalogo-busqueda>
+  <?php if ($liga_activa !== null): ?>
+    <input type="hidden" name="liga" value="<?= (int) $liga_activa ?>">
+  <?php endif; ?>
   <?php if ($orden_activo !== ''): ?>
     <input type="hidden" name="orden" value="<?= e($orden_activo) ?>">
   <?php endif; ?>
-  <div class="catalogo-barra__buscar">
-    <label for="q">Buscar</label>
-    <input id="q" type="search" name="q" value="<?= e($busqueda) ?>" placeholder="Ej. América, Esports">
+  <div class="catalogo-busqueda__campo">
+    <svg class="catalogo-busqueda__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    <input id="q" type="search" name="q" value="<?= e($busqueda) ?>" placeholder="Buscar por equipo, liga o prenda..." aria-label="Buscar" autocomplete="off" data-busqueda-input>
+    <button type="button" class="catalogo-busqueda__limpiar" data-limpiar-busqueda aria-label="Limpiar búsqueda" <?= $busqueda === '' ? 'hidden' : '' ?>>×</button>
   </div>
-  <button class="boton boton--pequeno boton--secundario" type="submit">Filtrar</button>
-  <a class="enlace" href="<?= url('catalogo') ?>">Limpiar</a>
 </form>
 
 <div class="orden-precio" aria-label="Ordenar por precio">

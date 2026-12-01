@@ -1,6 +1,6 @@
 <div class="seccion__cabecera">
   <div>
-    <p class="etiqueta">RF-03 y RF-04</p>
+
     <h1>Inventario</h1>
   </div>
   <a class="boton boton--pequeno" href="<?= url('inventario/crear') ?>">Registrar artículo</a>
@@ -19,7 +19,7 @@
           <td><?= e($producto['liga'] ?? '—') ?></td>
           <td><?= dinero((float) $producto['precio']) ?></td>
           <td><?= dinero((float) $producto['costo']) ?></td>
-          <td><?= (int) $producto['stock'] ?></td>
+          <td><?= (int) $producto['stock'] ?><?= (int) $producto['stock'] === 0 ? ' — Agotado' : '' ?></td>
           <td><a class="enlace" href="<?= url('inventario/stock/' . (int) $producto['id']) ?>">Editar stock</a></td>
         </tr>
       <?php endforeach; ?>

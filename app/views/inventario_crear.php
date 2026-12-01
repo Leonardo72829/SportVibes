@@ -1,7 +1,7 @@
 <nav class="migas"><a href="<?= url('inventario') ?>">Inventario</a> / Registrar artículo</nav>
 
 <div class="formulario-centrado">
-  <p class="etiqueta">RF-03</p>
+
   <h1>Registrar artículo</h1>
 
   <form method="post" action="<?= url('inventario') ?>" class="formulario tarjeta-form">
@@ -14,6 +14,12 @@
 
     <label for="descripcion">Descripción</label>
     <textarea id="descripcion" name="descripcion" rows="3" maxlength="1000"><?= old('descripcion') ?></textarea>
+
+    <label for="imagen">Imagen frontal (archivo en <code>public/assets/img/</code>)</label>
+    <input id="imagen" name="imagen" maxlength="255" placeholder="camiseta-ejemplo-local.webp" value="<?= old('imagen') ?>">
+
+    <label for="imagen_espalda">Imagen de espalda (archivo en <code>public/assets/img/espaldas/</code>)</label>
+    <input id="imagen_espalda" name="imagen_espalda" maxlength="255" placeholder="espalda-ejemplo-local.webp" value="<?= old('imagen_espalda') ?>">
 
     <div class="formulario__fila">
       <div>
@@ -38,6 +44,14 @@
       <?php foreach ($categorias as $categoria): ?>
         <option value="<?= (int) $categoria['id'] ?>"><?= e($categoria['nombre']) ?></option>
       <?php endforeach; ?>
+    </select>
+
+    <label for="variante">Variante</label>
+    <select id="variante" name="variante">
+      <?php $varianteActual = old('variante', 'local'); ?>
+      <option value="local" <?= $varianteActual === 'local' ? 'selected' : '' ?>>Local</option>
+      <option value="visitante" <?= $varianteActual === 'visitante' ? 'selected' : '' ?>>Visitante</option>
+      <option value="unica" <?= $varianteActual === 'unica' ? 'selected' : '' ?>>Única (Esports)</option>
     </select>
 
     <fieldset>

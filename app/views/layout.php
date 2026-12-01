@@ -21,6 +21,9 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SportVibes: ropa deportiva y personalizada de fútbol y Esports. Elige tu liga, tu talla y tu dorsal.">
   <title><?= e($titulo !== '' ? $titulo . ' | ' . APP_NAME : APP_NAME) ?></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= url('css/estilos.css') ?>">
 <?php if (TEMA_V2) { ?>
   <link rel="stylesheet" href="<?= url('css/estilos-v2.css') ?>">
@@ -46,10 +49,12 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
         <a href="<?= url('catalogo') ?>">Catálogo</a>
 
         <?php if ($usuarioActual !== null): ?>
-          <a href="<?= url('carrito') ?>">Carrito</a>
-          <a href="<?= url('pedidos') ?>">Mis pedidos</a>
-          <a href="<?= url('consultas') ?>">Consultas</a>
-          <a href="<?= url('notificaciones') ?>">Avisos<?= $sinLeer > 0 ? ' <span class="contador">' . $sinLeer . '</span>' : '' ?></a>
+          <?php if ($rolActual === 'cliente'): ?>
+            <a href="<?= url('carrito') ?>">Carrito</a>
+            <a href="<?= url('pedidos') ?>">Mis pedidos</a>
+            <a href="<?= url('consultas') ?>">Consultas</a>
+            <a href="<?= url('notificaciones') ?>">Avisos<?= $sinLeer > 0 ? ' <span class="contador">' . $sinLeer . '</span>' : '' ?></a>
+          <?php endif; ?>
 
           <?php if (in_array($rolActual, ['inventario', 'administrador'], true)): ?>
             <a href="<?= url('inventario') ?>">Inventario</a>
@@ -92,7 +97,7 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
   <footer class="pie">
     <div class="contenedor pie__interno">
       <p>SportVibes — Ropa deportiva y Esports. Hecho en México.</p>
-      <p><a href="<?= url('health') ?>">Estado del sistema</a><?php if (TEMA_V2): ?> · <a href="<?= url('catalogo') ?>">Catálogo</a> · <a href="<?= url('consultas') ?>">Consultas</a> · <a href="<?= url('pedidos') ?>">Mis pedidos</a><?php endif; ?> · &copy; <span data-anio><?= date('Y') ?></span></p>
+      <p><a href="<?= url('health') ?>">Estado del sistema</a><?php if (TEMA_V2): ?> · <a href="<?= url('catalogo') ?>">Catálogo</a><?php if ($rolActual === 'cliente'): ?> · <a href="<?= url('consultas') ?>">Consultas</a> · <a href="<?= url('pedidos') ?>">Mis pedidos</a><?php endif; ?><?php endif; ?> · &copy; <span data-anio><?= date('Y') ?></span></p>
     </div>
   </footer>
 </body>

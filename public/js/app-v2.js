@@ -206,6 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const botonCambiar = resumen?.querySelector('[data-cambiar-personalizacion]');
     const ocultoNombre = formulario?.querySelector('[data-personalizacion-nombre]');
     const ocultoDorsal = formulario?.querySelector('[data-personalizacion-dorsal]');
+    const ocultoFuente = formulario?.querySelector('[data-personalizacion-fuente]');
+    const fuente = dialogo.querySelector('[data-personaliza-fuente]');
+    const espalda = dialogo.querySelector('.espalda-v2');
 
     // Sin JS estos campos son los que se envían; con JS se desactivan.
     formulario?.querySelectorAll('[data-fallback-personalizacion]').forEach((campo) => {
@@ -213,6 +216,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const actualizarVista = () => {
+      if (fuente && espalda) {
+        espalda.style.setProperty('--fuente-personalizacion', '"' + (fuente.value || 'Barlow Condensed') + '"');
+      }
       if (nombre && vistaNombre) {
         if (nombre.value.length > 12) {
           nombre.value = nombre.value.slice(0, 12);
@@ -262,13 +268,54 @@ document.addEventListener('DOMContentLoaded', () => {
       actualizarVista();
       asignarOculto(ocultoNombre, nombre?.value.trim() || '');
       asignarOculto(ocultoDorsal, dorsal?.value.replace(/\D/g, '').slice(0, 2) || '');
+      asignarOculto(ocultoFuente, fuente?.value || '');
       sincronizarResumen();
       dialogo.close();
     });
 
     nombre?.addEventListener('input', actualizarVista);
     dorsal?.addEventListener('input', actualizarVista);
+    fuente?.addEventListener('change', actualizarVista);
     actualizarVista();
     sincronizarResumen();
   }
+});
+
+// Catálogo: búsqueda en vivo, sin botón "Filtrar".
+document.addEventListener('DOMContentLoaded', () => {
+  const formulario = document.querySelector('[data-catalogo-busqueda]');
+  const entrada = formulario?.querySelector('[data-busqueda-input]');
+  const limpiar = formulario?.querySelector('[data-limpiar-busqueda]');
+  if (!formulario || !entrada) {
+    return;
+  }
+
+  let temporizador = null;
+  const actualizarBoton = () => {
+    if (limpiar) {
+      limpiar.hidden = entrada.value.trim() === '';
+    }
+  };
+
+  const enviar = () => {
+    if (typeof formulario.requestSubmit === 'function') {
+      formulario.requestSubmit();
+    } else {
+      formulario.submit();
+    }
+  };
+
+  entrada.addEventListener('input', () => {
+    actualizarBoton();
+    window.clearTimeout(temporizador);
+    temporizador = window.setTimeout(enviar, 350);
+  });
+
+  limpiar?.addEventListener('click', () => {
+    entrada.value = '';
+    actualizarBoton();
+    enviar();
+  });
+
+  actualizarBoton();
 });

@@ -33,18 +33,24 @@ function aplicarSql(PDO $pdo, string $archivo): void
 
 aplicarSql($pdo, $base . '/schema.sqlite.sql');
 
-// Las bases creadas antes de añadir la variante se actualizan sin perder datos.
-$columnas = $pdo->query('PRAGMA table_info(productos)')->fetchAll(PDO::FETCH_ASSOC);
-$tieneVariante = false;
-foreach ($columnas as $columna) {
-    if (($columna['name'] ?? '') === 'variante') {
-        $tieneVariante = true;
-        break;
-    }
-}
-if (!$tieneVariante) {
+// Las bases creadas antes de añadir la variante o la espalda se actualizan sin perder datos.
+$columnas = array_column($pdo->query('PRAGMA table_info(productos)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+if (!in_array('variante', $columnas, true)) {
     $pdo->exec("ALTER TABLE productos ADD COLUMN variante TEXT NOT NULL DEFAULT 'local'");
     echo "Añadida columna variante a productos\n";
+}
+if (!in_array('imagen_espalda', $columnas, true)) {
+    $pdo->exec('ALTER TABLE productos ADD COLUMN imagen_espalda TEXT NULL');
+    echo "Añadida columna imagen_espalda a productos\n";
+}
+// Las bases creadas antes de añadir la fuente de personalización se actualizan
+// sin perder datos.
+foreach (['carrito', 'pedido_detalle'] as $tabla) {
+    $columnasTabla = array_column($pdo->query('PRAGMA table_info(' . $tabla . ')')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('fuente_personalizada', $columnasTabla, true)) {
+        $pdo->exec('ALTER TABLE ' . $tabla . ' ADD COLUMN fuente_personalizada TEXT NULL');
+        echo "Añadida columna fuente_personalizada a {$tabla}\n";
+    }
 }
 
 aplicarSql($pdo, $base . '/seed.sqlite.sql');

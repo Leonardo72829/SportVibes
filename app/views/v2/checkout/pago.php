@@ -21,7 +21,7 @@
 
     <div class="modo-demo">
       <p class="etiqueta">Modo demostración</p>
-      <p class="texto-suave">La pasarela es simulada: elige «Aprobar pago» o «Rechazar pago». No se solicitan ni guardan datos de tarjeta (RNF-04).</p>
+      <p class="texto-suave">La pasarela es simulada: elige «Aprobar pago» o «Rechazar pago». No se solicitan ni guardan datos de tarjeta.</p>
       <form method="post" action="<?= url('pedidos') ?>" class="formulario" data-confirmar="¿Confirmar el pedido con esta dirección?">
         <?= csrf_field() ?>
         <input type="hidden" name="direccion_id" value="<?= (int) $direccion['id'] ?>">

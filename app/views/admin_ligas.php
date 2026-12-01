@@ -1,6 +1,6 @@
 <div class="seccion__cabecera">
   <div>
-    <p class="etiqueta">RF-23</p>
+
     <h1>Ligas</h1>
   </div>
 </div>

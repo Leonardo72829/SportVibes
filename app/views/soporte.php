@@ -1,6 +1,6 @@
 <div class="seccion__cabecera">
   <div>
-    <p class="etiqueta">RF-21 y RF-22</p>
+
     <h1>Soporte</h1>
   </div>
 </div>

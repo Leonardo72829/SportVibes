@@ -53,14 +53,4 @@
   </div>
 </section>
 
-<section class="seccion bloque-info">
-  <div>
-    <p class="etiqueta">Cómo funciona</p>
-    <h2>De tu liga a tu puerta en 3 pasos</h2>
-  </div>
-  <ol class="pasos">
-    <li><strong>1. Elige</strong><span>Selecciona tu liga, prenda y talla.</span></li>
-    <li><strong>2. Personaliza</strong><span>Agrega nombre y dorsal (hasta 12 caracteres).</span></li>
-    <li><strong>3. Recibe</strong><span>Paga en línea y sigue tu pedido con número de guía.</span></li>
-  </ol>
-</section>
+

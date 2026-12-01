@@ -2,7 +2,11 @@
 /** Ficha del tema v2: personalización en un diálogo con espalda real. */
 $colorEquipo = colorEquipoV2($producto['nombre']);
 $archivoFrente = basename((string) ($producto['imagen'] ?? ''));
+$archivoEspalda = basename((string) ($producto['imagen_espalda'] ?? ''));
 $slugEspalda = preg_replace('/^camiseta-/i', '', pathinfo($archivoFrente, PATHINFO_FILENAME)) ?? '';
+if ($archivoEspalda !== '') {
+    $slugEspalda = preg_replace('/^espalda-/i', '', pathinfo($archivoEspalda, PATHINFO_FILENAME)) ?? $slugEspalda;
+}
 $configEspalda = configuracionEspaldaV2(slug_v2($slugEspalda));
 $estiloEspalda = '--color-equipo:' . $colorEquipo
     . ';--texto-espalda:' . $configEspalda['color_texto']
@@ -25,6 +29,7 @@ $estiloEspalda = '--color-equipo:' . $colorEquipo
     <p class="texto-suave"><?= e($producto['descripcion']) ?></p>
     <p class="precio precio--grande"><?= dinero((float) $producto['precio']) ?></p>
 
+    <?php if (Auth::id() === null || Auth::rol() === 'cliente'): ?>
     <form method="post" action="<?= url('carrito/agregar') ?>" class="formulario">
       <?= csrf_field() ?>
       <input type="hidden" name="producto_id" value="<?= (int) $producto['id'] ?>">
@@ -49,15 +54,12 @@ $estiloEspalda = '--color-equipo:' . $colorEquipo
       <?php if ((int) $producto['personalizable'] === 1): ?>
         <input type="hidden" name="nombre_personalizado" value="" data-personalizacion-nombre disabled>
         <input type="hidden" name="dorsal" value="" data-personalizacion-dorsal disabled>
+        <input type="hidden" name="fuente_personalizada" value="" data-personalizacion-fuente disabled>
 
         <button class="boton boton--claro personalizar-boton" type="button" data-abrir-personalizacion>
           Personalizar mi jersey
         </button>
 
-        <div class="resumen-personalizacion" data-resumen-personalizacion hidden>
-          <span data-resumen-texto></span>
-          <button class="enlace-boton" type="button" data-cambiar-personalizacion>Cambiar</button>
-        </div>
 
         <details class="personalizacion-fallback">
           <summary>Personalización (sin JavaScript)</summary>
@@ -71,10 +73,13 @@ $estiloEspalda = '--color-equipo:' . $colorEquipo
 
       <button class="boton" type="submit">Agregar al carrito</button>
     </form>
+    <?php else: ?>
+      <p class="aviso aviso--info">Vista de personal interno: este rol no puede realizar compras.</p>
+    <?php endif; ?>
   </div>
 </div>
 
-<?php if ((int) $producto['personalizable'] === 1): ?>
+<?php if ((int) $producto['personalizable'] === 1 && (Auth::id() === null || Auth::rol() === 'cliente')): ?>
   <dialog data-dialogo-personalizacion aria-labelledby="titulo-personalizacion">
     <div class="dialogo__contenido">
       <div class="dialogo__cabecera">
@@ -84,7 +89,7 @@ $estiloEspalda = '--color-equipo:' . $colorEquipo
 
       <div class="dialogo__cuerpo">
         <div class="espalda-v2" style="<?= e($estiloEspalda) ?>">
-          <?= imagen_espalda_v2($archivoFrente, $colorEquipo) ?>
+          <?= imagen_espalda_v2($archivoFrente, $colorEquipo, $archivoEspalda) ?>
           <span class="espalda-v2__nombre" data-vista-nombre>TU NOMBRE</span>
           <span class="espalda-v2__dorsal" data-vista-dorsal>00</span>
         </div>
@@ -95,6 +100,14 @@ $estiloEspalda = '--color-equipo:' . $colorEquipo
           <input id="dialogo-nombre" type="text" maxlength="12" placeholder="Ej. LEO" data-personaliza-nombre>
           <label for="dialogo-dorsal">Dorsal (máx. 2 dígitos)</label>
           <input id="dialogo-dorsal" type="text" inputmode="numeric" maxlength="2" placeholder="10" data-personaliza-dorsal>
+
+          <label for="dialogo-fuente">Estilo de tipografía</label>
+          <select id="dialogo-fuente" data-personaliza-fuente>
+            <option value="Barlow Condensed">Clásico</option>
+            <option value="Oswald">Moderno</option>
+            <option value="Bebas Neue">Retro / varsity</option>
+            <option value="Anton">Bold</option>
+          </select>
           <p class="texto-suave">El servidor vuelve a validar nombre y dorsal. Pulsa «Aplicar» para enviarlos con el pedido.</p>
         </div>
       </div>

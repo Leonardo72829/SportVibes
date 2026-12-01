@@ -168,7 +168,13 @@ function imagen_producto(array $producto): string
         'psg' => ['#102a63', '#d10b3c', '#ffffff'],
         'inter' => ['#0068a8', '#0b1a3a', '#ffffff'],
         'flamengo' => ['#d90b1c', '#111318', '#ffffff'],
-        'kings league' => ['#7c3aed', '#0b1020', '#ffffff'],
+        'dortmund' => ['#f5d400', '#0b1a3a', '#0b1a3a'],
+        'stuttgart' => ['#e30613', '#0b1a3a', '#ffffff'],
+        'bahia' => ['#1e6db5', '#ffffff', '#0b1a3a'],
+        'barcelona' => ['#a50044', '#004d98', '#ffffff'],
+        'betis' => ['#00954c', '#ffffff', '#0b1a3a'],
+        'real madrid' => ['#00529f', '#ffffff', '#f5d20a'],
+        'la liga' => ['#ff4b44', '#0b1020', '#ffffff'],
         'esports' => ['#00c8ff', '#0b1020', '#b6ff3c'],
     ];
     $colores = ['#b6ff3c', '#182238', '#0b1020'];
@@ -242,10 +248,12 @@ function colorEquipoV2(string $texto): string
         'américa' => '#f5d20a', 'america' => '#f5d20a',
         'cruz azul' => '#1646b8', 'santos laguna' => '#00a550',
         'liverpool' => '#c8102e', 'aston villa' => '#8fb7dd', 'manchester city' => '#6cabdd',
-        'bayern' => '#d30b2f', 'dortmund' => '#f5d400', 'leverkusen' => '#e32219',
+        'bayern' => '#d30b2f', 'dortmund' => '#f5d400', 'stuttgart' => '#e30613',
         'psg' => '#102a63', 'lens' => '#f2c300', 'lyon' => '#e0231a',
         'inter' => '#0068a8', 'milan' => '#c8102e', 'roma' => '#8e1f2f',
-        'flamengo' => '#d90b1c', 'fluminense' => '#7c1f2e', 'palmeiras' => '#006437',
+        'flamengo' => '#d90b1c', 'fluminense' => '#7c1f2e', 'bahia' => '#1e6db5',
+        'barcelona' => '#a50044', 'betis' => '#00954c', 'real madrid' => '#00529f',
+        'la liga' => '#ff4b44',
         'geng' => '#e8c03b', 'leviatán' => '#e8342b', 'leviatan' => '#e8342b',
         'faze clan' => '#d8a22b', 'esports' => '#00c8ff',
     ];
@@ -323,27 +331,40 @@ function configuracionEspaldaV2(string $slug): array
 }
 
 /**
- * Espalda real de una prenda del tema v2. Recibe el nombre del archivo de frente
- * (camiseta-<slug>.<ext>) y busca espalda-<slug> en v2/espaldas/ y en espaldas/.
- * Si no hay foto todavía, entrega un SVG genérico teñido con el color del equipo.
+ * Espalda real de una prenda del tema v2. Prefiere el archivo guardado en
+ * productos.imagen_espalda; si no hay, deduce espalda-<slug> del frente. Busca
+ * primero la copia normalizada en v2/espaldas/ y después el original. Si no hay
+ * foto, entrega un SVG genérico teñido con el color del equipo.
  */
-function imagen_espalda_v2(string $archivoFrente, string $colorEquipo): string
+function imagen_espalda_v2(string $archivoFrente, string $colorEquipo, string $archivoEspalda = ''): string
 {
+    $base = dirname(__DIR__, 2) . '/public/assets/img/';
+    $candidatos = [];
+
+    $explicito = basename($archivoEspalda);
+    if ($explicito !== '' && $explicito !== '.') {
+        $sinExtension = pathinfo($explicito, PATHINFO_FILENAME);
+        foreach ([$explicito, $sinExtension . '.webp'] as $nombre) {
+            $candidatos[] = 'v2/espaldas/' . $nombre;
+            $candidatos[] = 'espaldas/' . $nombre;
+        }
+    }
+
     $archivoFrente = basename($archivoFrente);
     $slug = preg_replace('/^camiseta-/i', '', pathinfo($archivoFrente, PATHINFO_FILENAME)) ?? '';
     $slug = slug_v2($slug);
-    $base = dirname(__DIR__, 2) . '/public/assets/img/';
-    $extensiones = ['webp', 'png', 'jpg', 'jpeg'];
-
     if ($slug !== '') {
-        foreach ($extensiones as $extension) {
+        foreach (['webp', 'png', 'jpg', 'jpeg'] as $extension) {
             foreach (['v2/espaldas/', 'espaldas/'] as $carpeta) {
-                $ruta = $carpeta . 'espalda-' . $slug . '.' . $extension;
-                if (is_file($base . $ruta)) {
-                    return '<img class="espalda-v2__img" src="' . e(url('assets/img/' . $ruta))
-                        . '" alt="Espalda de la prenda" loading="lazy">';
-                }
+                $candidatos[] = $carpeta . 'espalda-' . $slug . '.' . $extension;
             }
+        }
+    }
+
+    foreach (array_unique($candidatos) as $ruta) {
+        if (is_file($base . $ruta)) {
+            return '<img class="espalda-v2__img" src="' . e(url('assets/img/' . $ruta))
+                . '" alt="Espalda de la prenda" loading="lazy">';
         }
     }
 

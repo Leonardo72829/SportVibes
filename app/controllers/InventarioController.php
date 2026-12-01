@@ -6,6 +6,28 @@ require_once __DIR__ . '/../core/Auth.php';
 /** RF-03 y RF-04: registro de artículos y control de existencias por talla. */
 final class InventarioController
 {
+    /**
+     * Valida un nombre de archivo de imagen ya guardado en public/assets/img/.
+     * Solo acepta nombres simples con extensión de imagen y que existan en
+     * disco; devuelve null cuando el campo está vacío o no es seguro.
+     */
+    private static function archivoImagen(mixed $valor, string $carpeta): ?string
+    {
+        $nombre = trim((string) $valor);
+        if ($nombre === '' || strpbrk($nombre, "/\\") !== false) {
+            return null;
+        }
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $nombre)) {
+            return null;
+        }
+        $extension = strtolower(pathinfo($nombre, PATHINFO_EXTENSION));
+        if (!in_array($extension, ['webp', 'png', 'jpg', 'jpeg'], true)) {
+            return null;
+        }
+        $ruta = dirname(__DIR__, 2) . '/public/assets/img/' . $carpeta . $nombre;
+        return is_file($ruta) ? $nombre : null;
+    }
+
     public static function index(): void
     {
         Auth::requerirRol(['inventario', 'administrador']);
@@ -43,11 +65,26 @@ final class InventarioController
         $costo = Validator::decimal($_POST['costo'] ?? 0, 0);
         $ligaId = Validator::entero($_POST['liga_id'] ?? null, 1);
         $categoriaId = Validator::entero($_POST['categoria_id'] ?? null, 1);
+        $variante = mb_strtolower(trim((string) ($_POST['variante'] ?? 'local')));
+        $variante = in_array($variante, ['local', 'visitante', 'unica'], true) ? $variante : 'local';
+        $imagenEnviada = trim((string) ($_POST['imagen'] ?? ''));
+        $espaldaEnviada = trim((string) ($_POST['imagen_espalda'] ?? ''));
+        $imagen = self::archivoImagen($imagenEnviada, '');
+        $imagenEspalda = self::archivoImagen($espaldaEnviada, 'espaldas/');
 
         guardarOld($_POST);
 
         if ($codigo === null || $nombre === null || $precio === null || $costo === null) {
             flash('error', 'Revisa el código, nombre, precio y costo del artículo.');
+            redirect('inventario/crear');
+        }
+        if (($imagenEnviada !== '' && $imagen === null) || ($espaldaEnviada !== '' && $imagenEspalda === null)) {
+            flash('error', 'Revisa las imágenes: usa solo nombres de archivo existentes en public/assets/img/.');
+            redirect('inventario/crear');
+        }
+        if ($ligaId === null || $categoriaId === null
+            || Database::uno('SELECT id FROM categorias WHERE id = ? AND liga_id = ?', [$categoriaId, $ligaId]) === null) {
+            flash('error', 'La categoría seleccionada no pertenece a la liga elegida.');
             redirect('inventario/crear');
         }
         if (Database::uno('SELECT id FROM productos WHERE codigo_barras = ?', [$codigo])) {
@@ -61,8 +98,9 @@ final class InventarioController
 
         Database::ejecutar(
             'INSERT INTO productos
-             (codigo_barras, nombre, descripcion, precio, costo, liga_id, categoria_id, personalizable, activo)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)',
+             (codigo_barras, nombre, descripcion, precio, costo, liga_id, categoria_id,
+              personalizable, imagen, imagen_espalda, variante, activo)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
             [
                 $codigo,
                 $nombre,
@@ -72,6 +110,9 @@ final class InventarioController
                 $ligaId,
                 $categoriaId,
                 isset($_POST['personalizable']) ? 1 : 0,
+                $imagen,
+                $imagenEspalda,
+                $variante,
             ]
         );
         $productoId = (int) Database::obtenerConexion()->lastInsertId();

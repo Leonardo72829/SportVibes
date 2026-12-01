@@ -8,7 +8,7 @@ final class CarritoController
 {
     public static function index(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         $items = self::obtenerItems((int) Auth::id());
         $totales = self::calcularTotales($items);
 
@@ -17,7 +17,7 @@ final class CarritoController
 
     public static function agregar(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         requerirPost();
         validarCsrf();
 
@@ -26,6 +26,9 @@ final class CarritoController
         $cantidad = Validator::entero($_POST['cantidad'] ?? 1, 1, 20);
         $nombre = trim((string) ($_POST['nombre_personalizado'] ?? ''));
         $dorsal = Validator::entero($_POST['dorsal'] ?? null, 0, 99);
+        $fuentesPermitidas = ['Barlow Condensed', 'Oswald', 'Bebas Neue', 'Anton'];
+        $fuente = trim((string) ($_POST['fuente_personalizada'] ?? ''));
+        $fuente = in_array($fuente, $fuentesPermitidas, true) ? $fuente : null;
 
         if ($productoId === null || $tallaId === null || $cantidad === null) {
             flash('error', 'Revisa la talla y la cantidad seleccionadas.');
@@ -68,15 +71,15 @@ final class CarritoController
 
         if ($actual !== null) {
             Database::ejecutar(
-                'UPDATE carrito SET cantidad = cantidad + ?, nombre_personalizado = ?, dorsal = ?
+                'UPDATE carrito SET cantidad = cantidad + ?, nombre_personalizado = ?, dorsal = ?, fuente_personalizada = ?
                  WHERE usuario_id = ? AND producto_id = ? AND talla_id = ?',
-                [$cantidad, $nombre !== '' ? $nombre : null, $dorsal, $usuarioId, $productoId, $tallaId]
+                [$cantidad, $nombre !== '' ? $nombre : null, $dorsal, $nombre !== '' ? $fuente : null, $usuarioId, $productoId, $tallaId]
             );
         } else {
             Database::ejecutar(
-                'INSERT INTO carrito (usuario_id, producto_id, talla_id, cantidad, nombre_personalizado, dorsal)
-                 VALUES (?, ?, ?, ?, ?, ?)',
-                [$usuarioId, $productoId, $tallaId, $cantidad, $nombre !== '' ? $nombre : null, $dorsal]
+                'INSERT INTO carrito (usuario_id, producto_id, talla_id, cantidad, nombre_personalizado, dorsal, fuente_personalizada)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [$usuarioId, $productoId, $tallaId, $cantidad, $nombre !== '' ? $nombre : null, $dorsal, $nombre !== '' ? $fuente : null]
             );
         }
 
@@ -86,7 +89,7 @@ final class CarritoController
 
     public static function actualizar(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         requerirPost();
         validarCsrf();
 
@@ -125,7 +128,7 @@ final class CarritoController
 
     public static function quitar(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         requerirPost();
         validarCsrf();
 

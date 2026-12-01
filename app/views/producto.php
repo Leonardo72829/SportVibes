@@ -11,6 +11,7 @@
     <p class="texto-suave"><?= e($producto['descripcion']) ?></p>
     <p class="precio precio--grande"><?= dinero((float) $producto['precio']) ?></p>
 
+    <?php if (Auth::id() === null || Auth::rol() === 'cliente'): ?>
     <form method="post" action="<?= url('carrito/agregar') ?>" class="formulario">
       <?= csrf_field() ?>
       <input type="hidden" name="producto_id" value="<?= (int) $producto['id'] ?>">
@@ -40,5 +41,8 @@
 
       <button class="boton" type="submit">Agregar al carrito</button>
     </form>
+    <?php else: ?>
+      <p class="aviso aviso--info">Vista de personal interno: este rol no puede realizar compras.</p>
+    <?php endif; ?>
   </div>
 </div>

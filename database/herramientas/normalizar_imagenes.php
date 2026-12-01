@@ -3,9 +3,10 @@
  * Normaliza las imágenes de producto para el tema visual v2.
  *
  * El script solo escribe en public/assets/img/v2/ y nunca modifica las imágenes
- * originales. Para cada camiseta calcula el bbox del canal alfa, recorta la
- * prenda, la centra en un lienzo cuadrado transparente de 1000×1000 y exporta
- * WebP con alfa. La prenda ocupa como máximo el 84 % del lienzo.
+ * originales. Para cada prenda calcula el bbox del canal alfa, recorta la
+ * prenda, la centra en un lienzo transparente y exporta WebP con alfa. Los
+ * frentes usan 1000×1000; las espaldas, 750×1000 (3:4) para que coincidan con
+ * `.espalda-v2`. La prenda ocupa como máximo el 84 % del lienzo.
  *
  * Las tres imágenes originales de baja resolución se amplían con un remuestreo
  * Lanczos3 separable (implementado aquí, sin dependencias) hasta ese mismo
@@ -221,8 +222,12 @@ function redimensionarLanczos(GdImage $imagen, int $nuevoAncho, int $nuevoAlto):
 }
 
 /**
- * Normaliza un archivo de imagen con el mismo criterio para frentes y espaldas:
- * recorte por alfa, lienzo cuadrado de 1000×1000 y prenda al 84 % como máximo.
+ * Normaliza un archivo de imagen recortando por alfa y centrando la prenda en
+ * un lienzo transparente. Los frentes usan 1000×1000 y las espaldas 750×1000
+ * (3:4), que es la proporción de `.espalda-v2`; así el nombre y el dorsal caen
+ * siempre sobre la misma zona de la foto. En ambos casos la prenda ocupa como
+ * máximo el 84 % del lienzo y se conserva el canal alfa.
+ *
  * Devuelve el nombre del archivo escrito o null cuando se omite.
  */
 function procesarImagen(
@@ -230,7 +235,8 @@ function procesarImagen(
     string $carpetaDestino,
     array $extensiones,
     string $prefijoLista,
-    array &$bajaResolucion
+    array &$bajaResolucion,
+    bool $esEspalda = false
 ): ?string {
     $nombre = basename($archivo);
     $finfo = new finfo(FILEINFO_MIME_TYPE);
@@ -266,18 +272,22 @@ function procesarImagen(
     $esBaja = $anchoOriginal < 600 || $altoOriginal < 600;
     // 8 % de margen uniforme: la prenda ocupa como máximo el 84 % del lienzo.
     // En imágenes pequeñas se limita la ampliación a 2× el original.
-    $escala = min(2.0, 840 / max($anchoRecorte, $altoRecorte));
+    $lienzoAncho = $esEspalda ? 750 : 1000;
+    $lienzoAlto = 1000;
+    $maxAncho = (int) round($lienzoAncho * 0.84);
+    $maxAlto = (int) round($lienzoAlto * 0.84);
+    $escala = min(2.0, $maxAncho / $anchoRecorte, $maxAlto / $altoRecorte);
     $nuevoAncho = max(1, (int) round($anchoRecorte * $escala));
     $nuevoAlto = max(1, (int) round($altoRecorte * $escala));
 
-    $lienzo = imagecreatetruecolor(1000, 1000);
+    $lienzo = imagecreatetruecolor($lienzoAncho, $lienzoAlto);
     imagealphablending($lienzo, false);
     imagesavealpha($lienzo, true);
     $transparente = imagecolorallocatealpha($lienzo, 0, 0, 0, 127);
-    imagefilledrectangle($lienzo, 0, 0, 999, 999, $transparente);
+    imagefilledrectangle($lienzo, 0, 0, $lienzoAncho - 1, $lienzoAlto - 1, $transparente);
 
-    $destinoX = intdiv(1000 - $nuevoAncho, 2);
-    $destinoY = intdiv(1000 - $nuevoAlto, 2);
+    $destinoX = intdiv($lienzoAncho - $nuevoAncho, 2);
+    $destinoY = intdiv($lienzoAlto - $nuevoAlto, 2);
 
     if ($esBaja) {
         $recorte = imagecrop($origenGd, [
@@ -365,7 +375,7 @@ if (is_dir($origenEspaldas)) {
         }
         sort($archivosEspaldas, SORT_STRING);
         foreach ($archivosEspaldas as $archivo) {
-            $salida = procesarImagen($archivo, $destinoEspaldas, ['webp', 'png', 'jpg', 'jpeg'], 'espaldas/', $bajaResolucion);
+            $salida = procesarImagen($archivo, $destinoEspaldas, ['webp', 'png', 'jpg', 'jpeg'], 'espaldas/', $bajaResolucion, true);
             if ($salida !== null) {
                 $espaldasProcesadas[] = $salida;
             }

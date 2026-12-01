@@ -57,4 +57,20 @@ final class Auth
             redirect('');
         }
     }
+
+    /** Solo el rol cliente puede comprar. */
+    public static function requerirCliente(): void
+    {
+        self::requerirLogin();
+        if (self::rol() !== 'cliente') {
+            http_response_code(403);
+            flash('error', 'Solo los clientes pueden realizar compras.');
+            redirect('');
+        }
+    }
+
+    public static function puedeComprar(): bool
+    {
+        return self::rol() === 'cliente';
+    }
 }

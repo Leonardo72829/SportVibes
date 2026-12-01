@@ -14,7 +14,7 @@ final class PedidosController
 {
     public static function checkout(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         $usuarioId = (int) Auth::id();
         $items = CarritoController::obtenerItems($usuarioId);
         if ($items === []) {
@@ -42,7 +42,7 @@ final class PedidosController
             redirect('checkout');
         }
 
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         $usuarioId = (int) Auth::id();
         $items = CarritoController::obtenerItems($usuarioId);
         if ($items === []) {
@@ -70,7 +70,7 @@ final class PedidosController
 
     public static function guardarDireccion(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         requerirPost();
         validarCsrf();
 
@@ -91,7 +91,7 @@ final class PedidosController
 
     public static function crear(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         requerirPost();
         validarCsrf();
 
@@ -146,8 +146,8 @@ final class PedidosController
         foreach ($items as $item) {
             Database::ejecutar(
                 'INSERT INTO pedido_detalle
-                 (pedido_id, producto_id, talla_id, cantidad, precio_unitario, nombre_personalizado, dorsal)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)',
+                 (pedido_id, producto_id, talla_id, cantidad, precio_unitario, nombre_personalizado, dorsal, fuente_personalizada)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                     $pedidoId,
                     (int) $item['producto_id'],
@@ -156,6 +156,7 @@ final class PedidosController
                     (float) $item['precio'],
                     $item['nombre_personalizado'] !== '' ? $item['nombre_personalizado'] : null,
                     $item['dorsal'] !== null ? (int) $item['dorsal'] : null,
+                    $item['fuente_personalizada'] ?? null,
                 ]
             );
         }
@@ -227,7 +228,7 @@ final class PedidosController
 
     public static function historial(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         $pedidos = Database::todos(
             'SELECT id, numero_pedido, estado, total, fecha_pedido, numero_guia
              FROM pedidos WHERE usuario_id = ? ORDER BY id DESC',
@@ -238,7 +239,7 @@ final class PedidosController
 
     public static function detalle(array $parametros): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         $id = Validator::entero($parametros[0] ?? null, 1);
         $pedido = $id === null ? null : Database::uno(
             'SELECT p.*, d.calle, d.numero_ext, d.colonia, d.codigo_postal, d.ciudad, d.estado

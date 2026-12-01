@@ -8,7 +8,7 @@ final class ConsultasController
 {
     public static function index(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         $consultas = Database::todos(
             'SELECT c.*, (SELECT COUNT(*) FROM consulta_respuestas r WHERE r.consulta_id = c.id) AS respuestas
              FROM consultas c WHERE c.usuario_id = ? ORDER BY c.id DESC',
@@ -19,7 +19,7 @@ final class ConsultasController
 
     public static function crear(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         requerirPost();
         validarCsrf();
 
@@ -52,7 +52,7 @@ final class ConsultasController
 
     public static function detalle(array $parametros): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         $id = Validator::entero($parametros[0] ?? null, 1);
         $consulta = $id === null ? null : Database::uno(
             'SELECT * FROM consultas WHERE id = ? AND usuario_id = ?',

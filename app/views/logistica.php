@@ -1,6 +1,6 @@
 <div class="seccion__cabecera">
   <div>
-    <p class="etiqueta">RF-12, RF-18 y RF-19</p>
+
     <h1>Logística</h1>
     <p class="texto-suave">Pedidos pagados listos para preparar y enviar.</p>
   </div>

@@ -1,7 +1,7 @@
 <nav class="migas"><a href="<?= url('inventario') ?>">Inventario</a> / Existencias</nav>
 
 <div class="formulario-centrado">
-  <p class="etiqueta">RF-04</p>
+
   <h1>Existencias de <?= e($producto['nombre']) ?></h1>
 
   <form method="post" action="<?= url('inventario/stock/' . (int) $producto['id']) ?>" class="formulario tarjeta-form">

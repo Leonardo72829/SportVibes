@@ -2,3 +2,5 @@ Imágenes originales de baja resolución (amplificadas con Lanczos3, máximo 2×
 - camiseta-inter-local.webp (468×560 px → 682×840 px en v2, ×1.71, Lanczos3)
 - camiseta-liverpool-local.webp (470×560 px → 686×840 px en v2, ×1.71, Lanczos3)
 - camiseta-psg-local.webp (436×560 px → 627×840 px en v2, ×1.71, Lanczos3)
+- espaldas/espalda-geng-esports.webp (350×350 px → 486×600 px en v2, ×2.00, Lanczos3)
+- espaldas/espalda-lyon-local.webp (500×500 px → 630×820 px en v2, ×1.69, Lanczos3)

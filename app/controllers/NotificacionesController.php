@@ -8,7 +8,7 @@ final class NotificacionesController
 {
     public static function index(): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         View::render('notificaciones', [
             'notificaciones' => Database::todos(
                 'SELECT * FROM notificaciones WHERE usuario_id = ? ORDER BY id DESC',
@@ -19,7 +19,7 @@ final class NotificacionesController
 
     public static function marcarLeida(array $parametros): void
     {
-        Auth::requerirLogin();
+        Auth::requerirCliente();
         requerirPost();
         validarCsrf();
 

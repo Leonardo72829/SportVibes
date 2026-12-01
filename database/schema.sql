@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS productos (
   categoria_id INT UNSIGNED NULL,
   personalizable TINYINT(1) NOT NULL DEFAULT 0,
   imagen VARCHAR(255) NULL,
+  imagen_espalda VARCHAR(255) NULL,
   -- 'unica' se usa en Esports: una sola playera con la insignia ESPORTS.
   variante ENUM('local', 'visitante', 'unica') NOT NULL DEFAULT 'local',
   activo TINYINT(1) NOT NULL DEFAULT 1,
@@ -108,6 +109,7 @@ CREATE TABLE IF NOT EXISTS carrito (
   cantidad TINYINT UNSIGNED NOT NULL DEFAULT 1,
   nombre_personalizado VARCHAR(50) NULL,
   dorsal TINYINT UNSIGNED NULL,
+  fuente_personalizada VARCHAR(40) NULL,
   PRIMARY KEY (usuario_id, producto_id, talla_id),
   CONSTRAINT fk_carrito_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE,
   CONSTRAINT fk_carrito_producto FOREIGN KEY (producto_id) REFERENCES productos (id) ON DELETE CASCADE,
@@ -143,6 +145,7 @@ CREATE TABLE IF NOT EXISTS pedido_detalle (
   precio_unitario DECIMAL(10,2) NOT NULL,
   nombre_personalizado VARCHAR(50) NULL,
   dorsal TINYINT UNSIGNED NULL,
+  fuente_personalizada VARCHAR(40) NULL,
   PRIMARY KEY (id),
   KEY idx_detalle_pedido (pedido_id),
   CONSTRAINT fk_detalle_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos (id) ON DELETE CASCADE,
