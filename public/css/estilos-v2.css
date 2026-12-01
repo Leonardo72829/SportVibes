@@ -299,19 +299,17 @@ body.v2 .slide__puntos button:focus-visible { outline: 2px solid var(--texto); o
 }
 
 body.v2 .coleccion {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center;
-  padding: 2.5rem; border: 1px solid var(--borde); border-radius: var(--radio);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;
+  padding: 2rem; border: 1px solid var(--borde); border-radius: var(--radio);
   background: linear-gradient(140deg, rgba(255, 255, 255, .05), transparent 60%), var(--superficie);
 }
-body.v2 .coleccion__visual { min-height: 300px; max-height: 360px; border-radius: var(--radio); }
+body.v2 .coleccion__visual { min-height: 420px; border-radius: var(--radio); }
 body.v2 .coleccion__visual img {
-  position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: center;
+  position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center;
   border-radius: var(--radio);
 }
-body.v2 .coleccion__texto { display: flex; flex-direction: column; gap: 1rem; }
-body.v2 .coleccion__texto .etiqueta { font-size: 1rem; letter-spacing: .12em; }
-body.v2 .coleccion__texto h2 { font-size: clamp(2.6rem, 4.5vw, 3.8rem); }
-body.v2 .coleccion__texto p { max-width: 42ch; font-size: 1.05rem; }
+body.v2 .coleccion__texto h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
+body.v2 .coleccion__texto p { max-width: 42ch; }
 
 /* Tarjetas y catálogo */
 body.v2 .cuadricula { gap: 1.5rem; }
@@ -523,6 +521,6 @@ body.v2 .modo-demo .formulario { margin-top: .75rem; }
   body.v2 .pasos-checkout { flex-direction: column; }
   body.v2 .dialogo__cuerpo { grid-template-columns: 1fr; }
   body.v2 .dialogo__cuerpo .espalda-v2 { width: min(220px, 60vw); justify-self: center; }
-  body.v2 .coleccion__visual { min-height: 240px; max-height: 300px; }
-  body.v2 .coleccion__visual img { max-height: 280px; }
+  body.v2 .coleccion__visual { min-height: 320px; }
+  body.v2 .coleccion__visual img { max-height: 340px; }
 }
