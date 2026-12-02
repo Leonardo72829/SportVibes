@@ -122,7 +122,7 @@ $totalDiapositivas = count($diapositivas);
 <?php if ($coleccion !== null): ?>
   <section class="seccion coleccion" style="--color-equipo: <?= e($colorColeccion) ?>">
     <div class="coleccion__visual">
-      <img src="<?= e(url('assets/img/coleccion-grupal-2026.png')) ?>" alt="Jugadores con distintas camisetas de la colección 2026/27" loading="lazy">
+      <img src="<?= e(url('assets/img/coleccion-grupal-2026.webp')) ?>" alt="Equipaciones de la colección 2026/27" loading="lazy">
     </div>
     <div class="coleccion__texto">
       <p class="etiqueta">Nueva temporada</p>
