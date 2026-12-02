@@ -254,11 +254,31 @@ body.v2 .s-esports {
   --fondo: #06143a; --glow1: rgba(30, 140, 255, .30); --glow2: rgba(120, 200, 255, .22);
   --foto-ancho: 60%; --fade-1: 15%; --fade-2: 52%; --opaco: 100%; --ang: 72deg; --pos: 100% 30%;
 }
-/* Variante estándar: texto a la izquierda e imagen a la derecha, como los demás banners. */
+/* Personaliza: imagen a sangre completa y texto superpuesto, como la referencia. */
 body.v2 .s-personaliza {
-  --fondo: #081124; --glow1: rgba(200, 255, 61, .16); --glow2: rgba(30, 120, 255, .20);
-  --foto-ancho: 64%; --fade-1: 12%; --fade-2: 42%; --pos: 100% 50%;
+  --fondo: #111726; --glow1: rgba(200, 255, 61, .10); --glow2: rgba(30, 120, 255, .16);
+  --foto-ancho: 100%; --fade-1: 18%; --fade-2: 62%; --opaco: 92%; --pos: 100% 50%;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 20px; border-color: #293040;
 }
+body.v2 .s-personaliza .slide__foto { inset: 0; width: 100%; }
+body.v2 .s-personaliza .slide__foto::after { display: none; }
+body.v2 .s-personaliza .slide__foto::before {
+  background:
+    linear-gradient(90deg, var(--fondo) 0%, color-mix(in srgb, var(--fondo) 88%, transparent) 34%, transparent 66%),
+    linear-gradient(0deg, color-mix(in srgb, var(--fondo) 45%, transparent) 0%, transparent 40%);
+}
+body.v2 .s-personaliza .slide__texto { max-width: 52%; }
+body.v2 .s-personaliza .slide__eyebrow {
+  font-family: 'Commissioner', system-ui, sans-serif; font-size: .75rem;
+  letter-spacing: .1em; color: #a4abbf;
+}
+body.v2 .s-personaliza .slide__desc { color: #a4abbf; max-width: 44ch; font-size: .95rem; line-height: 1.45; }
+body.v2 .s-personaliza .slide__boton {
+  display: inline-flex; align-items: center; gap: .5rem;
+  text-transform: uppercase; letter-spacing: .5px; font-size: 1.05rem;
+}
+body.v2 .s-personaliza .slide__boton .material-symbols-outlined { font-size: 1.2em; }
 
 /* Controles: flechas laterales y puntos en píldora, como en la referencia. */
 body.v2 .hero-banner__controles { display: none; }
@@ -289,7 +309,14 @@ body.v2 .slide__puntos button:focus-visible { outline: 2px solid var(--texto); o
   }
   body.v2 .slide__texto { padding: 1rem 1.4rem 3.2rem; }
   body.v2 .slide__puntos { left: 1.4rem; }
-  body.v2 .s-personaliza .slide__foto { aspect-ratio: 4 / 3; order: -1; --pos: 88% 50%; }
+  body.v2 .s-personaliza .slide__foto {
+    position: relative; inset: auto; width: 100%; height: auto;
+    aspect-ratio: 4 / 3; order: -1; --pos: 88% 50%;
+  }
+  body.v2 .s-personaliza .slide__foto::before {
+    background: linear-gradient(0deg, var(--fondo) 0%, color-mix(in srgb, var(--fondo) 40%, transparent) 40%, transparent 70%);
+  }
+  body.v2 .s-personaliza .slide__texto { max-width: none; }
   body.v2 .s-esports .slide__foto::before {
     background:
       linear-gradient(90deg, var(--fondo) 0%, var(--fondo) 6%, transparent 26%),

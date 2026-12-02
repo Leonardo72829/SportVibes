@@ -42,7 +42,12 @@ $totalDiapositivas = count($diapositivas);
         <p class="slide__eyebrow<?= $claseOculta ?>"><?= e($banner['etiqueta']) ?></p>
         <h2<?= $esCompleta ? ' class="solo-lector"' : '' ?>><?= titular_banner_v2($banner['titular']) ?></h2>
         <p class="slide__desc<?= $claseOculta ?>"><?= e($banner['descripcion']) ?></p>
-        <a class="slide__boton" href="<?= e($banner['enlace']) ?>"><?= e($banner['boton']) ?></a>
+        <a class="slide__boton" href="<?= e($banner['enlace']) ?>">
+          <?= e($banner['boton']) ?>
+          <?php if ($banner['slug'] === 'personaliza'): ?>
+            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+          <?php endif; ?>
+        </a>
       </div>
       <div class="slide__foto">
         <img src="<?= e($banner['imagen']) ?>"
