@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (clave && confirmacion) {
     const mensaje = document.createElement('p');
     mensaje.className = 'texto-suave';
-    confirmacion.insertAdjacentElement('afterend', mensaje);
+    (confirmacion.closest('[data-clave-campo]') || confirmacion).insertAdjacentElement('afterend', mensaje);
     const validar = () => {
       if (confirmacion.value === '') {
         mensaje.textContent = '';
@@ -430,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
   actualizarStock();
 });
 
-// Inicio de sesión: mostrar la contraseña y autocompletar las cuentas demo.
+// Acceso (login y registro): mostrar contraseñas y autocompletar cuentas demo.
 document.addEventListener('DOMContentLoaded', () => {
   const acceso = document.querySelector('[data-acceso]');
   if (!acceso) {
@@ -439,28 +439,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const correo = acceso.querySelector('#correo');
   const clave = acceso.querySelector('#clave');
-  const ver = acceso.querySelector('[data-ver-clave]');
-  const icono = acceso.querySelector('[data-ver-icono]');
 
-  const reflejarClave = (visible) => {
-    if (!ver) {
-      return;
-    }
-    ver.setAttribute('aria-pressed', visible ? 'true' : 'false');
-    ver.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+  const reflejarClave = (boton, visible) => {
+    boton.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    const nombre = boton.dataset.etiqueta || 'contraseña';
+    boton.setAttribute('aria-label', (visible ? 'Ocultar ' : 'Mostrar ') + nombre);
+    const icono = boton.querySelector('[data-ver-icono]');
     if (icono) {
       icono.textContent = visible ? 'visibility_off' : 'visibility';
     }
   };
 
-  if (ver && clave) {
-    ver.addEventListener('click', () => {
-      const visible = clave.type === 'password';
-      clave.type = visible ? 'text' : 'password';
-      reflejarClave(visible);
-      clave.focus();
+  acceso.querySelectorAll('[data-ver-clave]').forEach((boton) => {
+    const campo = boton.closest('.acceso__clave')?.querySelector('input');
+    if (!campo) {
+      return;
+    }
+    boton.addEventListener('click', () => {
+      const visible = campo.type === 'password';
+      campo.type = visible ? 'text' : 'password';
+      reflejarClave(boton, visible);
+      campo.focus();
     });
-  }
+  });
 
   acceso.querySelectorAll('[data-correo]').forEach((boton) => {
     boton.addEventListener('click', () => {
@@ -470,8 +471,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (clave) {
         clave.value = boton.dataset.clave || '';
         clave.type = 'password';
+        const botonClave = clave.closest('.acceso__clave')?.querySelector('[data-ver-clave]');
+        if (botonClave) {
+          reflejarClave(botonClave, false);
+        }
       }
-      reflejarClave(false);
       const enviar = acceso.querySelector('.acceso__boton');
       (enviar || correo)?.focus();
     });

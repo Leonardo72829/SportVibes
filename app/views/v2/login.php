@@ -36,7 +36,7 @@ $cuentasDemo = [
         <div class="acceso__clave" data-clave-campo>
           <input id="clave" type="password" name="clave" required
                  autocomplete="current-password" placeholder="••••••••">
-          <button type="button" class="acceso__ver" data-ver-clave
+          <button type="button" class="acceso__ver" data-ver-clave data-etiqueta="contraseña"
                   aria-label="Mostrar contraseña" aria-pressed="false">
             <span class="material-symbols-outlined" aria-hidden="true" data-ver-icono>visibility</span>
           </button>
