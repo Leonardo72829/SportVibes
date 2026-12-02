@@ -560,7 +560,164 @@ body.v2 .modo-demo .formulario { margin-top: .75rem; }
   body.v2 .cuadricula--ligas > .tarjeta-liga { flex: 0 0 168px; scroll-snap-align: start; }
 }
 
+/* Inicio de sesión (RF-01, RF-02): tarjeta centrada y cuentas de demostración. */
+body.v2 .acceso {
+  width: 100%; max-width: 28rem; margin-inline: auto;
+  padding-block: 2rem;
+  display: flex; flex-direction: column; justify-content: center; gap: 24px;
+  min-height: clamp(480px, 62vh, 720px);
+  color: var(--texto);
+  font-family: 'Commissioner', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+body.v2 .acceso p { margin: 0; }
+body.v2 .acceso__tarjeta {
+  display: flex; flex-direction: column; gap: 24px;
+  padding: 24px;
+  background: #141b2a;
+  border: 1px solid #293040;
+  border-radius: 20px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, .28);
+}
+body.v2 .acceso__cabecera { display: flex; flex-direction: column; gap: 4px; }
+body.v2 .acceso__etiqueta {
+  font-size: 12px; line-height: 16px; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: #a4abbf;
+}
+body.v2 .acceso h1.acceso__titulo {
+  margin: 0;
+  font-size: 28px; line-height: 32px; font-weight: 700;
+  letter-spacing: 0; text-transform: uppercase;
+  color: var(--texto);
+}
+body.v2 .acceso__intro { font-size: 13px; line-height: 18px; color: #a4abbf; }
+
+body.v2 .acceso__formulario { display: flex; flex-direction: column; gap: 16px; }
+body.v2 .acceso__campo { display: flex; flex-direction: column; gap: 4px; }
+body.v2 .acceso__campo label {
+  font-size: 12px; line-height: 16px; font-weight: 600; color: #a4abbf;
+}
+body.v2 .acceso__campo-cabecera {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+body.v2 .acceso__enlace-mini {
+  font-size: 12px; line-height: 16px; font-weight: 600;
+  color: #a4abbf; text-decoration: none;
+  transition: color 120ms ease-out;
+}
+body.v2 .acceso__enlace-mini:hover { color: var(--texto); }
+body.v2 .acceso__campo input {
+  width: 100%; margin: 0;
+  padding: 8px 16px;
+  background: #111726;
+  border: 1px solid #293040;
+  border-radius: 12px;
+  color: var(--texto);
+  font-family: 'Commissioner', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 15px; line-height: 22px;
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+body.v2 .acceso__campo input::placeholder { color: #a4abbf; opacity: 1; }
+body.v2 .acceso__campo input:focus {
+  outline: none;
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, .16);
+}
+body.v2 .acceso__clave { position: relative; display: flex; align-items: center; }
+body.v2 .acceso__clave input { padding-right: 48px; }
+body.v2 .acceso__ver {
+  position: absolute; right: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 0;
+  background: transparent; border: 0; border-radius: 6px;
+  color: #a4abbf; cursor: pointer;
+  transition: color 120ms ease-out, background-color 120ms ease-out;
+}
+body.v2 .acceso__ver:hover { color: var(--texto); background: rgba(255, 255, 255, .06); }
+body.v2 .acceso__ver .material-symbols-outlined { font-size: 18px; }
+body.v2 .acceso__boton {
+  width: 100%; margin-top: 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 24px;
+  background: var(--acento); color: #151f00;
+  border: 0; border-radius: 12px;
+  font-family: 'Barlow Condensed', system-ui, sans-serif;
+  font-size: 16px; line-height: 20px; font-weight: 700;
+  letter-spacing: .5px; text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+body.v2 .acceso__boton:hover { background: #99b658; }
+body.v2 .acceso__boton .material-symbols-outlined { font-size: 18px; }
+
+body.v2 .acceso__pie {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #293040;
+  font-size: 13px; line-height: 18px; color: #a4abbf;
+}
+body.v2 .acceso__pie a {
+  color: var(--acento); font-weight: 600; text-decoration: none;
+}
+body.v2 .acceso__pie a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+body.v2 .acceso__demo {
+  padding: 16px;
+  background: #111726;
+  border: 1px solid #293040;
+  border-radius: 20px;
+}
+body.v2 .acceso__demo > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  list-style: none; cursor: pointer;
+  font-size: 12px; line-height: 16px; font-weight: 600;
+  color: var(--acento);
+}
+body.v2 .acceso__demo > summary::-webkit-details-marker { display: none; }
+body.v2 .acceso__demo > summary:focus-visible {
+  outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 8px;
+}
+body.v2 .acceso__demo-titulo { display: inline-flex; align-items: center; gap: 4px; }
+body.v2 .acceso__demo-titulo .material-symbols-outlined { font-size: 16px; }
+body.v2 .acceso__demo-flecha {
+  font-size: 16px; color: #a4abbf;
+  transition: transform 120ms ease-out;
+}
+body.v2 .acceso__demo[open] .acceso__demo-flecha { transform: rotate(180deg); }
+body.v2 .acceso__demo-lista {
+  display: flex; flex-direction: column; gap: 4px;
+  padding-top: 16px;
+}
+body.v2 .acceso__demo-cuenta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 16px;
+  background: #141b2a;
+  border: 1px solid #293040;
+  border-radius: 12px;
+  color: var(--texto); text-align: left; cursor: pointer;
+  font-family: inherit;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
+}
+body.v2 .acceso__demo-cuenta:hover { border-color: #575e70; background: #182031; }
+body.v2 .acceso__demo-cuenta:focus-visible {
+  outline: 2px solid var(--acento); outline-offset: 2px;
+}
+body.v2 .acceso__demo-nombre { font-size: 13px; line-height: 18px; }
+body.v2 .acceso__demo-accion {
+  font-family: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px; line-height: 16px; color: #a4abbf;
+}
+
+@media (min-width: 640px) {
+  body.v2 .acceso__tarjeta { padding: 32px; }
+}
+@media (min-width: 768px) {
+  body.v2 .acceso h1.acceso__titulo { font-size: 36px; line-height: 40px; letter-spacing: -.25px; }
+}
+
 @media (max-width: 560px) {
+  body.v2 .acceso { min-height: 0; padding-block: .5rem; }
+  body.v2 .acceso__tarjeta { padding: 20px; }
   body.v2 .carrito-item { grid-template-columns: 72px 1fr; }
   body.v2 .carrito-item__acciones { grid-column: 1 / -1; justify-content: flex-start; }
   body.v2 .catalogo-barra > * { width: 100%; }

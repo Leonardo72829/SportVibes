@@ -330,6 +330,10 @@ document.addEventListener('DOMContentLoaded', () => {
 // Mostrar/ocultar contraseña y validación en línea.
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[type="password"]').forEach((campo) => {
+    // El inicio de sesión ya incluye su propio botón dentro del campo.
+    if (campo.closest('[data-clave-campo]')) {
+      return;
+    }
     const boton = document.createElement('button');
     boton.type = 'button';
     boton.className = 'clave-toggle';
@@ -424,4 +428,52 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   radios.forEach((radio) => radio.addEventListener('change', actualizarStock));
   actualizarStock();
+});
+
+// Inicio de sesión: mostrar la contraseña y autocompletar las cuentas demo.
+document.addEventListener('DOMContentLoaded', () => {
+  const acceso = document.querySelector('[data-acceso]');
+  if (!acceso) {
+    return;
+  }
+
+  const correo = acceso.querySelector('#correo');
+  const clave = acceso.querySelector('#clave');
+  const ver = acceso.querySelector('[data-ver-clave]');
+  const icono = acceso.querySelector('[data-ver-icono]');
+
+  const reflejarClave = (visible) => {
+    if (!ver) {
+      return;
+    }
+    ver.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    ver.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    if (icono) {
+      icono.textContent = visible ? 'visibility_off' : 'visibility';
+    }
+  };
+
+  if (ver && clave) {
+    ver.addEventListener('click', () => {
+      const visible = clave.type === 'password';
+      clave.type = visible ? 'text' : 'password';
+      reflejarClave(visible);
+      clave.focus();
+    });
+  }
+
+  acceso.querySelectorAll('[data-correo]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      if (correo) {
+        correo.value = boton.dataset.correo || '';
+      }
+      if (clave) {
+        clave.value = boton.dataset.clave || '';
+        clave.type = 'password';
+      }
+      reflejarClave(false);
+      const enviar = acceso.querySelector('.acceso__boton');
+      (enviar || correo)?.focus();
+    });
+  });
 });
