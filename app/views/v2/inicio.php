@@ -128,6 +128,11 @@ $totalDiapositivas = count($diapositivas);
       <p class="etiqueta">Nueva temporada</p>
       <h2>Colección 2026/27</h2>
       <p class="texto-suave">Los diseños de la temporada, listos para llevar tu nombre y tu dorsal.</p>
+      <ul class="coleccion__lista">
+        <li>Nombre y dorsal personalizados</li>
+        <li>Tallas CH a XXG</li>
+        <li>Envío a todo México</li>
+      </ul>
       <a class="boton" href="<?= url('catalogo') ?>">Ver la colección</a>
     </div>
   </section>

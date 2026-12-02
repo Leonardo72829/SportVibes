@@ -246,13 +246,11 @@ body.v2 .slide__foto::after {
 
 /* Variables por diapositiva, idénticas a la referencia aprobada. */
 body.v2 .s-ligamx { --glow1: rgba(245, 217, 10, .30); --glow2: rgba(31, 86, 196, .30); }
-/* Europa: imagen a sangre completa con degradado azul, como las demás. */
+/* Europa: foto a la derecha completa; el degradado solo cubre el borde izquierdo. */
 body.v2 .s-europa {
   --fondo: #021234; --glow1: rgba(44, 120, 255, .24); --glow2: rgba(0, 180, 255, .16);
-  --foto-ancho: 100%; --fade-1: 18%; --fade-2: 62%; --opaco: 92%; --pos: 65% 45%;
-  grid-template-columns: minmax(0, 1fr);
+  --foto-ancho: 66%; --fade-1: 8%; --fade-2: 42%; --opaco: 100%; --pos: 50% 50%;
 }
-body.v2 .s-europa .slide__foto { inset: 0; width: 100%; }
 body.v2 .s-esports {
   --fondo: #06143a; --glow1: rgba(30, 140, 255, .30); --glow2: rgba(120, 200, 255, .22);
   --foto-ancho: 60%; --fade-1: 15%; --fade-2: 52%; --opaco: 100%; --ang: 72deg; --pos: 100% 30%;
@@ -329,18 +327,34 @@ body.v2 .slide__puntos button:focus-visible { outline: 2px solid var(--texto); o
 }
 
 body.v2 .coleccion {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;
-  padding: 2rem; border: 1px solid var(--borde); border-radius: var(--radio);
+  display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(1.75rem, 3vw, 3rem); align-items: center;
+  padding: clamp(1.5rem, 2.2vw, 2.25rem); border: 1px solid var(--borde); border-radius: var(--radio);
   background: linear-gradient(140deg, rgba(255, 255, 255, .05), transparent 60%), var(--superficie);
 }
-body.v2 .coleccion__visual { aspect-ratio: 1 / 1; min-height: 0; border-radius: var(--radio); }
+body.v2 .coleccion__visual { aspect-ratio: 4 / 5; min-height: 0; border-radius: var(--radio); }
 body.v2 .coleccion__visual img {
   position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: center;
   border-radius: var(--radio);
 }
-body.v2 .coleccion__texto h2 { font-size: clamp(2.8rem, 5vw, 4rem); }
-body.v2 .coleccion__texto p { max-width: 42ch; font-size: 1.15rem; }
-body.v2 .coleccion__texto .etiqueta { font-size: 1.05rem; }
+body.v2 .coleccion__texto {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem;
+}
+body.v2 .coleccion__texto h2 { margin: 0; font-size: clamp(2.9rem, 4.7vw, 4.2rem); line-height: .92; }
+body.v2 .coleccion__texto p { max-width: 42ch; font-size: 1.3rem; line-height: 1.55; }
+body.v2 .coleccion__texto .etiqueta { font-size: 1rem; letter-spacing: .18em; }
+body.v2 .coleccion__lista {
+  list-style: none; margin: .1rem 0 0; padding: 1rem 0 0; width: 100%; max-width: 38ch;
+  display: grid; gap: .6rem; border-top: 1px solid var(--borde);
+}
+body.v2 .coleccion__lista li {
+  position: relative; padding-left: 1.5rem; font-size: 1.05rem; line-height: 1.4; color: var(--suave);
+}
+body.v2 .coleccion__lista li::before {
+  content: ''; position: absolute; left: 0; top: .42em; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--acento);
+}
+body.v2 .coleccion__texto .boton { margin-top: .35rem; padding: .9rem 1.9rem; font-size: 1.12rem; }
 
 /* Tarjetas y catálogo */
 body.v2 .cuadricula { gap: 1.5rem; }
@@ -536,6 +550,7 @@ body.v2 .modo-demo .formulario { margin-top: .75rem; }
   body.v2 .checkout,
   body.v2 .carrito,
   body.v2 .coleccion { grid-template-columns: 1fr; }
+  body.v2 .coleccion__visual { width: 100%; max-width: 420px; justify-self: center; }
   body.v2 .resumen { position: static; }
   body.v2 .panel-v2__menu { position: static; min-width: 0; box-shadow: none; }
   body.v2 .cuadricula--ligas {
@@ -552,6 +567,8 @@ body.v2 .modo-demo .formulario { margin-top: .75rem; }
   body.v2 .pasos-checkout { flex-direction: column; }
   body.v2 .dialogo__cuerpo { grid-template-columns: 1fr; }
   body.v2 .dialogo__cuerpo .espalda-v2 { width: min(220px, 60vw); justify-self: center; }
-  body.v2 .coleccion__visual { aspect-ratio: 1 / 1; min-height: 0; }
+  body.v2 .coleccion__visual { aspect-ratio: 4 / 5; min-height: 0; }
   body.v2 .coleccion__visual img { height: 100%; max-height: none; }
+  body.v2 .coleccion__texto { gap: 1rem; }
+  body.v2 .coleccion__texto p { font-size: 1.15rem; }
 }
