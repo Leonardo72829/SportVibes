@@ -785,3 +785,11 @@ Formato para nuevas entradas:
 - **Artefactos:** `app/views/v2/notificaciones.php`, `app/controllers/NotificacionesController.php`, `public/index.php`, `public/css/estilos-v2.css`, `public/js/app-v2.js`, `claude.md`, `bitacora.md`
 - **Responsable:** Usuario / Agente de IA
 - **Acción derivada:** Sin merge ni push a `main`; cambio publicado solo en `rediseno-v2`. Si el usuario quiere el marcado como leído sin recargar la página, se puede convertir en una petición `fetch` con actualización local de las tarjetas y del contador.
+
+### 2026-12-02 - Corrección de las etiquetas HTML visibles en la bandeja v2
+
+- **Tipo:** interfaz / notificaciones / verificación
+- **Descripción:** El usuario reportó que en las tarjetas de notificaciones aparecían las etiquetas `<p>` y `<strong>` como texto. La causa es que `notificaciones.mensaje` guarda HTML básico para el correo y la vista lo escapaba completo con `e()`/`nl2br()`. En `app/views/v2/notificaciones.php` el mensaje ahora se convierte a texto plano antes de escaparlo: se sustituyen `<p>` y `<br>` por un espacio, se eliminan el resto de etiquetas con `strip_tags()`, se decodifican las entidades HTML y se colapsan los espacios repetidos. Así la tarjeta muestra «Hola Cliente Demo: Tu pedido SV-… fue confirmado por un total de …» sin ninguna etiqueta. Verificación: `php -l` sin errores; las 19 tarjetas quedan sin `<`/`<strong>` visibles ni entidades sueltas, y las notificaciones de cambio de estado conservan el número de guía. La vista original `app/views/notificaciones.php` no se modificó, por lo que con `TEMA_V2=0` el comportamiento (incluido este defecto) sigue igual.
+- **Artefactos:** `app/views/v2/notificaciones.php`, `claude.md`, `bitacora.md`
+- **Responsable:** Usuario / Agente de IA
+- **Acción derivada:** Sin merge ni push a `main`; el arreglo queda solo en `rediseno-v2`. Si se quiere corregir también la bandeja original, se aplica el mismo tratamiento en `app/views/notificaciones.php` en una ronda aparte.

@@ -60,6 +60,12 @@ $categoria = static function (string $tipo): string {
       $tipo = (string) $notificacion['tipo'];
       $leida = (int) $notificacion['leida'] === 1;
       $pedidoId = $notificacion['pedido_id'] !== null ? (int) $notificacion['pedido_id'] : 0;
+      // El mensaje se guarda como HTML básico para el correo; en la bandeja se
+      // muestra como texto plano para no enseñar las etiquetas <p> ni <strong>.
+      $mensaje = (string) $notificacion['mensaje'];
+      $mensaje = preg_replace('/<\s*\/?\s*(p|br)\b[^>]*>/i', ' ', $mensaje) ?? $mensaje;
+      $mensaje = html_entity_decode(strip_tags($mensaje), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+      $mensaje = trim(preg_replace('/\s+/u', ' ', $mensaje) ?? $mensaje);
       ?>
       <article class="notif-card<?= $leida ? ' notif-card--leida' : '' ?>"
                data-leida="<?= $leida ? '1' : '0' ?>"
@@ -78,7 +84,7 @@ $categoria = static function (string $tipo): string {
           </div>
 
           <h2><?= e($notificacion['asunto']) ?></h2>
-          <p><?= nl2br(e($notificacion['mensaje'])) ?></p>
+          <p><?= e($mensaje) ?></p>
 
           <?php if (!$leida || $pedidoId > 0): ?>
             <div class="notif-card__acciones">
