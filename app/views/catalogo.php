@@ -2,12 +2,17 @@
   <div>
     <p class="etiqueta">Tienda</p>
     <h1>Catálogo</h1>
-    <p class="texto-suave">Encuentra la prenda de tu liga favorita y hazla tuya.</p>
+    <p class="texto-suave"><?= ($grupo_activo ?? '') === 'europa'
+        ? 'Camisetas de las ligas europeas: Premier League, Bundesliga, Ligue&nbsp;1, Serie A y La Liga.'
+        : 'Encuentra la prenda de tu liga favorita y hazla tuya.' ?></p>
   </div>
 </div>
 
 <div class="filtros">
   <form method="get" action="<?= url('catalogo') ?>" class="filtros__form">
+    <?php if (($grupo_activo ?? '') !== '' && $liga_activa === null): ?>
+      <input type="hidden" name="grupo" value="<?= e($grupo_activo) ?>">
+    <?php endif; ?>
     <label for="liga">Liga</label>
     <select id="liga" name="liga">
       <option value="">Todas las ligas</option>

@@ -1,6 +1,7 @@
 <?php
 /** Catálogo del tema v2: chips de liga, búsqueda, orden por precio y tarjetas. */
 $liga_activa = $liga_activa ?? null;
+$grupo_activo = $grupo_activo ?? '';
 $busqueda = $busqueda ?? '';
 $orden_activo = $orden_activo ?? '';
 $imagenesLigas = [
@@ -14,9 +15,12 @@ $imagenesLigas = [
     'Esports' => 'camiseta-faze-clan-esports.webp',
 ];
 
-/** Conserva liga y búsqueda al cambiar el orden o al filtrar. */
-$urlCatalogo = static function (array $cambios = []) use ($liga_activa, $busqueda, $orden_activo): string {
+/** Conserva grupo, liga y búsqueda al cambiar el orden o al filtrar. */
+$urlCatalogo = static function (array $cambios = []) use ($liga_activa, $grupo_activo, $busqueda, $orden_activo): string {
     $parametros = [];
+    if ($grupo_activo !== '') {
+        $parametros['grupo'] = $grupo_activo;
+    }
     if ($liga_activa !== null) {
         $parametros['liga'] = (int) $liga_activa;
     }
@@ -48,6 +52,9 @@ $textoStock = static function (int $stock): string {
 <div class="catalogo-barra">
   <div class="catalogo-barra__buscar">
     <form method="get" action="<?= url('catalogo') ?>" class="catalogo-busqueda" data-catalogo-busqueda>
+      <?php if ($grupo_activo !== ''): ?>
+        <input type="hidden" name="grupo" value="<?= e($grupo_activo) ?>">
+      <?php endif; ?>
       <?php if ($liga_activa !== null): ?>
         <input type="hidden" name="liga" value="<?= (int) $liga_activa ?>">
       <?php endif; ?>
@@ -73,9 +80,10 @@ $textoStock = static function (int $stock): string {
   </div>
 
   <div class="chips" aria-label="Filtrar por liga">
-    <a class="chip <?= $liga_activa === null ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => null])) ?>">Todas</a>
+    <a class="chip <?= $liga_activa === null && $grupo_activo === '' ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => null, 'grupo' => null])) ?>">Todas</a>
+    <a class="chip <?= $grupo_activo === 'europa' ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => null, 'grupo' => 'europa'])) ?>">Europa</a>
     <?php foreach ($ligas as $liga): ?>
-      <a class="chip <?= $liga_activa === (int) $liga['id'] ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => (int) $liga['id']])) ?>">
+      <a class="chip <?= $liga_activa === (int) $liga['id'] ? 'chip--activo' : '' ?>" href="<?= e($urlCatalogo(['liga' => (int) $liga['id'], 'grupo' => null])) ?>">
         <?= e($liga['nombre']) ?>
       </a>
     <?php endforeach; ?>
@@ -90,8 +98,11 @@ $textoStock = static function (int $stock): string {
       <?php
       $archivoLiga = $imagenesLigas[$producto['liga']] ?? 'camiseta-america-local.webp';
       $colorEquipo = colorEquipoV2($producto['nombre']);
+      $slugProducto = slug_v2(preg_replace('/^camiseta-/i', '', pathinfo((string)($producto['imagen'] ?? ''), PATHINFO_FILENAME)) ?: '');
+      $destello = colorDestelloV2($slugProducto, $colorEquipo);
+      $colorDestello = sprintf('#%02x%02x%02x', $destello[0], $destello[1], $destello[2]);
       ?>
-      <article class="tarjeta" style="--color-equipo: <?= e($colorEquipo) ?>">
+      <article class="tarjeta" style="--color-equipo: <?= e($colorDestello) ?>">
         <a class="tarjeta-enlace" href="<?= url('producto/' . (int) $producto['id']) ?>">
           <div class="tarjeta__imagen">
             <img class="tarjeta__marca" src="<?= e(url('assets/img/v2/' . $archivoLiga)) ?>" alt="" aria-hidden="true" loading="lazy">

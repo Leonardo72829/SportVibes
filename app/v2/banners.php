@@ -41,7 +41,7 @@ function banners_v2(): array
             'etiqueta' => 'Liga MX · Colección 2026/27',
             'titular' => 'La mejor tienda de {jerseys} de México',
             'descripcion' => 'Camisetas de tus equipos favoritos. Compra en línea y recíbelas en casa.',
-            'boton' => 'Clic y compra',
+            'boton' => 'Explorar jerseys',
             'liga' => 'Liga MX',
             'imagen' => '01-liga-mx.png',
             'alt' => 'Jugadores de la Liga MX con las camisetas de sus clubes',
@@ -63,8 +63,9 @@ function banners_v2(): array
             'titular' => 'Los grandes de {Europa}',
             // El espacio entre "Ligue" y "1" es un NBSP para evitar el salto.
             'descripcion' => "Camisetas de la Bundesliga, Serie A, Premier League, Ligue\u{00A0}1 y La Liga.",
-            'boton' => 'Clic y compra',
+            'boton' => 'Explorar jerseys',
             'liga' => null,
+            'grupo' => 'europa',
             'imagen' => '02-europa.webp',
             'alt' => 'Jerseys de clubes europeos sobre un fondo azul',
             'variables' => [
@@ -84,8 +85,8 @@ function banners_v2(): array
             'rotulo' => 'Esports',
             'etiqueta' => 'Esports · Jerseys 2026',
             'titular' => 'El juego también se {viste}',
-            'descripcion' => 'Jerseys de equipos competitivos para torneos, scrims y la pasión gamer: viste a tu escuadra y juega con identidad propia.',
-            'boton' => 'Clic y compra',
+            'descripcion' => 'Viste a tu escuadra y juega con identidad propia.',
+            'boton' => 'Explorar jerseys',
             'liga' => 'Esports',
             'imagen' => '03-esports.png',
             'alt' => 'Jugadores de esports con el jersey de Leviatán 2026',
@@ -151,6 +152,10 @@ function banners_v2(): array
                 // Sin base de datos disponible se mantiene el catálogo general.
                 $enlace = url('catalogo');
             }
+        } elseif (($definicion['grupo'] ?? '') === 'europa') {
+            // El banner de Europa muestra solo las ligas europeas (sin Liga MX,
+            // Esports ni Brasil A).
+            $enlace = url('catalogo?grupo=europa');
         }
 
         $estilo = [];

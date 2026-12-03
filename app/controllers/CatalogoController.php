@@ -65,19 +65,20 @@ final class CatalogoController
             $marcadoresBanner = $idsBanner === []
                 ? '0'
                 : implode(',', array_fill(0, count($idsBanner), '?'));
+            $destacadosIds = [1, 4, 10, 24];
+            $marcadoresDestacados = implode(',', array_fill(0, count($destacadosIds), '?'));
             $destacados = Database::todos(
                 'SELECT p.*, l.nombre AS liga, COALESCE(SUM(i.existencias), 0) AS stock
                  FROM productos p
                  LEFT JOIN ligas l ON l.id = p.liga_id
                  LEFT JOIN inventario i ON i.producto_id = p.id
-                 WHERE p.activo = 1 AND p.id NOT IN (' . $marcadoresBanner . ')
+                 WHERE p.activo = 1 AND p.id IN (' . $marcadoresDestacados . ')
                  GROUP BY p.id
-                 ORDER BY p.id
-                 LIMIT 4',
-                $idsBanner
+                 ORDER BY CASE p.id WHEN 1 THEN 1 WHEN 4 THEN 2 WHEN 10 THEN 3 WHEN 24 THEN 4 ELSE 5 END',
+                $destacadosIds
             );
 
-            $idsOcupados = array_merge($idsBanner, array_map(static fn(array $p): int => (int) $p['id'], $destacados));
+            $idsOcupados = array_merge($idsBanner, $destacadosIds);
             $marcadoresOcupados = $idsOcupados === []
                 ? '0'
                 : implode(',', array_fill(0, count($idsOcupados), '?'));
@@ -113,6 +114,25 @@ final class CatalogoController
             $busqueda = mb_substr($busqueda, 0, 80);
         }
 
+        // Grupo de ligas: 'europa' filtra por las ligas europeas excluyendo
+        // Liga MX, Esports y Brasil A. Se resuelve por nombre desde la BD.
+        $grupoSolicitado = $_GET['grupo'] ?? null;
+        $grupoSolicitado = is_string($grupoSolicitado) ? $grupoSolicitado : '';
+        $grupoActivo = '';
+        $idsGrupo = [];
+        if ($grupoSolicitado === 'europa' && $ligaId === null) {
+            $grupoActivo = 'europa';
+            $excluidas = ['Liga MX', 'Esports', 'Brasil A'];
+            $marcadoresExcl = implode(',', array_fill(0, count($excluidas), '?'));
+            $filasEuropa = Database::todos(
+                'SELECT id FROM ligas WHERE activa = 1 AND nombre NOT IN (' . $marcadoresExcl . ') ORDER BY id',
+                $excluidas
+            );
+            foreach ($filasEuropa as $fila) {
+                $idsGrupo[] = (int) $fila['id'];
+            }
+        }
+
         // Orden opcional por precio. Lista blanca: cualquier otro valor se ignora
         // y mantiene el orden histórico por identificador.
         $ordenSolicitado = $_GET['orden'] ?? null;
@@ -126,7 +146,13 @@ final class CatalogoController
 
         $where = ['p.activo = 1'];
         $parametros = [];
-        if ($ligaId !== null) {
+        if ($idsGrupo !== []) {
+            $marcadoresGrupo = implode(',', array_fill(0, count($idsGrupo), '?'));
+            $where[] = 'p.liga_id IN (' . $marcadoresGrupo . ')';
+            foreach ($idsGrupo as $id) {
+                $parametros[] = $id;
+            }
+        } elseif ($ligaId !== null) {
             $where[] = 'p.liga_id = ?';
             $parametros[] = $ligaId;
         }
@@ -152,9 +178,10 @@ final class CatalogoController
             'productos' => $productos,
             'ligas' => $ligas,
             'liga_activa' => $ligaId,
+            'grupo_activo' => $grupoActivo,
             'busqueda' => $busqueda,
             'orden_activo' => $ordenActivo,
-        ], 'Catálogo');
+        ], $grupoActivo === 'europa' ? 'Catálogo · Europa' : 'Catálogo');
     }
 
     public static function detalle(array $parametros): void
