@@ -5,6 +5,11 @@
 document.documentElement.classList.add('v2-js');
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Avisos de la banda superior: el usuario puede cerrarlos sin recargar.
+  document.querySelectorAll('[data-aviso]').forEach((aviso) => {
+    aviso.querySelector('[data-aviso-cerrar]')?.addEventListener('click', () => aviso.remove());
+  });
+
   // Agrupa los enlaces de gestión en un <details> nativo: funciona con teclado.
   const navegacion = document.querySelector('[data-navegacion]');
   if (navegacion) {

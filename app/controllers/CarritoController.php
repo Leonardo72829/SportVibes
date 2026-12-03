@@ -89,9 +89,9 @@ final class CarritoController
             'SELECT id, cantidad FROM carrito
              WHERE usuario_id = ? AND producto_id = ? AND talla_id = ?
                AND COALESCE(nombre_personalizado, \'\') = ?
-               AND COALESCE(dorsal, -1) = ?
+               AND COALESCE(CAST(dorsal AS CHAR), \'\') = ?
                AND COALESCE(fuente_personalizada, \'\') = ?',
-            [$usuarioId, $productoId, $tallaId, $nombreFinal ?? '', $dorsal ?? -1, $fuenteFinal ?? '']
+            [$usuarioId, $productoId, $tallaId, $nombreFinal ?? '', $dorsal === null ? '' : (string) $dorsal, $fuenteFinal ?? '']
         );
 
         if ($actual !== null) {
@@ -200,10 +200,12 @@ final class CarritoController
     {
         return Database::todos(
             'SELECT c.*, p.nombre, p.precio, p.imagen, t.etiqueta AS talla,
+                    l.nombre AS liga,
                     COALESCE(i.existencias, 0) AS existencias
              FROM carrito c
              JOIN productos p ON p.id = c.producto_id
              JOIN tallas t ON t.id = c.talla_id
+             LEFT JOIN ligas l ON l.id = p.liga_id
              LEFT JOIN inventario i ON i.producto_id = c.producto_id AND i.talla_id = c.talla_id
              WHERE c.usuario_id = ?
              ORDER BY c.id',

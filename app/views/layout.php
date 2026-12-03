@@ -124,8 +124,22 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
   </header>
 
   <main class="contenedor principal">
-    <?php foreach ($mensajes as $mensaje): ?>
-      <div class="aviso aviso--<?= e($mensaje['tipo']) ?>" role="status"><?= e($mensaje['mensaje']) ?></div>
+    <?php
+    $iconosAviso = ['exito' => 'check_circle', 'error' => 'error', 'info' => 'info'];
+    foreach ($mensajes as $mensaje):
+        $tipoAviso = (string) $mensaje['tipo'];
+    ?>
+      <?php if (TEMA_V2): ?>
+        <div class="aviso aviso--<?= e($tipoAviso) ?>" role="status" data-aviso>
+          <span class="material-symbols-outlined aviso__icono" aria-hidden="true"><?= e($iconosAviso[$tipoAviso] ?? 'info') ?></span>
+          <span class="aviso__texto"><?= e($mensaje['mensaje']) ?></span>
+          <button class="aviso__cerrar" type="button" data-aviso-cerrar aria-label="Cerrar aviso">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+      <?php else: ?>
+        <div class="aviso aviso--<?= e($tipoAviso) ?>" role="status"><?= e($mensaje['mensaje']) ?></div>
+      <?php endif; ?>
     <?php endforeach; ?>
 
     <?= $contenido ?>
