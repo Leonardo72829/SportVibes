@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/EmailTemplates.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as PhpMailerException;
@@ -13,6 +14,27 @@ use PHPMailer\PHPMailer\Exception as PhpMailerException;
  */
 final class Mailer
 {
+    public static function enviarConPlantilla(
+        string $destinatario,
+        string $nombre,
+        string $asunto,
+        string $tipo,
+        array $datos = [],
+        ?int $pedidoId = null,
+        bool $guardarNotificacion = true
+    ): bool {
+        $html = match ($tipo) {
+            'confirmacion_pedido'     => EmailTemplates::confirmacionPedido($datos),
+            'actualizacion_estado'    => EmailTemplates::actualizacionEstado($datos),
+            'guia_envio'              => EmailTemplates::guiaEnvio($datos),
+            'respuesta_soporte'       => EmailTemplates::respuestaSoporte($datos),
+            'recuperacion_contrasena' => EmailTemplates::recuperacionContrasena($datos),
+            'confirmacion_registro'   => EmailTemplates::confirmacionRegistro($datos),
+            default                   => $datos['mensaje'] ?? '',
+        };
+        return self::enviar($destinatario, $nombre, $asunto, $html, $tipo, $pedidoId, $guardarNotificacion);
+    }
+
     public static function enviar(
         string $destinatario,
         string $nombre,
@@ -57,6 +79,10 @@ final class Mailer
             $correo->Body = $mensaje;
             $correo->AltBody = strip_tags($mensaje);
             $correo->send();
+            
+            // Guardar también en archivo local para registro
+            CorreoLocal::guardar($destinatario, $nombre, $asunto, $mensaje);
+            
             return true;
         } catch (PhpMailerException $error) {
             error_log('Error SMTP SportVibes: ' . $error->getMessage());
