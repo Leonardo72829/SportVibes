@@ -529,3 +529,344 @@ document.addEventListener('DOMContentLoaded', () => {
 
   aplicar();
 });
+
+// Ficha de producto v2: estudio 3D, compra y personalización en vivo.
+document.addEventListener('DOMContentLoaded', () => {
+  const estudio = document.querySelector('[data-estudio]');
+  if (!estudio) {
+    return;
+  }
+
+  const escenario = estudio.querySelector('[data-escenario]');
+  const jersey = estudio.querySelector('[data-jersey]');
+  const foco = estudio.querySelector('[data-foco]');
+  const lado = estudio.querySelector('[data-lado]');
+  const grados = estudio.querySelector('[data-grados]');
+  const btnFrente = estudio.querySelector('[data-3d-frente]');
+  const btnEspalda = estudio.querySelector('[data-3d-espalda]');
+  const btnAuto = estudio.querySelector('[data-3d-auto]');
+  const btnZoom = estudio.querySelector('[data-3d-zoom]');
+  const btnReset = estudio.querySelector('[data-3d-reset]');
+
+  let rotY = 0;
+  let rotX = 0;
+  let ampliada = false;
+  let giroAuto = false;
+  let arrastrando = false;
+  let inicioX = 0;
+  let inicioRotY = 0;
+  let cuadro = null;
+
+  const normalizar = (valor) => {
+    let numero = valor % 360;
+    if (numero > 180) numero -= 360;
+    if (numero < -180) numero += 360;
+    return numero;
+  };
+  const mirandoEspalda = () => {
+    const numero = ((rotY % 360) + 360) % 360;
+    return numero > 90 && numero < 270;
+  };
+
+  const aplicar = (suave) => {
+    jersey.classList.toggle('sin-transicion', !suave);
+    jersey.style.transform = 'scale(' + (ampliada ? 1.35 : 1) + ') rotateX('
+      + rotX.toFixed(1) + 'deg) rotateY(' + rotY.toFixed(1) + 'deg)';
+    const atras = mirandoEspalda();
+    if (lado) lado.textContent = atras ? 'ESPALDA' : 'FRENTE';
+    if (grados) grados.textContent = Math.round(normalizar(rotY)) + '°';
+    btnFrente?.setAttribute('aria-pressed', String(!atras));
+    btnEspalda?.setAttribute('aria-pressed', String(atras));
+    btnZoom?.setAttribute('aria-pressed', String(ampliada));
+  };
+
+  const detenerGiro = () => {
+    giroAuto = false;
+    btnAuto?.setAttribute('aria-pressed', 'false');
+    if (cuadro) {
+      cancelAnimationFrame(cuadro);
+    }
+    cuadro = null;
+  };
+
+  const girar = () => {
+    if (!giroAuto) {
+      return;
+    }
+    rotY = normalizar(rotY + 0.6);
+    aplicar(false);
+    cuadro = requestAnimationFrame(girar);
+  };
+
+  escenario?.addEventListener('pointerdown', (evento) => {
+    if (evento.target.closest('button')) {
+      return;
+    }
+    detenerGiro();
+    arrastrando = true;
+    inicioX = evento.clientX;
+    inicioRotY = rotY;
+    try {
+      escenario.setPointerCapture(evento.pointerId);
+    } catch (error) {
+      // Algunos navegadores no permiten capturar punteros sintéticos.
+    }
+    escenario.classList.add('arrastrando');
+  });
+
+  escenario?.addEventListener('pointermove', (evento) => {
+    const caja = escenario.getBoundingClientRect();
+    const px = ((evento.clientX - caja.left) / caja.width) * 100;
+    const py = ((evento.clientY - caja.top) / caja.height) * 100;
+    foco?.style.setProperty('--foco-x', px.toFixed(1) + '%');
+    foco?.style.setProperty('--foco-y', py.toFixed(1) + '%');
+
+    if (!arrastrando) {
+      return;
+    }
+    rotY = normalizar(inicioRotY + (evento.clientX - inicioX) * 0.55);
+    rotX = 0;
+    aplicar(false);
+  });
+
+  const soltar = () => {
+    arrastrando = false;
+    escenario?.classList.remove('arrastrando');
+  };
+  escenario?.addEventListener('pointerup', soltar);
+  escenario?.addEventListener('pointercancel', soltar);
+  escenario?.addEventListener('pointerleave', () => {
+    if (arrastrando) {
+      return;
+    }
+    rotX = 0;
+    aplicar(true);
+  });
+
+  escenario?.addEventListener('keydown', (evento) => {
+    if (evento.target.closest('button')) {
+      return;
+    }
+    if (evento.key === 'ArrowLeft' || evento.key === 'ArrowRight') {
+      evento.preventDefault();
+      detenerGiro();
+      rotY = normalizar(rotY + (evento.key === 'ArrowLeft' ? -15 : 15));
+      aplicar(true);
+    } else if (evento.key === 'Home' || evento.key === 'End') {
+      evento.preventDefault();
+      detenerGiro();
+      rotY = evento.key === 'Home' ? 0 : 180;
+      rotX = 0;
+      aplicar(true);
+    }
+  });
+
+  btnFrente?.addEventListener('click', () => {
+    detenerGiro();
+    rotY = 0;
+    rotX = 0;
+    aplicar(true);
+  });
+  btnEspalda?.addEventListener('click', () => {
+    detenerGiro();
+    rotY = 180;
+    rotX = 0;
+    aplicar(true);
+  });
+  btnZoom?.addEventListener('click', () => {
+    ampliada = !ampliada;
+    aplicar(true);
+  });
+  btnReset?.addEventListener('click', () => {
+    detenerGiro();
+    ampliada = false;
+    rotY = 0;
+    rotX = 0;
+    aplicar(true);
+  });
+  btnAuto?.addEventListener('click', () => {
+    if (giroAuto) {
+      detenerGiro();
+      return;
+    }
+    giroAuto = true;
+    btnAuto.setAttribute('aria-pressed', 'true');
+    girar();
+  });
+
+  // Pestañas: Talla y compra / Personalizar. Sin JavaScript se ven ambas.
+  const pestanas = Array.from(estudio.querySelectorAll('[data-pestana]'));
+  const paneles = Array.from(estudio.querySelectorAll('[data-panel]'));
+  const activarPestana = (nombre) => {
+    pestanas.forEach((pestana) => {
+      const activa = pestana.dataset.pestana === nombre;
+      pestana.classList.toggle('activa', activa);
+      pestana.setAttribute('aria-selected', String(activa));
+      pestana.tabIndex = activa ? 0 : -1;
+    });
+    paneles.forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== nombre;
+    });
+    if (nombre === 'personalizar') {
+      detenerGiro();
+      rotY = 180;
+      rotX = 0;
+      aplicar(true);
+    }
+  };
+  pestanas.forEach((pestana, indice) => {
+    pestana.addEventListener('click', () => activarPestana(pestana.dataset.pestana));
+    pestana.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'ArrowRight' && evento.key !== 'ArrowLeft') {
+        return;
+      }
+      evento.preventDefault();
+      const destino = pestanas[(indice + (evento.key === 'ArrowRight' ? 1 : pestanas.length - 1)) % pestanas.length];
+      destino.focus();
+      activarPestana(destino.dataset.pestana);
+    });
+  });
+  paneles.forEach((panel) => {
+    panel.hidden = panel.dataset.panel !== 'compra';
+  });
+
+  // Tallas, existencias y total del botón.
+  const formulario = estudio.querySelector('[data-estudio-formulario]');
+  const cantidad = estudio.querySelector('[data-cantidad]');
+  const etiquetaStock = estudio.querySelector('[data-talla-stock]');
+  const radios = Array.from(estudio.querySelectorAll('input[name="talla_id"]'));
+  const textoAgregar = estudio.querySelector('[data-agregar-texto]');
+  const precio = Number.parseFloat(formulario?.dataset.precio || '0');
+  const formato = (valor) => '$' + valor.toLocaleString('es-MX', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }) + ' MXN';
+  const seleccionada = () => estudio.querySelector('input[name="talla_id"]:checked');
+  const stockSeleccionado = () => Math.max(1, Number.parseInt(seleccionada()?.dataset.stock || '1', 10));
+
+  const actualizarTotal = () => {
+    const unidades = Math.max(1, Number.parseInt(cantidad?.value || '1', 10) || 1);
+    if (textoAgregar) {
+      textoAgregar.textContent = 'Agregar al carrito — ' + formato(precio * unidades);
+    }
+  };
+
+  const ajustarCantidad = (delta) => {
+    if (!cantidad) {
+      return;
+    }
+    const maximo = stockSeleccionado();
+    const valor = Math.min(maximo, Math.max(1, (Number.parseInt(cantidad.value, 10) || 1) + delta));
+    cantidad.value = String(valor);
+    actualizarTotal();
+  };
+
+  const actualizarTalla = () => {
+    const radio = seleccionada();
+    const stock = Number.parseInt(radio?.dataset.stock || '0', 10);
+    if (etiquetaStock) {
+      etiquetaStock.textContent = radio
+        ? stock + ' disponibles en ' + (radio.dataset.etiqueta || '')
+        : 'Sin tallas disponibles';
+    }
+    if (cantidad) {
+      cantidad.max = String(Math.max(1, stock));
+      if ((Number.parseInt(cantidad.value, 10) || 1) > stock) {
+        cantidad.value = String(Math.max(1, stock));
+      }
+    }
+    actualizarTotal();
+  };
+
+  estudio.querySelector('[data-qty-menos]')?.addEventListener('click', () => ajustarCantidad(-1));
+  estudio.querySelector('[data-qty-mas]')?.addEventListener('click', () => ajustarCantidad(1));
+  cantidad?.addEventListener('change', actualizarTotal);
+  radios.forEach((radio) => radio.addEventListener('change', actualizarTalla));
+  actualizarTalla();
+
+  // Personalización en vivo sobre la espalda de la prenda.
+  const nombre = estudio.querySelector('[data-personalizar-nombre]');
+  const dorsal = estudio.querySelector('[data-personalizar-dorsal]');
+  const capa = estudio.querySelector('[data-capa-personalizacion]');
+  const capaNombre = estudio.querySelector('[data-capa-nombre]');
+  const capaDorsal = estudio.querySelector('[data-capa-dorsal]');
+  const fuenteValor = estudio.querySelector('[data-fuente-valor]');
+  const fuentes = Array.from(estudio.querySelectorAll('[data-fuente]'));
+  const resumen = estudio.querySelector('[data-estudio-resumen]');
+  const resumenTexto = estudio.querySelector('[data-estudio-resumen-texto]');
+  const resumenFuente = estudio.querySelector('[data-estudio-resumen-fuente]');
+  let fuenteEtiqueta = 'Clásico';
+
+  if (nombre || dorsal) {
+    const sincronizar = () => {
+      const textoNombre = (nombre?.value || '').trim().toUpperCase();
+      const textoDorsal = (dorsal?.value || '').replace(/\D/g, '').slice(0, 2);
+      const hayPersonalizacion = textoNombre !== '' || textoDorsal !== '';
+      if (capa) {
+        capa.hidden = !hayPersonalizacion;
+      }
+      if (capaNombre) {
+        capaNombre.textContent = textoNombre;
+      }
+      if (capaDorsal) {
+        capaDorsal.textContent = textoDorsal;
+      }
+      if (resumen) {
+        resumen.hidden = !hayPersonalizacion;
+      }
+      if (resumenTexto) {
+        resumenTexto.textContent = 'Personalizado: ' + (textoNombre || 'SIN NOMBRE')
+          + (textoDorsal ? ' #' + textoDorsal : '');
+      }
+      if (resumenFuente) {
+        resumenFuente.textContent = 'Tipografía ' + fuenteEtiqueta;
+      }
+    };
+
+    const mostrarEspalda = () => {
+      detenerGiro();
+      rotY = 180;
+      rotX = 0;
+      aplicar(true);
+    };
+
+    nombre?.addEventListener('input', () => {
+      sincronizar();
+      if ((nombre.value || '').trim() !== '') {
+        mostrarEspalda();
+      }
+    });
+    dorsal?.addEventListener('input', () => {
+      const limpio = dorsal.value.replace(/\D/g, '').slice(0, 2);
+      if (dorsal.value !== limpio) {
+        dorsal.value = limpio;
+      }
+      sincronizar();
+      if (limpio !== '') {
+        mostrarEspalda();
+      }
+    });
+    fuentes.forEach((boton) => {
+      boton.addEventListener('click', () => {
+        fuenteEtiqueta = boton.dataset.fuenteEtiqueta || 'Clásico';
+        if (fuenteValor) {
+          fuenteValor.value = boton.dataset.fuente || 'Barlow Condensed';
+        }
+        fuentes.forEach((otro) => {
+          const activo = otro === boton;
+          otro.classList.toggle('activa', activo);
+          otro.setAttribute('aria-pressed', String(activo));
+        });
+        jersey.style.setProperty('--fuente-personalizacion', '"' + (boton.dataset.fuente || 'Barlow Condensed') + '"');
+        sincronizar();
+      });
+    });
+    estudio.querySelector('[data-limpiar-personalizacion]')?.addEventListener('click', () => {
+      if (nombre) nombre.value = '';
+      if (dorsal) dorsal.value = '';
+      sincronizar();
+      nombre?.focus();
+    });
+    sincronizar();
+  }
+});
