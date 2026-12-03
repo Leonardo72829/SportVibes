@@ -481,3 +481,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+
+// Bandeja de notificaciones: filtros por estado y categoría.
+document.addEventListener('DOMContentLoaded', () => {
+  const panel = document.querySelector('[data-notif]');
+  if (!panel) {
+    return;
+  }
+
+  const chips = Array.from(panel.querySelectorAll('[data-filtro]'));
+  const tarjetas = Array.from(panel.querySelectorAll('.notif-card'));
+  const vacio = panel.querySelector('[data-vacio]');
+  let filtro = 'all';
+
+  const aplicar = () => {
+    let visibles = 0;
+    tarjetas.forEach((tarjeta) => {
+      const sinLeer = tarjeta.dataset.leida === '0';
+      const categoria = tarjeta.dataset.categoria || '';
+      const mostrar = filtro === 'all'
+        || (filtro === 'sin-leer' && sinLeer)
+        || categoria === filtro;
+      tarjeta.hidden = !mostrar;
+      if (mostrar) {
+        visibles += 1;
+      }
+    });
+    if (vacio) {
+      vacio.hidden = visibles > 0 || tarjetas.length === 0;
+    }
+  };
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      filtro = chip.dataset.filtro || 'all';
+      chips.forEach((otro) => {
+        otro.setAttribute('aria-pressed', otro === chip ? 'true' : 'false');
+      });
+      aplicar();
+    });
+  });
+
+  aplicar();
+});

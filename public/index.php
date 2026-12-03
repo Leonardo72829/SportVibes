@@ -79,6 +79,8 @@ $rutas = [
     ['GET',  '#^/consultas/(\d+)$#',          'ConsultasController',     'detalle'],
     ['GET',  '#^/notificaciones$#',           'NotificacionesController','index'],
     ['POST', '#^/notificaciones/(\d+)/leida$#', 'NotificacionesController', 'marcarLeida'],
+    // Ruta nueva del tema v2: marcar todas como leídas en un solo envío.
+    ['POST', '#^/notificaciones/leidas$#', 'NotificacionesController', 'marcarTodas'],
 
     // Inventario (RF-03, RF-04)
     ['GET',  '#^/inventario$#',               'InventarioController',    'index'],

@@ -32,4 +32,18 @@ final class NotificacionesController
         }
         redirect('notificaciones');
     }
+
+    /** Marca como leídas todas las notificaciones del usuario (tema v2). */
+    public static function marcarTodas(): void
+    {
+        Auth::requerirCliente();
+        requerirPost();
+        validarCsrf();
+
+        Database::ejecutar(
+            'UPDATE notificaciones SET leida = 1 WHERE usuario_id = ? AND leida = 0',
+            [(int) Auth::id()]
+        );
+        redirect('notificaciones');
+    }
 }
