@@ -193,7 +193,7 @@ def consultar(db: BaseDatos, mes: str) -> dict:
                COALESCE(SUM(total), 0) AS ingresos,
                COALESCE(SUM(envio), 0) AS envios
         FROM pedidos
-        WHERE SUBSTR(fecha_pedido, 1, 7) = {m}
+        WHERE SUBSTRING(fecha_pedido, 1, 7) = {m}
           AND estado <> 'cancelado'
         """,
         (mes,),
@@ -205,7 +205,7 @@ def consultar(db: BaseDatos, mes: str) -> dict:
         FROM pedido_detalle d
         JOIN productos p ON p.id = d.producto_id
         JOIN pedidos pe ON pe.id = d.pedido_id
-        WHERE SUBSTR(pe.fecha_pedido, 1, 7) = {m}
+        WHERE SUBSTRING(pe.fecha_pedido, 1, 7) = {m}
           AND pe.estado <> 'cancelado'
         """,
         (mes,),
@@ -213,13 +213,13 @@ def consultar(db: BaseDatos, mes: str) -> dict:
 
     por_dia = db.todos(
         f"""
-        SELECT SUBSTR(fecha_pedido, 1, 10) AS dia,
+        SELECT SUBSTRING(fecha_pedido, 1, 10) AS dia,
                COUNT(*) AS pedidos,
                COALESCE(SUM(total), 0) AS ingresos
         FROM pedidos
-        WHERE SUBSTR(fecha_pedido, 1, 7) = {m}
+        WHERE SUBSTRING(fecha_pedido, 1, 7) = {m}
           AND estado <> 'cancelado'
-        GROUP BY SUBSTR(fecha_pedido, 1, 10)
+        GROUP BY SUBSTRING(fecha_pedido, 1, 10)
         ORDER BY dia
         """,
         (mes,),
@@ -233,7 +233,7 @@ def consultar(db: BaseDatos, mes: str) -> dict:
         FROM pedido_detalle d
         JOIN pedidos pe ON pe.id = d.pedido_id
         JOIN productos p ON p.id = d.producto_id
-        WHERE SUBSTR(pe.fecha_pedido, 1, 7) = {m}
+        WHERE SUBSTRING(pe.fecha_pedido, 1, 7) = {m}
           AND pe.estado <> 'cancelado'
         GROUP BY p.id, p.nombre
         ORDER BY unidades DESC, ingresos DESC
@@ -248,7 +248,7 @@ def consultar(db: BaseDatos, mes: str) -> dict:
                COUNT(*) AS pedidos,
                COALESCE(SUM(total), 0) AS ingresos
         FROM pedidos
-        WHERE SUBSTR(fecha_pedido, 1, 7) = {m}
+        WHERE SUBSTRING(fecha_pedido, 1, 7) = {m}
           AND estado <> 'cancelado'
         GROUP BY estado
         ORDER BY pedidos DESC, estado

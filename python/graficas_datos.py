@@ -51,10 +51,10 @@ def datos_dias(db: reporte.BaseDatos, mes: str) -> dict:
     marcador = db.marcador
     filas = db.todos(
         f"""
-        SELECT SUBSTR(fecha_pedido, 9, 2) AS dia,
+        SELECT SUBSTRING(fecha_pedido, 9, 2) AS dia,
                COALESCE(SUM(total), 0) AS monto
         FROM pedidos
-        WHERE SUBSTR(fecha_pedido, 1, 7) = {marcador}
+        WHERE SUBSTRING(fecha_pedido, 1, 7) = {marcador}
           AND estado <> 'cancelado'
         GROUP BY dia
         ORDER BY dia
@@ -95,7 +95,7 @@ def datos_productos(db: reporte.BaseDatos, mes: str) -> list[dict]:
         FROM pedido_detalle d
         JOIN pedidos pe ON pe.id = d.pedido_id
         JOIN productos p ON p.id = d.producto_id
-        WHERE SUBSTR(pe.fecha_pedido, 1, 7) = {marcador}
+        WHERE SUBSTRING(pe.fecha_pedido, 1, 7) = {marcador}
           AND pe.estado <> 'cancelado'
         GROUP BY p.id, p.nombre
         ORDER BY unidades DESC
@@ -121,7 +121,7 @@ def datos_estados(db: reporte.BaseDatos, mes: str) -> list[dict]:
         SELECT estado,
                COUNT(*) AS cantidad
         FROM pedidos
-        WHERE SUBSTR(fecha_pedido, 1, 7) = {marcador}
+        WHERE SUBSTRING(fecha_pedido, 1, 7) = {marcador}
           AND estado <> 'cancelado'
         GROUP BY estado
         """,
