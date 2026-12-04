@@ -27,8 +27,12 @@
 
           <span class="cat-league md:col-span-4 font-body text-body-sm text-on-surface-variant"><?= e($categoria['liga'] ?? 'Sin liga') ?></span>
 
-          <div class="md:col-span-2 flex md:justify-end">
+          <div class="md:col-span-2 flex md:justify-end gap-gutter-xs">
             <button type="button" class="btn-edit px-gutter-sm py-1 rounded-md border border-outline-variant bg-surface-container-low font-body text-label-sm text-on-surface hover:border-outline">Editar</button>
+            <form method="post" action="<?= url('admin/categorias/' . (int) $categoria['id'] . '/eliminar') ?>" style="display: inline;" onsubmit="return confirm('¿Eliminar la categoría <?= e($categoria['nombre']) ?>? Esta acción no se puede deshacer.');">
+              <?= csrf_field() ?>
+              <button type="submit" class="btn-delete px-gutter-sm py-1 rounded-md border border-error/60 bg-error/10 font-body text-label-sm text-error hover:border-error hover:bg-error/20">Eliminar</button>
+            </form>
           </div>
 
         </article>

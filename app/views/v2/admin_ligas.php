@@ -39,6 +39,10 @@
                 <?= (int) $liga['activa'] === 1 ? 'Desactivar' : 'Activar' ?>
               </button>
             </form>
+            <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/eliminar') ?>" style="display: inline;" onsubmit="return confirm('¿Eliminar la liga <?= e($liga['nombre']) ?>? Esta acción no se puede deshacer.');">
+              <?= csrf_field() ?>
+              <button type="submit" class="btn-delete px-gutter-sm py-1 rounded-md border border-error/60 bg-error/10 font-body text-label-sm text-error hover:border-error hover:bg-error/20">Eliminar</button>
+            </form>
           </div>
 
         </article>
