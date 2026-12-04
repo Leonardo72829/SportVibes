@@ -130,6 +130,7 @@ final class LogisticaController
 
         $id = Validator::entero($parametros[0] ?? null, 1);
         $estado = (string) ($_POST['estado'] ?? '');
+        $numeroGuia = trim((string) ($_POST['numero_guia'] ?? ''));
         $pedido = $id === null ? null : self::pedido($id);
 
         if ($pedido === null || !in_array($estado, self::ESTADOS, true)) {
@@ -137,15 +138,18 @@ final class LogisticaController
             redirect('logistica');
         }
 
-        // Auto-generar número de guía cuando el estado cambia a "enviado"
-        $numeroGuia = $pedido['numero_guia'];
-        if ($estado === 'enviado' && $numeroGuia === null) {
-            $numeroGuia = generarNumeroGuia();
+        // Validar que se ingrese guía cuando cambia a "enviado"
+        if ($estado === 'enviado' && $numeroGuia === '') {
+            flash('error', 'Debes ingresar un número de guía para cambiar a "Enviado".');
+            redirect('logistica/' . $id . '/estado');
         }
+
+        // Usar guía existente si no se ingresa una nueva
+        $numeroGuiaFinal = $numeroGuia !== '' ? $numeroGuia : $pedido['numero_guia'];
 
         Database::ejecutar(
             'UPDATE pedidos SET estado = ?, numero_guia = ? WHERE id = ?',
-            [$estado, $numeroGuia, $id]
+            [$estado, $numeroGuiaFinal !== '' ? $numeroGuiaFinal : null, $id]
         );
         Database::ejecutar(
             'INSERT INTO historial_estados (pedido_id, estado, usuario_id) VALUES (?, ?, ?)',
@@ -163,24 +167,24 @@ final class LogisticaController
                 'numero_pedido'        => $pedido['numero_pedido'],
                 'estado_anterior'      => $pedido['estado'],
                 'estado_nuevo'         => $estado,
-                'numero_guia'          => $numeroGuia,
+                'numero_guia'          => $numeroGuiaFinal !== '' ? $numeroGuiaFinal : null,
                 'carrier'              => null,
                 'mensaje_personalizado' => null
             ],
             $id
         );
 
-        // Si se cambió a "enviado", enviar email con la guía de envío
-        if ($estado === 'enviado' && $numeroGuia !== null) {
+        // Si se cambió a "enviado" y hay guía, enviar email con la guía de envío
+        if ($estado === 'enviado' && $numeroGuiaFinal !== '') {
             Mailer::enviarConPlantilla(
                 (string) $pedido['correo'],
                 (string) $pedido['cliente'],
-                'Tu número de guía: ' . $numeroGuia,
+                'Tu número de guía: ' . $numeroGuiaFinal,
                 'guia_envio',
                 [
                     'nombre'         => $pedido['cliente'],
                     'pedido_id'      => $pedido['numero_pedido'],
-                    'guia'           => $numeroGuia,
+                    'guia'           => $numeroGuiaFinal,
                     'paqueteria'     => 'En proceso',
                     'fecha_estimada' => 'Próximos días',
                     'direccion'      => $pedido['calle'] . ' ' . ($pedido['numero_ext'] ?? '') . ', ' . $pedido['colonia'] . ', ' . $pedido['ciudad'],
