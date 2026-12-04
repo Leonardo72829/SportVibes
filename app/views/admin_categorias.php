@@ -13,7 +13,7 @@
         <?php foreach ($categorias as $categoria): ?>
           <tr>
             <td><?= (int) $categoria['id'] ?></td>
-            <td colspan="2">
+            <td>
               <form method="post" action="<?= url('admin/categorias/' . (int) $categoria['id'] . '/editar') ?>" class="formulario-inline">
                 <?= csrf_field() ?>
                 <input name="nombre" value="<?= e($categoria['nombre']) ?>" required maxlength="80" aria-label="Nombre de categoría">
@@ -25,6 +25,12 @@
                   <?php endforeach; ?>
                 </select>
                 <button class="boton boton--pequeno boton--claro" type="submit">Guardar</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="<?= url('admin/categorias/' . (int) $categoria['id'] . '/eliminar') ?>" class="formulario-inline" onsubmit="return confirm('¿Eliminar la categoría <?= e($categoria['nombre']) ?>? Esta acción no se puede deshacer.');">
+                <?= csrf_field() ?>
+                <button class="enlace-boton enlace-boton--peligro" type="submit" style="padding: 0.5rem 0.9rem; display: inline-block; border-radius: 10px; border: 1px solid var(--peligro); background: transparent; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Eliminar</button>
               </form>
             </td>
           </tr>

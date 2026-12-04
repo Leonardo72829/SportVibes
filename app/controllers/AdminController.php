@@ -147,6 +147,26 @@ final class AdminController
         redirect('admin/ligas');
     }
 
+    public static function eliminarLiga(array $parametros): void
+    {
+        Auth::requerirRol(['administrador']);
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $liga = $id !== null ? Database::uno('SELECT id, nombre FROM ligas WHERE id = ?', [$id]) : null;
+
+        if ($liga === null) {
+            flash('error', 'La liga no existe.');
+            redirect('admin/ligas');
+        }
+
+        // Eliminate the league (ON DELETE SET NULL handles related foreign keys)
+        Database::ejecutar('DELETE FROM ligas WHERE id = ?', [$id]);
+        flash('exito', 'Liga "' . $liga['nombre'] . '" eliminada. Los productos asociados han sido desvinculados.');
+        redirect('admin/ligas');
+    }
+
     public static function categorias(): void
     {
         Auth::requerirRol(['administrador']);
@@ -204,6 +224,26 @@ final class AdminController
 
         Database::ejecutar('UPDATE categorias SET nombre = ?, liga_id = ? WHERE id = ?', [$nombre, $ligaId, $id]);
         flash('exito', 'Categoría actualizada.');
+        redirect('admin/categorias');
+    }
+
+    public static function eliminarCategoria(array $parametros): void
+    {
+        Auth::requerirRol(['administrador']);
+        requerirPost();
+        validarCsrf();
+
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $categoria = $id !== null ? Database::uno('SELECT id, nombre FROM categorias WHERE id = ?', [$id]) : null;
+
+        if ($categoria === null) {
+            flash('error', 'La categoría no existe.');
+            redirect('admin/categorias');
+        }
+
+        // Eliminate the category (ON DELETE SET NULL handles related foreign keys)
+        Database::ejecutar('DELETE FROM categorias WHERE id = ?', [$id]);
+        flash('exito', 'Categoría "' . $categoria['nombre'] . '" eliminada. Los productos asociados han sido desvinculados.');
         redirect('admin/categorias');
     }
 
