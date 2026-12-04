@@ -13,10 +13,10 @@ INSERT INTO roles (id, nombre, descripcion) VALUES
   (4, 'soporte', 'Atiende consultas de clientes en modo lectura'),
   (5, 'administrador', 'Reportes, ligas, categorías y cuentas del personal') ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), descripcion = VALUES(descripcion);
 
-INSERT INTO ligas (id, nombre, activa, mostrar_en_portada) VALUES
-  (1, 'Liga MX', 1, 1), (2, 'Premier League', 1, 1), (3, 'Bundesliga', 1, 1),
-  (4, 'Ligue 1', 1, 1), (5, 'Serie A', 1, 1), (6, 'Brasil A', 1, 1),
-  (7, 'La Liga', 1, 1), (8, 'Esports', 1, 1) ON DUPLICATE KEY UPDATE activa = VALUES(activa), mostrar_en_portada = VALUES(mostrar_en_portada);
+INSERT INTO ligas (id, nombre, activa) VALUES
+  (1, 'Liga MX', 1), (2, 'Premier League', 1), (3, 'Bundesliga', 1),
+  (4, 'Ligue 1', 1), (5, 'Serie A', 1), (6, 'Brasil A', 1),
+  (7, 'La Liga', 1), (8, 'Esports', 1) ON DUPLICATE KEY UPDATE activa = VALUES(activa);
 
 INSERT INTO categorias (id, liga_id, nombre) VALUES
   (1, 1, 'Fútbol mexicano'), (2, 2, 'Fútbol inglés'), (3, 3, 'Fútbol alemán'),
@@ -31,10 +31,12 @@ INSERT INTO usuarios (id, rol_id, nombre, correo, contrasena_hash, activo) VALUE
   (2, 5, 'Administrador Demo', 'admin@sportvibes.test', '$2y$12$ZbeWbIQmAbwudllXJ6fmieXJwTNAq33GEe5w5KYB14G1NJMF/tr.C', 1),
   (3, 2, 'Inventario Demo', 'inventario@sportvibes.test', '$2y$12$h85PGdmYeBXeyLmHFh3ZcOxkUJS7aOjbqM1xxjQt3XsGWmrK9alxm', 1),
   (4, 3, 'Logística Demo', 'logistica@sportvibes.test', '$2y$12$qgNXL/qGPvP7xWMlvMejw.4qXuBgZdkh5aHSwXHGvV4Mqdc7BeI8u', 1),
-  (5, 4, 'Soporte Demo', 'soporte@sportvibes.test', '$2y$12$MNYm/sLi5bw/9He2YNIh4ur.srntYW.lCPLtcGE/PPHXoklp18VUq', 1) ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), contrasena_hash = VALUES(contrasena_hash);
+  (5, 4, 'Soporte Demo', 'soporte@sportvibes.test', '$2y$12$MNYm/sLi5bw/9He2YNIh4ur.srntYW.lCPLtcGE/PPHXoklp18VUq', 1),
+  (6, 1, 'Cliente Extra', 'cliente2@sportvibes.test', '$2y$12$dQuA0IIaRtJzP388tJkZ0OgbX8QrdwyVUq92Omk.c6.ekPp5zA.Rq', 1) ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), contrasena_hash = VALUES(contrasena_hash);
 
 INSERT INTO direcciones (id, usuario_id, calle, numero_ext, colonia, codigo_postal, ciudad, estado, referencia) VALUES
-  (1, 1, 'Av. Reforma', '123', 'Juárez', '06600', 'Ciudad de México', 'CDMX', 'Portón azul') ON DUPLICATE KEY UPDATE calle = VALUES(calle);
+  (1, 1, 'Av. Reforma', '123', 'Juárez', '06600', 'Ciudad de México', 'CDMX', 'Portón azul'),
+  (2, 6, 'Calle Principal', '456', 'Centro', '28001', 'Madrid', 'Madrid', 'Puerta roja') ON DUPLICATE KEY UPDATE calle = VALUES(calle);
 
 INSERT INTO productos (id, codigo_barras, nombre, descripcion, precio, costo, liga_id, categoria_id, personalizable, imagen, imagen_espalda, variante) VALUES
   (1, 'SV-LMX-001', 'Camiseta América Local', 'Jersey local del Club América, temporada 2026/27.', 899, 420, 1, 1, 1, 'camiseta-america-local.webp', 'espalda-america-local.webp', 'local'),
