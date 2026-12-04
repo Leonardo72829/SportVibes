@@ -207,7 +207,7 @@ final class AdminController
                  LEFT JOIN ligas l ON l.id = c.liga_id 
                  WHERE c.activo = 1 ORDER BY c.id'
             ),
-            'ligas' => Database::todos('SELECT id, nombre FROM ligas WHERE activo = 1 ORDER BY id'),
+            'ligas' => Database::todos('SELECT id, nombre FROM ligas WHERE activa = 1 ORDER BY id'),
         ], 'Categorías');
     }
 

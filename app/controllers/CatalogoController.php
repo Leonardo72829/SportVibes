@@ -8,7 +8,7 @@ final class CatalogoController
 {
     public static function inicio(): void
     {
-        $ligas = Database::todos('SELECT id, nombre FROM ligas WHERE activo = 1 AND mostrar_en_portada = 1 ORDER BY id');
+        $ligas = Database::todos('SELECT id, nombre FROM ligas WHERE activa = 1 AND mostrar_en_portada = 1 ORDER BY id');
         $destacados = Database::todos(
             'SELECT p.*, l.nombre AS liga, COALESCE(SUM(i.existencias), 0) AS stock
              FROM productos p
@@ -125,7 +125,7 @@ final class CatalogoController
             $excluidas = ['Liga MX', 'Esports', 'Brasil A'];
             $marcadoresExcl = implode(',', array_fill(0, count($excluidas), '?'));
             $filasEuropa = Database::todos(
-                'SELECT id FROM ligas WHERE activo = 1 AND nombre NOT IN (' . $marcadoresExcl . ') ORDER BY id',
+                'SELECT id FROM ligas WHERE activa = 1 AND nombre NOT IN (' . $marcadoresExcl . ') ORDER BY id',
                 $excluidas
             );
             foreach ($filasEuropa as $fila) {
@@ -172,7 +172,7 @@ final class CatalogoController
              ORDER BY ' . $ordenSql,
             $parametros
         );
-        $ligas = Database::todos('SELECT id, nombre FROM ligas WHERE activo = 1 ORDER BY id');
+        $ligas = Database::todos('SELECT id, nombre FROM ligas WHERE activa = 1 ORDER BY id');
 
         View::render('catalogo', [
             'productos' => $productos,
