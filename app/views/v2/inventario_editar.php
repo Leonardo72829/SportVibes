@@ -138,9 +138,12 @@
             $imagenBase = substr($imagenBase, 9); // quitar "camiseta-"
             $backImg = 'espaldas/espalda-' . $imagenBase . '.webp';
           } else {
-            $backImg = 'placeholder.webp';
+            $backImg = '';
           }
         }
+        
+        // Verificar que el archivo exista
+        $backImgExists = !empty($backImg) && file_exists(__DIR__ . '/../../public/assets/img/' . $backImg);
       ?>
 
       <div class="grid grid-cols-2 gap-gutter-sm">
@@ -148,7 +151,7 @@
           <img src="<?= url('assets/img/' . e($frontImg)) ?>" alt="Frente <?= e($producto['nombre']) ?>" class="w-full h-full object-contain">
         </div>
         <div class="aspect-square rounded-lg bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col items-center justify-center gap-gutter-xs">
-          <?php if (!empty($backImg)): ?>
+          <?php if ($backImgExists): ?>
             <img src="<?= url('assets/img/' . e($backImg)) ?>" alt="Espalda <?= e($producto['nombre']) ?>" class="w-full h-full object-contain">
           <?php else: ?>
             <div class="w-full h-full flex items-center justify-center text-on-surface-variant">

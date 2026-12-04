@@ -122,18 +122,28 @@
       <?php
         // Extraer nombre base de la imagen frontal (sin extensión ni prefijo "camiseta-")
         $frontImg = (string) ($producto['imagen'] ?? 'placeholder.webp');
-        $imagenBase = basename($frontImg, '.png');
-        $imagenBase = basename($imagenBase, '.webp');
-        $imagenBase = basename($imagenBase, '.jpg');
-        $imagenBase = basename($imagenBase, '.jpeg');
         
-        // Si comienza con "camiseta-", extraer el nombre para construir la espalda
-        if (strpos($imagenBase, 'camiseta-') === 0) {
-          $imagenBase = substr($imagenBase, 9); // quitar "camiseta-"
-          $backImg = 'espaldas/espalda-' . $imagenBase . '.webp';
-        } else {
-          $backImg = (string) ($producto['imagen_espalda'] ?? 'placeholder.webp');
+        // Usar imagen_espalda directamente si existe en la BD
+        $backImg = (string) ($producto['imagen_espalda'] ?? '');
+        
+        // Si no hay imagen_espalda, intentar construirla automáticamente desde la frontal
+        if (empty($backImg)) {
+          $imagenBase = basename($frontImg, '.png');
+          $imagenBase = basename($imagenBase, '.webp');
+          $imagenBase = basename($imagenBase, '.jpg');
+          $imagenBase = basename($imagenBase, '.jpeg');
+          
+          // Si comienza con "camiseta-", extraer el nombre para construir la espalda
+          if (strpos($imagenBase, 'camiseta-') === 0) {
+            $imagenBase = substr($imagenBase, 9); // quitar "camiseta-"
+            $backImg = 'espaldas/espalda-' . $imagenBase . '.webp';
+          } else {
+            $backImg = '';
+          }
         }
+        
+        // Verificar que el archivo exista
+        $backImgExists = !empty($backImg) && file_exists(__DIR__ . '/../../public/assets/img/' . $backImg);
       ?>
 
       <div class="grid grid-cols-2 gap-gutter-sm">
@@ -141,7 +151,7 @@
           <img src="<?= url('assets/img/' . e($frontImg)) ?>" alt="Frente <?= e($producto['nombre']) ?>" class="w-full h-full object-contain">
         </div>
         <div class="aspect-square rounded-lg bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col items-center justify-center gap-gutter-xs">
-          <?php if (!empty($backImg)): ?>
+          <?php if ($backImgExists): ?>
             <img src="<?= url('assets/img/' . e($backImg)) ?>" alt="Espalda <?= e($producto['nombre']) ?>" class="w-full h-full object-contain">
           <?php else: ?>
             <div class="w-full h-full flex items-center justify-center text-on-surface-variant">
