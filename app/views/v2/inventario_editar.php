@@ -143,7 +143,7 @@
         }
         
         // Verificar que el archivo exista
-        $backImgExists = !empty($backImg) && file_exists(__DIR__ . '/../../public/assets/img/' . $backImg);
+        $backImgExists = !empty($backImg) && file_exists(__DIR__ . '/../../../public/assets/img/' . $backImg);
       ?>
 
       <div class="grid grid-cols-2 gap-gutter-sm">
