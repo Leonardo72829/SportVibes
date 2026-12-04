@@ -98,7 +98,7 @@ final class AdminController
         }
 
         Database::ejecutar(
-            'INSERT INTO ligas (nombre, activo, mostrar_en_portada) VALUES (?, ?, ?)',
+            'INSERT INTO ligas (nombre, activa, mostrar_en_portada) VALUES (?, ?, ?)',
             [$nombre, $activo, $mostrarEnPortada]
         );
         flash('exito', 'Liga agregada al catálogo.');
@@ -125,7 +125,7 @@ final class AdminController
             redirect('admin/ligas');
         }
 
-        Database::ejecutar('UPDATE ligas SET nombre = ?, activo = ?, mostrar_en_portada = ? WHERE id = ?', [$nombre, $activo, $mostrarEnPortada, $id]);
+        Database::ejecutar('UPDATE ligas SET nombre = ?, activa = ?, mostrar_en_portada = ? WHERE id = ?', [$nombre, $activo, $mostrarEnPortada, $id]);
         flash('exito', 'Liga actualizada.');
         redirect('admin/ligas');
     }
@@ -139,7 +139,7 @@ final class AdminController
         $id = Validator::entero($parametros[0] ?? null, 1);
         if ($id !== null && Database::uno('SELECT id FROM ligas WHERE id = ?', [$id]) !== null) {
             Database::ejecutar(
-                'UPDATE ligas SET activo = CASE WHEN activo = 1 THEN 0 ELSE 1 END WHERE id = ?',
+                'UPDATE ligas SET activa = CASE WHEN activa = 1 THEN 0 ELSE 1 END WHERE id = ?',
                 [$id]
             );
             flash('exito', 'Estado de la liga actualizado.');
