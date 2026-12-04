@@ -15,6 +15,7 @@ $tablas = [
     'direcciones',
     'carrito',
     'carrito_items',
+    // NO exportamos ligas para evitar sobrescribir con mostrar_en_portada=0
 ];
 
 echo "-- Datos exportados desde SQLite local\n";

@@ -68,3 +68,12 @@ INSERT INTO notificaciones (id, usuario_id, pedido_id, tipo, asunto, mensaje, le
 INSERT INTO consultas (id, folio, pedido_id, usuario_id, mensaje, fecha, atendida) VALUES (1, 'C-20261126-67007E', NULL, 1, '├é┬┐Cu├â┬índo llegar├â┬í mi pedido?', '2026-11-26 16:48:14', 1) ON DUPLICATE KEY UPDATE id = VALUES(id), folio = VALUES(folio), pedido_id = VALUES(pedido_id), usuario_id = VALUES(usuario_id), mensaje = VALUES(mensaje), fecha = VALUES(fecha), atendida = VALUES(atendida);
 INSERT INTO consultas (id, folio, pedido_id, usuario_id, mensaje, fecha, atendida) VALUES (2, 'C-20261126-098766', 5, 1, 'no me llego mi pedido que puedo hacer?', '2026-11-27 02:17:05', 1) ON DUPLICATE KEY UPDATE id = VALUES(id), folio = VALUES(folio), pedido_id = VALUES(pedido_id), usuario_id = VALUES(usuario_id), mensaje = VALUES(mensaje), fecha = VALUES(fecha), atendida = VALUES(atendida);
 INSERT INTO consultas (id, folio, pedido_id, usuario_id, mensaje, fecha, atendida) VALUES (3, 'C-20261203-CEB365', 11, 1, 'la talla no corresponde', '2026-12-03 16:09:43', 1) ON DUPLICATE KEY UPDATE id = VALUES(id), folio = VALUES(folio), pedido_id = VALUES(pedido_id), usuario_id = VALUES(usuario_id), mensaje = VALUES(mensaje), fecha = VALUES(fecha), atendida = VALUES(atendida);
+
+
+Fatal error: Uncaught PDOException: SQLSTATE[HY000]: General error: 1 no such table: respuestas_consultas in C:\Proyecto  SportVibes\app\core\Database.php:47
+Stack trace:
+#0 C:\Proyecto  SportVibes\app\core\Database.php(47): PDO->prepare('SELECT * FROM r...')
+#1 C:\Proyecto  SportVibes\app\core\Database.php(60): Database::consultar('SELECT * FROM r...', Array)
+#2 C:\Proyecto  SportVibes\database\export_datos.php(25): Database::todos('SELECT * FROM r...')
+#3 {main}
+  thrown in C:\Proyecto  SportVibes\app\core\Database.php on line 47
