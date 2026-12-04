@@ -255,6 +255,14 @@ final class DatosReporte
 
     private static function python(): ?string
     {
+        // Primero intentar con PYTHON_BIN de config
+        if (defined('PYTHON_BIN') && is_string(PYTHON_BIN) && PYTHON_BIN !== '') {
+            if (is_file(PYTHON_BIN)) {
+                return PYTHON_BIN;
+            }
+        }
+
+        // Luego intentar con venv local
         $raiz = dirname(__DIR__, 2);
         $candidatos = [
             $raiz . DIRECTORY_SEPARATOR . 'python' . DIRECTORY_SEPARATOR . 'venv'
@@ -268,10 +276,7 @@ final class DatosReporte
             }
         }
 
-        if (defined('PYTHON_BIN') && is_string(PYTHON_BIN) && PYTHON_BIN !== '') {
-            return PYTHON_BIN;
-        }
-
+        // Finalmente intentar con 'python' o 'python3' del PATH
         return PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3';
     }
 }
