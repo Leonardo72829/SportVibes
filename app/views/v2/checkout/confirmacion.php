@@ -166,7 +166,7 @@
         <?php foreach ($items as $item): ?>
         <li class="flex items-center gap-gutter-md">
           <div class="w-16 h-16 rounded-md bg-surface-container-low border border-outline-variant p-gutter-xs flex-shrink-0 flex items-center justify-center">
-            <img src="<?= url('assets/img/v2/' . e($item['imagen'])) ?>" alt="<?= e($item['nombre']) ?>" class="w-full h-full object-contain">
+            <img src="<?= asset_url('assets/img/' . e($item['imagen'])) ?>" alt="<?= e($item['nombre']) ?>" class="w-full h-full object-contain">
           </div>
           <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
             <p class="font-title text-title-md text-on-surface truncate"><?= e($item['nombre']) ?></p>
