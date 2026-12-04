@@ -197,8 +197,11 @@ final class LogisticaController
     private static function pedido(int $id): ?array
     {
         return Database::uno(
-            'SELECT p.*, u.nombre AS cliente, u.correo
-             FROM pedidos p JOIN usuarios u ON u.id = p.usuario_id
+            'SELECT p.*, u.nombre AS cliente, u.correo,
+                    d.calle, d.numero_ext, d.colonia, d.ciudad, d.codigo_postal, d.estado AS estado_entrega
+             FROM pedidos p 
+             JOIN usuarios u ON u.id = p.usuario_id
+             LEFT JOIN direcciones d ON d.id = p.direccion_id
              WHERE p.id = ?',
             [$id]
         );
