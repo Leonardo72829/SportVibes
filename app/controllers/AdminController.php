@@ -73,7 +73,7 @@ final class AdminController
     public static function ligas(): void
     {
         Auth::requerirRol(['administrador']);
-        View::render('admin_ligas', [
+        View::render('v2/admin_ligas', [
             'ligas' => Database::todos('SELECT * FROM ligas ORDER BY id'),
         ], 'Ligas');
     }
