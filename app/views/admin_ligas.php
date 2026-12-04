@@ -20,12 +20,12 @@
                 <button class="boton boton--pequeno boton--claro" type="submit">Guardar</button>
               </form>
             </td>
-            <td><?= (int) $liga['activa'] === 1 ? '<span class="badge badge--pagado">Activa</span>' : '<span class="badge badge--cancelado">Inactiva</span>' ?></td>
+            <td><?= (int) $liga['activo'] === 1 ? '<span class="badge badge--pagado">Activa</span>' : '<span class="badge badge--cancelado">Inactiva</span>' ?></td>
             <td>
               <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/estado') ?>" class="formulario-inline">
                 <?= csrf_field() ?>
                 <button class="boton boton--pequeno boton--claro" type="submit">
-                  <?= (int) $liga['activa'] === 1 ? 'Desactivar' : 'Activar' ?>
+                  <?= (int) $liga['activo'] === 1 ? 'Desactivar' : 'Activar' ?>
                 </button>
               </form>
               <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/eliminar') ?>" class="formulario-inline" onsubmit="return confirm('¿Eliminar la liga <?= e($liga['nombre']) ?>? Esta acción no se puede deshacer.');">
