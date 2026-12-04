@@ -19,15 +19,15 @@
 
     <div id="leagues-list" class="flex flex-col gap-gutter-sm">
       <?php foreach ($ligas as $liga): ?>
-        <article class="league-row bg-surface-container border border-outline-variant hover:border-outline rounded-xl px-gutter-lg py-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center transition-colors duration-state-change" data-id="<?= (int) $liga['id'] ?>" data-name="<?= e($liga['nombre']) ?>" data-active="<?= (int) $liga['activo'] === 1 ? 'true' : 'false' ?>" data-portada="<?= ((int) ($liga['mostrar_en_portada'] ?? 0)) === 1 ? 'true' : 'false' ?>">
+        <article class="league-row bg-surface-container border border-outline-variant hover:border-outline rounded-xl px-gutter-lg py-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center transition-colors duration-state-change" data-id="<?= (int) $liga['id'] ?>" data-name="<?= e($liga['nombre']) ?>" data-active="<?= (int) $liga['activa'] === 1 ? 'true' : 'false' ?>" data-portada="<?= ((int) ($liga['mostrar_en_portada'] ?? 0)) === 1 ? 'true' : 'false' ?>">
 
           <span class="md:col-span-1 font-body text-body-sm text-on-surface-variant tabular-nums"><?= (int) $liga['id'] ?></span>
 
           <span class="league-name md:col-span-5 font-body text-body-md text-on-surface"><?= e($liga['nombre']) ?></span>
 
           <div class="md:col-span-2 flex md:justify-center">
-            <span class="status-pill inline-flex items-center px-gutter-sm py-0.5 rounded-full border <?= (int) $liga['activo'] === 1 ? 'border-success/40 bg-success/10 text-success' : 'border-outline-variant bg-surface-container-low text-on-surface-variant' ?> font-body text-label-sm">
-              <?= (int) $liga['activo'] === 1 ? 'Catálogo' : 'Inactiva' ?>
+            <span class="status-pill inline-flex items-center px-gutter-sm py-0.5 rounded-full border <?= (int) $liga['activa'] === 1 ? 'border-success/40 bg-success/10 text-success' : 'border-outline-variant bg-surface-container-low text-on-surface-variant' ?> font-body text-label-sm">
+              <?= (int) $liga['activa'] === 1 ? 'Catálogo' : 'Inactiva' ?>
             </span>
           </div>
 
@@ -36,7 +36,7 @@
             <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/estado') ?>" style="display: inline;">
               <?= csrf_field() ?>
               <button type="submit" class="btn-toggle px-gutter-sm py-1 rounded-md border border-outline-variant bg-surface-container-low font-body text-label-sm text-on-surface-variant hover:text-error hover:border-error/60">
-                <?= (int) $liga['activo'] === 1 ? 'Desactivar' : 'Activar' ?>
+                <?= (int) $liga['activa'] === 1 ? 'Desactivar' : 'Activar' ?>
               </button>
             </form>
             <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/eliminar') ?>" style="display: inline;" data-liga-id="<?= (int) $liga['id'] ?>" data-liga-nombre="<?= e($liga['nombre']) ?>" class="delete-liga-form" onsubmit="return handleDeleteLiga(event, this);">
