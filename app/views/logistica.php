@@ -285,18 +285,20 @@
 
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
-        activeFilter = chip.dataset.filter;
-        chips.forEach((c) => {
-          const isActive = c === chip;
-          c.setAttribute('aria-pressed', String(isActive));
-          c.classList.toggle('bg-primary', isActive);
-          c.classList.toggle('text-on-primary', isActive);
-          c.classList.toggle('bg-surface-container', !isActive);
-          c.classList.toggle('border', !isActive);
-          c.classList.toggle('border-outline-variant', !isActive);
-          c.classList.toggle('text-on-surface-variant', !isActive);
-        });
-        applyFilters();
+        const filterValue = chip.dataset.filter;
+        
+        // Map filter names to URL parameters (handle plural and activos)
+        const filterMap = {
+          'pagado': 'activos',
+          'en_preparacion': 'activos',
+          'enviado': 'activos',
+          'entregado': 'entregados',
+          'todos': 'todos'
+        };
+        
+        // Navigate to the filtered view
+        const urlFilter = filterMap[filterValue] || 'activos';
+        window.location.href = '?filtro=' + encodeURIComponent(urlFilter);
       });
     });
 
