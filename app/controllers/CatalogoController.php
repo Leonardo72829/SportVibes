@@ -109,6 +109,15 @@ final class CatalogoController
     public static function index(): void
     {
         $ligaId = Validator::entero($_GET['liga'] ?? null, 1);
+        
+        // Validar que la liga existe y está activa
+        if ($ligaId !== null) {
+            $ligaValidada = Database::uno('SELECT id FROM ligas WHERE id = ? AND activa = 1', [$ligaId]);
+            if ($ligaValidada === null) {
+                $ligaId = null; // Descartar liga inválida o desactivada
+            }
+        }
+        
         $busqueda = trim((string) ($_GET['q'] ?? ''));
         if (mb_strlen($busqueda) > 80) {
             $busqueda = mb_substr($busqueda, 0, 80);
@@ -144,7 +153,7 @@ final class CatalogoController
         $ordenActivo = isset($ordenes[$ordenSolicitado]) ? $ordenSolicitado : '';
         $ordenSql = $ordenes[$ordenSolicitado] ?? 'p.id';
 
-        $where = ['p.activo = 1'];
+        $where = ['p.activo = 1', 'l.activa = 1'];
         $parametros = [];
         if ($idsGrupo !== []) {
             $marcadoresGrupo = implode(',', array_fill(0, count($idsGrupo), '?'));
