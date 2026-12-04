@@ -148,7 +148,13 @@
           <img src="<?= url('assets/img/' . e($frontImg)) ?>" alt="Frente <?= e($producto['nombre']) ?>" class="w-full h-full object-contain">
         </div>
         <div class="aspect-square rounded-lg bg-surface-container-low border border-outline-variant p-gutter-sm flex flex-col items-center justify-center gap-gutter-xs">
-          <img src="<?= url('assets/img/' . e($backImg)) ?>" alt="Espalda <?= e($producto['nombre']) ?>" class="w-full h-full object-contain">
+          <?php if (!empty($backImg)): ?>
+            <img src="<?= url('assets/img/' . e($backImg)) ?>" alt="Espalda <?= e($producto['nombre']) ?>" class="w-full h-full object-contain">
+          <?php else: ?>
+            <div class="w-full h-full flex items-center justify-center text-on-surface-variant">
+              <span class="font-body text-label-sm text-center">Sin imagen de espalda</span>
+            </div>
+          <?php endif; ?>
         </div>
       </div>
     </section>
