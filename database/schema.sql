@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS ligas (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nombre VARCHAR(80) NOT NULL,
   activa TINYINT(1) NOT NULL DEFAULT 1,
+  mostrar_en_portada TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY uq_ligas_nombre (nombre)
 ) ENGINE=InnoDB;
