@@ -13,10 +13,10 @@ INSERT INTO roles (id, nombre, descripcion) VALUES
   (4, 'soporte', 'Atiende consultas de clientes en modo lectura'),
   (5, 'administrador', 'Reportes, ligas, categorías y cuentas del personal') ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), descripcion = VALUES(descripcion);
 
-INSERT INTO ligas (id, nombre, activa) VALUES
-  (1, 'Liga MX', 1), (2, 'Premier League', 1), (3, 'Bundesliga', 1),
-  (4, 'Ligue 1', 1), (5, 'Serie A', 1), (6, 'Brasil A', 1),
-  (7, 'La Liga', 1), (8, 'Esports', 1) ON DUPLICATE KEY UPDATE activa = VALUES(activa);
+INSERT INTO ligas (id, nombre, activa, mostrar_en_portada) VALUES
+  (1, 'Liga MX', 1, 1), (2, 'Premier League', 1, 1), (3, 'Bundesliga', 1, 1),
+  (4, 'Ligue 1', 1, 1), (5, 'Serie A', 1, 1), (6, 'Brasil A', 1, 1),
+  (7, 'La Liga', 1, 1), (8, 'Esports', 1, 1) ON DUPLICATE KEY UPDATE activa = VALUES(activa), mostrar_en_portada = VALUES(mostrar_en_portada);
 
 INSERT INTO categorias (id, liga_id, nombre) VALUES
   (1, 1, 'Fútbol mexicano'), (2, 2, 'Fútbol inglés'), (3, 3, 'Fútbol alemán'),
