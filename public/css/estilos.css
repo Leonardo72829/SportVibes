@@ -326,3 +326,32 @@ code { background: #0e1628; padding: .1rem .35rem; border-radius: 5px; }
   .formulario-inline .boton { width: auto; }
   .pie__interno { flex-direction: column; }
 }
+
+
+/* Gráficas del reporte */
+.reporte-graficas {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  margin-bottom: 2rem;
+}
+
+.reporte-grafica {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  overflow: hidden;
+  box-shadow: var(--sombra);
+}
+
+.reporte-grafica--ancha {
+  grid-column: 1 / -1;
+}
+
+.reporte-grafica img {
+  width: 100%;
+  height: auto;
+  display: block;
+}

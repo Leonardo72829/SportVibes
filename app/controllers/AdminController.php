@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../core/Auth.php';
+require_once __DIR__ . '/../core/DatosReporte.php';
 
 /** RF-15, RF-23 y RF-24: reporte mensual, catálogo base y cuentas del personal. */
 final class AdminController
@@ -9,10 +10,7 @@ final class AdminController
     public static function reporte(): void
     {
         Auth::requerirRol(['administrador']);
-        $mes = (string) ($_GET['mes'] ?? date('Y-m'));
-        if (!preg_match('/^\d{4}-\d{2}$/', $mes)) {
-            $mes = date('Y-m');
-        }
+        $mes = self::mesSolicitado();
 
         $ventas = Database::uno(
             "SELECT COUNT(*) AS pedidos,
@@ -34,8 +32,12 @@ final class AdminController
 
         View::render('admin', [
             'mes' => $mes,
+            'meses' => self::mesesDisponibles($mes),
             'ventas' => $ventas,
             'utilidad' => $utilidad,
+            // La vista v2 muestra el acceso a las gráficas interactivas; los PNG
+            // del reporte clásico solo se generan con el tema original.
+            'graficas' => TEMA_V2 ? [] : ReporteGraficas::generar($mes),
             'porLiga' => Database::todos(
                 "SELECT l.nombre AS liga, COUNT(d.id) AS unidades,
                         COALESCE(SUM(d.precio_unitario * d.cantidad), 0) AS ingresos
@@ -48,6 +50,24 @@ final class AdminController
                 [$mes]
             ),
         ], 'Reporte mensual');
+    }
+
+    public static function reportes(): void
+    {
+        if (!TEMA_V2) {
+            // La vista de gráficas es exclusiva del tema v2; sin él se vuelve al
+            // reporte clásico para no incluir una plantilla inexistente.
+            redirect('admin');
+        }
+
+        Auth::requerirRol(['administrador']);
+        $mes = self::mesSolicitado();
+
+        View::render('reportes_completo', [
+            'mes' => $mes,
+            'meses' => self::mesesDisponibles($mes),
+            'reporte' => DatosReporte::obtener($mes),
+        ], 'Gráficas del mes');
     }
 
     public static function ligas(): void
@@ -65,6 +85,9 @@ final class AdminController
         validarCsrf();
 
         $nombre = Validator::texto($_POST['nombre'] ?? '', 2, 80);
+        $activa = isset($_POST['activa']) ? 1 : 0;
+        $mostrarEnPortada = isset($_POST['mostrar_en_portada']) ? 1 : 0;
+        
         if ($nombre === null) {
             flash('error', 'El nombre de la liga no es válido.');
             redirect('admin/ligas');
@@ -75,8 +98,8 @@ final class AdminController
         }
 
         Database::ejecutar(
-            'INSERT INTO ligas (nombre, activa) VALUES (?, ?)',
-            [$nombre, isset($_POST['activa']) ? 1 : 0]
+            'INSERT INTO ligas (nombre, activa, mostrar_en_portada) VALUES (?, ?, ?)',
+            [$nombre, $activa, $mostrarEnPortada]
         );
         flash('exito', 'Liga agregada al catálogo.');
         redirect('admin/ligas');
@@ -90,6 +113,9 @@ final class AdminController
 
         $id = Validator::entero($parametros[0] ?? null, 1);
         $nombre = Validator::texto($_POST['nombre'] ?? '', 2, 80);
+        $activa = isset($_POST['activa']) ? 1 : 0;
+        $mostrarEnPortada = isset($_POST['mostrar_en_portada']) ? 1 : 0;
+        
         if ($id === null || $nombre === null) {
             flash('error', 'El nombre de la liga no es válido.');
             redirect('admin/ligas');
@@ -99,7 +125,7 @@ final class AdminController
             redirect('admin/ligas');
         }
 
-        Database::ejecutar('UPDATE ligas SET nombre = ? WHERE id = ?', [$nombre, $id]);
+        Database::ejecutar('UPDATE ligas SET nombre = ?, activa = ?, mostrar_en_portada = ? WHERE id = ?', [$nombre, $activa, $mostrarEnPortada, $id]);
         flash('exito', 'Liga actualizada.');
         redirect('admin/ligas');
     }
@@ -277,5 +303,43 @@ final class AdminController
         header('Content-Disposition: inline; filename="' . basename($ruta) . '"');
         header('X-Content-Type-Options: nosniff');
         readfile($ruta);
+    }
+
+    /** Mes solicitado (AAAA-MM); si no es una fecha real, se usa el actual. */
+    private static function mesSolicitado(): string
+    {
+        $mes = (string) ($_GET['mes'] ?? date('Y-m'));
+        if (!preg_match('/^(\d{4})-(\d{2})$/', $mes, $partes)) {
+            return date('Y-m');
+        }
+        if (!checkdate((int) $partes[2], 1, (int) $partes[1])) {
+            return date('Y-m');
+        }
+
+        return $mes;
+    }
+
+    /**
+     * Meses ofrecidos en el selector: los que tienen pedidos, el mes actual y el
+     * solicitado, del más reciente al más antiguo.
+     *
+     * @return list<string>
+     */
+    private static function mesesDisponibles(string $mes): array
+    {
+        $meses = [];
+        foreach (Database::todos('SELECT DISTINCT SUBSTR(fecha_pedido, 1, 7) AS mes FROM pedidos') as $fila) {
+            $valor = (string) ($fila['mes'] ?? '');
+            if (preg_match('/^\d{4}-\d{2}$/', $valor)) {
+                $meses[$valor] = true;
+            }
+        }
+        $meses[date('Y-m')] = true;
+        $meses[$mes] = true;
+
+        $lista = array_keys($meses);
+        rsort($lista);
+
+        return $lista;
     }
 }

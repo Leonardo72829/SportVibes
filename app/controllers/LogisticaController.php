@@ -43,6 +43,7 @@ final class LogisticaController
             'pedidos' => Database::todos(
                 'SELECT p.id, p.numero_pedido, p.estado, p.total, p.numero_guia, p.fecha_pago,
                         u.nombre AS cliente, u.correo, d.ciudad, d.estado AS estado_envio,
+                        d.calle, d.numero_ext, d.colonia, d.codigo_postal, d.referencia,
                         (SELECT COALESCE(SUM(d2.cantidad), 0) FROM pedido_detalle d2 WHERE d2.pedido_id = p.id) AS articulos
                  FROM pedidos p
                  JOIN usuarios u ON u.id = p.usuario_id
@@ -137,12 +138,14 @@ final class LogisticaController
             redirect('logistica');
         }
 
+        // Validar: "enviado" REQUIERE guía, otros estados no
         if ($estado === 'enviado' && $guia === null && $pedido['numero_guia'] === null) {
             flash('error', 'Registra el número de guía antes de marcar el pedido como enviado.');
             redirect('logistica');
         }
 
-        $numeroGuia = $guia ?? $pedido['numero_guia'];
+        // Usar guía nueva o la existente, o null
+        $numeroGuia = $guia ?? $pedido['numero_guia'] ?? null;
         Database::ejecutar(
             'UPDATE pedidos SET estado = ?, numero_guia = ? WHERE id = ?',
             [$estado, $numeroGuia, $id]
@@ -153,19 +156,20 @@ final class LogisticaController
         );
 
         // SP07: el cliente recibe el aviso con el número de guía.
-        $mensaje = '<p>Hola ' . e($pedido['cliente']) . ':</p><p>Tu pedido <strong>' .
-            e($pedido['numero_pedido']) . '</strong> ahora está <strong>' . e(str_replace('_', ' ', $estado)) .
-            '</strong>.</p>';
-        if ($numeroGuia !== null) {
-            $mensaje .= '<p>Número de guía: <strong>' . e($numeroGuia) . '</strong>.</p>';
-        }
-
-        Mailer::enviar(
+        Mailer::enviarConPlantilla(
             (string) $pedido['correo'],
             (string) $pedido['cliente'],
             'Actualización de tu pedido ' . $pedido['numero_pedido'],
-            $mensaje,
-            'cambio_estado',
+            'actualizacion_estado',
+            [
+                'cliente_nombre'       => $pedido['cliente'],
+                'numero_pedido'        => $pedido['numero_pedido'],
+                'estado_anterior'      => $pedido['estado'],
+                'estado_nuevo'         => $estado,
+                'numero_guia'          => $numeroGuia,
+                'carrier'              => null,
+                'mensaje_personalizado' => null
+            ],
             $id
         );
 

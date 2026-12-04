@@ -71,7 +71,11 @@ final class CarritoController
             redirect('producto/' . $productoId);
         }
 
-        $nombre = mb_substr($nombre, 0, 12);
+        $nombre = mb_substr($nombre, 0, 10);
+        if ($nombre !== '' && preg_match('/\d/', $nombre)) {
+            flash('error', 'El nombre personalizado no puede contener números.');
+            redirect('producto/' . $productoId);
+        }
         if ($nombre !== '' && !Validator::palabraSegura($nombre)) {
             flash('error', 'El nombre personalizado contiene una palabra no permitida.');
             redirect('producto/' . $productoId);

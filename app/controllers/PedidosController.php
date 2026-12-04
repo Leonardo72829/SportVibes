@@ -246,15 +246,37 @@ final class PedidosController
 
         $usuario = Auth::usuario();
         if ($pago['aprobado']) {
-            Mailer::enviar(
+            // Fetch the actual address for the email
+            $direccion = Database::uno(
+                'SELECT calle, numero_ext, colonia, codigo_postal, ciudad, estado FROM direcciones WHERE id = ?',
+                [$direccionId]
+            );
+            $direccionTexto = $direccion 
+                ? ($direccion['calle'] . ' ' . ($direccion['numero_ext'] ?? '') . ', ' . $direccion['colonia'] . ', ' . $direccion['codigo_postal'] . ', ' . $direccion['ciudad'] . ', ' . $direccion['estado'])
+                : '—';
+
+            Mailer::enviarConPlantilla(
                 (string) $usuario['correo'],
                 (string) $usuario['nombre'],
                 'Confirmación de tu pedido ' . $numeroPedido,
-                '<p>Hola ' . e($usuario['nombre']) . ':</p><p>Tu pedido <strong>' . $numeroPedido .
-                '</strong> fue confirmado por un total de ' . dinero($totales['total']) .
-                ' (envío: ' . dinero($totales['envio']) . '). Revisa el seguimiento en tu cuenta.</p>',
-                'confirmacion',
-                $pedidoId
+                'confirmacion_pedido',
+                [
+                    'nombre'         => $usuario['nombre'],
+                    'numero_pedido'  => $numeroPedido,
+                    'fecha'          => date('d/m/Y H:i:s'),
+                    'items'          => array_map(fn($item) => [
+                        'nombre' => $item['nombre'],
+                        'talla'  => $item['talla'],
+                        'cantidad' => (int) $item['cantidad'],
+                        'precio' => dinero((float) $item['precio']),
+                    ], $items),
+                    'subtotal'       => dinero($totales['subtotal']),
+                    'envio'          => dinero($totales['envio']),
+                    'total'          => dinero($totales['total']),
+                    'direccion'      => $direccionTexto
+                ],
+                $pedidoId,
+                true
             );
 
             flash('exito', '¡Pedido confirmado! Revisa el seguimiento y tu correo.');
@@ -276,8 +298,35 @@ final class PedidosController
         // cliente pueda elegir otro resultado sin rehacer su dirección.
         $destino = TEMA_V2 && !$pago['aprobado']
             ? 'checkout/pago?direccion=' . (int) $direccionId
-            : 'pedidos/' . $pedidoId;
+            : 'checkout/confirmacion/' . $pedidoId;
         redirect($destino);
+    }
+
+    /**
+     * Muestra la página de confirmación (paso 3) del checkout v2.
+     * Solo accesible si el pedido existe y pertenece al usuario autenticado.
+     */
+    public static function confirmacion(array $parametros): void
+    {
+        Auth::requerirCliente();
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        $usuarioId = (int) Auth::id();
+
+        $pedido = $id === null ? null : Database::uno(
+            'SELECT p.*, d.calle, d.numero_ext, d.colonia, d.codigo_postal, d.ciudad, d.estado, d.referencia
+             FROM pedidos p JOIN direcciones d ON d.id = p.direccion_id
+             WHERE p.id = ? AND p.usuario_id = ? AND p.estado = "pagado"',
+            [$id, $usuarioId]
+        );
+
+        if ($pedido === null) {
+            http_response_code(404);
+            View::render('404', [], 'Pedido no encontrado');
+            return;
+        }
+
+        // Renderizar la vista confirmación (autónoma, sin layout.php)
+        require __DIR__ . '/../views/v2/checkout/confirmacion.php';
     }
 
     public static function cancelar(array $parametros): void
@@ -359,7 +408,7 @@ final class PedidosController
         Auth::requerirCliente();
         $id = Validator::entero($parametros[0] ?? null, 1);
         $pedido = $id === null ? null : Database::uno(
-            'SELECT p.*, d.calle, d.numero_ext, d.colonia, d.codigo_postal, d.ciudad, d.estado
+            'SELECT p.*, d.calle, d.numero_ext, d.colonia, d.codigo_postal, d.ciudad, d.estado, d.referencia
              FROM pedidos p JOIN direcciones d ON d.id = p.direccion_id
              WHERE p.id = ? AND p.usuario_id = ?',
             [$id, (int) Auth::id()]
@@ -374,7 +423,8 @@ final class PedidosController
         View::render('pedido_detalle', [
             'pedido' => $pedido,
             'items' => Database::todos(
-                'SELECT pd.*, p.nombre, t.etiqueta AS talla
+                'SELECT pd.id, pd.pedido_id, pd.producto_id, pd.talla_id, pd.cantidad, pd.precio_unitario, pd.nombre_personalizado, pd.dorsal, pd.fuente_personalizada,
+                        p.nombre, p.imagen, t.etiqueta AS talla
                  FROM pedido_detalle pd
                  JOIN productos p ON p.id = pd.producto_id
                  JOIN tallas t ON t.id = pd.talla_id

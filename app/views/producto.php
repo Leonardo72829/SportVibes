@@ -32,8 +32,8 @@
       <?php if ((int) $producto['personalizable'] === 1): ?>
         <fieldset class="personalizacion">
           <legend>Personaliza tu jersey</legend>
-          <label for="nombre_personalizado">Nombre (máx. 12 caracteres, sin palabras ofensivas)</label>
-          <input id="nombre_personalizado" name="nombre_personalizado" maxlength="12" placeholder="Ej. LEO">
+          <label for="nombre_personalizado">Nombre (máx. 10 caracteres, sin palabras ofensivas)</label>
+          <input id="nombre_personalizado" name="nombre_personalizado" maxlength="10" placeholder="Ej. LEO">
           <label for="dorsal">Dorsal (máx. 2 dígitos)</label>
           <input id="dorsal" type="number" name="dorsal" min="0" max="99" placeholder="Ej. 10">
         </fieldset>

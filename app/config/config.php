@@ -68,6 +68,8 @@ define('SMTP_FROM_NOMBRE', $entorno['SMTP_FROM_NOMBRE'] ?? APP_NAME);
 define('COSTO_ENVIO', (float) ($entorno['COSTO_ENVIO'] ?? 99));
 define('ENVIO_MINIMO_GRATIS', (float) ($entorno['ENVIO_MINIMO_GRATIS'] ?? 0));
 
+define('PYTHON_BIN', trim($entorno['PYTHON_BIN'] ?? '') ?: (PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3'));
+
 date_default_timezone_set($entorno['APP_TIMEZONE'] ?? 'America/Mexico_City');
 
 if (APP_DEBUG) {

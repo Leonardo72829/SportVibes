@@ -809,3 +809,34 @@ Formato para nuevas entradas:
 - **Artefactos:** `app/views/v2/producto.php`, `public/css/estilos-v2.css`, `public/js/app-v2.js`, `claude.md`, `bitacora.md`
 - **Responsable:** Usuario / Agente de IA
 - **Acción derivada:** Sin merge ni push a `main`; cambio publicado solo en `rediseno-v2`. La ficha original `app/views/producto.php` no se tocó, así que con `TEMA_V2=0` la página sigue igual.
+
+### 2026-12-03 - Gráficas del reporte mensual v2 con datos reales
+
+- **Tipo:** interfaz / reportes / datos / verificación / documentación
+- **Descripción:** El usuario entregó el HTML de un reporte con tres gráficas (ingresos por día en barras SVG, top 5 de productos y pedidos por estado) y pidió aplicarlo conectado a datos reales. La imagen de referencia adjunta no se pudo abrir porque el modelo no admite imágenes, así que el diseño se trasladó desde el HTML. `app/views/v2/reportes_completo.php` reproduce la composición (migas, selector de periodo, tarjeta de ingresos con total y pastilla del pico, top 5 con barras y pedidos por estado con leyenda) y consume `app/core/DatosReporte.php`, que ejecuta `python/graficas_datos.py` y normaliza el JSON. `graficas_datos.py` se reescribió para leer la base de `.env` con `cargar_configuracion()/validar_mes()/conectar()` de `reporte_ventas.py`, consultar solo `SELECT`, emitir UTF-8 y validar el mes; `dias_en_mes` sale de `calendar.monthrange` y el eje Y se calcula con el máximo real (1, 2, 4, 5, 8 o 10 × potencia de diez), no con el tope fijo del HTML. `AdminController::reportes()` deja de generar los PNG, exige `TEMA_V2` (con `0` redirige a `/admin`), valida el mes con `checkdate` y ofrece los meses con pedidos; `DatosReporte` guarda 60 s la respuesta en el temporal. El `tailwind.config` de `layout.php` añade `success`, `warning`, `error`, `primary-container`, `on-*`, `fontSize` y transiciones para que las barras tomen color; el bloque nuevo de `public/js/app-v2.js` cambia de mes con `requestSubmit()` y actualiza la pastilla del pico o del día al pasar el cursor o enfocar una barra. Se añadieron `python/requirements.txt` y el apartado de instalación en `README.md`; `PYTHON_BIN` queda documentado en `.env.example` y su valor por omisión es `python3` fuera de Windows. Verificación: `php -l`, `node --check` y `py_compile` sin errores; 2026-12 suma $6,088.00 con 2 días de venta y pico del día 3 ($3,094.00), 2026-11 suma $8,787.00 con pico de $4,693.00 (eje hasta $5,000), 2026-13 vuelve a 2026-12 y 2026-10 muestra ceros con «Sin pedidos»; 3 estados en diciembre (Pagado 3, Enviado 1, Entregado 2) y 2 en noviembre; sin desplazamiento horizontal a 390, 1200 y 1440 px (tarjeta de 345 px en móvil y 1200 px en escritorio) y sin errores de consola; con `TEMA_V2=0` `/admin/reportes` responde 302 a `/admin`. No se tocaron `public/css/estilos.css` ni las vistas originales, y el panel `/admin` sigue usando `ReporteGraficas`.
+- **Artefactos:** `app/views/v2/reportes_completo.php`, `app/core/DatosReporte.php`, `python/graficas_datos.py`, `python/requirements.txt`, `python/README.md`, `.gitignore`, `app/controllers/AdminController.php`, `app/config/config.php`, `app/views/layout.php`, `public/js/app-v2.js`, `public/css/estilos-v2.css`, `.env.example`, `README.md`, `claude.md`, `bitacora.md`
+- **Responsable:** Usuario / Agente de IA
+- **Acción derivada:** Sin merge ni push a `main`; cambio publicado solo en `rediseno-v2`. Queda pendiente comparar pixel a pixel con la imagen de referencia y, si el usuario la vuelve a describir, ajustar textos o proporciones. La caché de 60 s puede mostrar una venta recién registrada con un minuto de retraso.
+
+### 2026-12-03 - Unificación del repositorio en `main` y política de colaboradores
+
+- **Tipo:** repositorio / despliegue / documentación / seguridad
+- **Descripción:** A petición del usuario se consolidó todo el proyecto en `main`, que queda como única rama local y remota para simplificar la subida al VPS. **Este registro se escribió antes de borrar las versiones** y reúne las instrucciones para deshacer cada paso.
+- **Estado previo (para reversión):**
+  - `main` local y `origin/main`: `3b05a33`.
+  - `rediseno-v2` local: `4b8e2d1` (4 commits sin subir; ancestro: `3b05a33`).
+  - `origin/rediseno-v2`: `f528d0c` (desactualizada).
+  - `origin/feature/python-reportes`: `3730ab9` (reportes Python ya superados por el trabajo actual).
+  - Alrededor de 65 archivos con cambios o sin seguimiento (vistas v2, reportes, módulo Python e imágenes).
+- **Acciones:** fast-forward de `main` a `rediseno-v2` (sin conflictos porque `main` era ancestro), push de `main` y borrado de `rediseno-v2` local, `rediseno-v2` remoto y `feature/python-reportes` remoto. Todo el historial queda en `main`; el commit de consolidación es el primero posterior a `4b8e2d1` (se localiza con `git log --oneline -1`). `TEMA_V2=1` pasa a ser el valor por defecto de `.env.example`; el VPS debe cambiar su `.env` si tenía `0`. `.agents/` y `css/` de la raíz quedan ignorados por Git por ser notas y copias locales.
+- **Colaboradores:** no debe haber colaboradores externos. El repositorio es público y su propietario es `Leonardo72829`; solo el propietario hace push. Si en GitHub apareciera un acceso ajeno, se retira en *Settings → Collaborators*. El equipo no tiene `gh` ni un token con permisos de administración, así que ese ajuste se hace a mano. Para impedir forks o copias del proyecto, valorar cambiar la visibilidad a privada.
+- **Reversión (cualquier cambio de esta entrada):**
+  - Volver `main` al estado anterior: `git reset --hard 3b05a33` y `git push --force-with-lease origin main`.
+  - Revertir solo el commit de consolidación sin perder historia: `git revert SHA` (el SHA se consulta con `git log --oneline -1`).
+  - Restaurar la rama de trabajo: `git branch rediseno-v2 main` y `git push origin main:refs/heads/rediseno-v2`.
+  - Restaurar la rama de reportes Python: `git push origin 3730ab9:refs/heads/feature/python-reportes`.
+  - Volver al diseño anterior: `TEMA_V2=0` en `.env` (o en `.env.example`) y recargar.
+  - Volver a permitir `.agents/` y `css/`: quitar sus líneas de `.gitignore`.
+- **Artefactos:** `.gitignore`, `.env.example`, `README.md`, `claude.md`, `bitacora.md` y todo el trabajo pendiente consolidado en `main`.
+- **Responsable:** Usuario / Agente de IA
+- **Acción derivada:** Sin ramas adicionales; el despliegue sigue con `sudo bash deploy/deploy.sh` sobre `main`. **Resultado:** pendiente de anotar después de ejecutar el push y los borrados.

@@ -178,15 +178,16 @@ final class CuentasController
             );
 
             $enlace = url('restablecer?token=' . urlencode($tokenPlano));
-            Mailer::enviar(
+            Mailer::enviarConPlantilla(
                 (string) $usuario['correo'],
                 (string) $usuario['nombre'],
                 'Restablece tu contraseña en SportVibes',
-                '<p>Hola ' . e($usuario['nombre']) . ':</p>'
-                . '<p>Recibimos una solicitud para restablecer tu contraseña. Usa el siguiente enlace (válido por 1 hora):</p>'
-                . '<p><a href="' . e($enlace) . '">' . e($enlace) . '</a></p>'
-                . '<p>Si no solicitaste este cambio, ignora este mensaje.</p>',
-                'confirmacion',
+                'recuperacion_contrasena',
+                [
+                    'nombre'              => $usuario['nombre'],
+                    'link'                => $enlace,
+                    'expira'              => '1 hora'
+                ],
                 null,
                 false
             );

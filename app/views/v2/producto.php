@@ -16,13 +16,18 @@ if ($archivoEspalda !== '') {
     $slugEspalda = preg_replace('/^espalda-/i', '', pathinfo($archivoEspalda, PATHINFO_FILENAME)) ?? $slugEspalda;
 }
 $configEspalda = configuracionEspaldaV2(slug_v2($slugEspalda));
+$destello = colorDestelloV2(slug_v2($slugEspalda), $colorEquipo);
+$escalaEspalda = escalaEspaldaV2(slug_v2($slugEspalda));
+$estiloEscenario = '--destello: ' . implode(', ', $destello);
 $estiloEspalda = '--color-equipo:' . $colorEquipo
     . ';--texto-espalda:' . $configEspalda['color_texto']
+    . ';--color-dorsal:' . ($configEspalda['color_dorsal'] !== '' ? $configEspalda['color_dorsal'] : $configEspalda['color_texto'])
     . ';--nombre-y:' . $configEspalda['nombre_y']
     . ';--dorsal-y:' . $configEspalda['dorsal_y']
     . ';--tamano-nombre:' . $configEspalda['tamano_nombre']
     . ';--tamano-dorsal:' . $configEspalda['tamano_dorsal']
-    . ';--curvatura:' . $configEspalda['curvatura'];
+    . ';--curvatura:' . $configEspalda['curvatura']
+    . ';--escala-espalda:' . number_format($escalaEspalda, 2, '.', '');
 
 // Resuelve la versión normalizada del tema v2 y cae al archivo original.
 $baseImagenes = dirname(__DIR__, 3) . '/public/assets/img/';
@@ -79,6 +84,7 @@ $precioTexto = dinero($precio);
         data-escenario
         tabindex="0"
         role="group"
+        style="<?= e($estiloEscenario) ?>"
         aria-label="Vista 3D de <?= e($producto['nombre']) ?>. Arrastra o usa las flechas para girar la prenda."
       >
         <span class="estudio__foco" data-foco aria-hidden="true"></span>
@@ -87,11 +93,6 @@ $precioTexto = dinero($precio);
           <span class="estudio__pildora">
             <span class="material-symbols-outlined" aria-hidden="true">360</span>
             Gira en 3D
-          </span>
-          <span class="estudio__pildora estudio__pildora--angulo">
-            <span class="estudio__lado" data-lado>FRENTE</span>
-            <span class="estudio__punto" aria-hidden="true">·</span>
-            <span class="estudio__grados" data-grados aria-hidden="true">0°</span>
           </span>
         </div>
 
@@ -115,16 +116,6 @@ $precioTexto = dinero($precio);
 
         <div class="estudio__barra-inferior">
           <div class="estudio__grupo">
-            <button type="button" class="estudio__control" data-3d-frente aria-pressed="true">
-              <span class="material-symbols-outlined" aria-hidden="true">checkroom</span>
-              Frente
-            </button>
-            <button type="button" class="estudio__control" data-3d-espalda aria-pressed="false">
-              <span class="material-symbols-outlined" aria-hidden="true">flip</span>
-              Espalda
-            </button>
-          </div>
-          <div class="estudio__grupo">
             <button type="button" class="estudio__control" data-3d-auto aria-pressed="false">
               <span class="material-symbols-outlined" aria-hidden="true">autorenew</span>
               Auto-giro
@@ -132,9 +123,6 @@ $precioTexto = dinero($precio);
             <button type="button" class="estudio__control" data-3d-zoom aria-pressed="false">
               <span class="material-symbols-outlined" aria-hidden="true">zoom_in</span>
               Zoom
-            </button>
-            <button type="button" class="estudio__control estudio__control--icono" data-3d-reset aria-label="Reiniciar la vista">
-              <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
             </button>
           </div>
         </div>
@@ -228,14 +216,16 @@ $precioTexto = dinero($precio);
               <div id="panel-personalizar" class="estudio__panel" role="tabpanel" aria-labelledby="pestana-personalizar" data-panel="personalizar">
                 <div class="estudio__personalizacion-campos">
                   <div class="estudio__campo estudio__campo--nombre">
-                    <label for="estudio-nombre" class="estudio__rotulo">Nombre (máx. 12)</label>
+                    <label for="estudio-nombre" class="estudio__rotulo">Nombre (máx. 10)</label>
                     <input
                       id="estudio-nombre"
                       type="text"
                       name="nombre_personalizado"
-                      maxlength="12"
+                      maxlength="10"
                       placeholder="Ej. LEO"
                       autocomplete="off"
+                      pattern="[A-Za-záéíóúÁÉÍÓÚüÜñÑ\s\-]+"
+                      title="Solo letras, sin números"
                       data-personalizar-nombre
                     >
                   </div>

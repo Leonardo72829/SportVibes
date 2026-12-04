@@ -66,6 +66,8 @@ $rutas = [
     ['GET',  '#^/checkout$#',                 'PedidosController',       'checkout'],
     // Ruta nueva del tema v2. Con TEMA_V2=0 el controlador redirige a /checkout.
     ['GET',  '#^/checkout/pago$#',            'PedidosController',       'checkoutPago'],
+    // Ruta de confirmación (paso 3 del checkout v2)
+    ['GET',  '#^/checkout/confirmacion/(\d+)$#', 'PedidosController',    'confirmacion'],
     ['POST', '#^/direcciones$#',              'PedidosController',       'guardarDireccion'],
     ['POST', '#^/direcciones/(\d+)/eliminar$#', 'PedidosController',     'eliminarDireccion'],
     ['POST', '#^/pedidos$#',                  'PedidosController',       'crear'],
@@ -105,6 +107,7 @@ $rutas = [
 
     // Administración (RF-15, RF-23, RF-24)
     ['GET',  '#^/admin$#',                    'AdminController',         'reporte'],
+    ['GET',  '#^/admin/reportes$#',           'AdminController',         'reportes'],
     ['GET',  '#^/admin/ligas$#',              'AdminController',         'ligas'],
     ['POST', '#^/admin/ligas$#',              'AdminController',         'guardarLiga'],
     ['POST', '#^/admin/ligas/(\d+)/editar$#', 'AdminController',         'editarLiga'],

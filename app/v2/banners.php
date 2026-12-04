@@ -85,7 +85,7 @@ function banners_v2(): array
             'rotulo' => 'Esports',
             'etiqueta' => 'Esports · Jerseys 2026',
             'titular' => 'El juego también se {viste}',
-            'descripcion' => 'Viste a tu escuadra y juega con identidad propia.',
+            'descripcion' => 'Representa a tu equipo con la camiseta oficial. Compite con estilo, destácate en cada partida.',
             'boton' => 'Explorar jerseys',
             'liga' => 'Esports',
             'imagen' => '03-esports.png',

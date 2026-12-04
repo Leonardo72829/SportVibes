@@ -25,16 +25,19 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Barlow+Condensed:wght@700;800&family=Commissioner:wght@400;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <link rel="icon" href="<?= url('assets/img/ligas/liga-mx.png') ?>">
+  <link rel="icon" type="image/jpeg" href="<?= url('assets/img/favicon.jpg') ?>">
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
   tailwind.config = {
     darkMode: 'class',
     theme: { extend: {
-      colors: { 'primary':'#C8FF3D','on-primary':'#151F00','surface':'#0B0E16','surface-container-low':'#111726','surface-container':'#141B2A','surface-container-high':'#293040','on-surface':'#F6F8FC','on-surface-variant':'#A4ABBF','outline':'#575E70','outline-variant':'#293040','secondary':'#99B658' },
+      colors: { 'primary':'#C8FF3D','on-primary':'#151F00','primary-container':'#394D00','on-primary-container':'#D8FF7E','surface':'#0B0E16','surface-container-low':'#111726','surface-container':'#141B2A','surface-container-high':'#293040','on-surface':'#F6F8FC','on-surface-variant':'#A4ABBF','outline':'#575E70','outline-variant':'#293040','secondary':'#99B658','success':'#A3D700','on-success':'#151F00','warning':'#F59E0B','on-warning':'#151F00','error':'#FF5449','on-error':'#410002' },
       borderRadius: { 'sm':'6px','DEFAULT':'12px','md':'12px','lg':'16px','xl':'20px','full':'9999px' },
       spacing: { 'gutter-xs':'4px','gutter-sm':'8px','gutter-md':'16px','gutter-lg':'24px','gutter-xl':'32px','section':'48px' },
       fontFamily: { 'display':['"Barlow Condensed"','sans-serif'],'headline':['"Barlow Condensed"','sans-serif'],'title':['"Commissioner"','sans-serif'],'body':['"Commissioner"','sans-serif'],'label':['"Barlow Condensed"','sans-serif'],'mono':['"Fragment Mono"','monospace'] },
+      fontSize: { 'display-lg':['48px',{lineHeight:'52px',letterSpacing:'-0.5px',fontWeight:'800'}],'headline-lg':['36px',{lineHeight:'40px',letterSpacing:'-0.25px',fontWeight:'700'}],'headline-lg-mobile':['28px',{lineHeight:'32px',letterSpacing:'0px',fontWeight:'700'}],'headline-md':['24px',{lineHeight:'28px',letterSpacing:'0px',fontWeight:'700'}],'title-md':['18px',{lineHeight:'24px',letterSpacing:'0px',fontWeight:'600'}],'body-md':['15px',{lineHeight:'22px',letterSpacing:'0px',fontWeight:'400'}],'body-sm':['13px',{lineHeight:'18px',letterSpacing:'0px',fontWeight:'400'}],'label-lg':['16px',{lineHeight:'20px',letterSpacing:'0.5px',fontWeight:'700'}],'label-sm':['12px',{lineHeight:'16px',letterSpacing:'0.4px',fontWeight:'600'}],'mono-md':['14px',{lineHeight:'20px',letterSpacing:'0px',fontWeight:'400'}] },
+      transitionDuration: { 'state-change':'120ms','surface-enter':'220ms','surface-exit':'150ms' },
+      transitionTimingFunction: { 'state-change':'ease-out','surface-enter':'cubic-bezier(0.2, 0, 0, 1)','surface-exit':'cubic-bezier(0.3, 0, 1, 1)' },
     } }
   };
   </script>
@@ -101,7 +104,6 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
               <?php if ($carritoV2 > 0): ?><span class="font-mono text-label-sm bg-primary text-on-primary px-gutter-xs rounded-full tabular-nums"><?= $carritoV2 ?></span><?php endif; ?>
             </a>
           <?php endif; ?>
-
           <details class="relative">
             <summary class="list-none cursor-pointer inline-flex items-center gap-gutter-xs bg-surface-container border border-outline-variant px-gutter-md py-gutter-xs rounded-md font-body text-body-sm text-on-surface hover:border-outline transition-colors duration-state-change">
               <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">account_circle</span>

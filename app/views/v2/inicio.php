@@ -78,7 +78,6 @@ $totalDiapositivas = count($diapositivas);
 <section class="seccion">
   <div class="seccion__cabecera">
     <div>
-      <p class="etiqueta">Explora</p>
       <h2>Compra por liga</h2>
     </div>
     <a class="enlace-secundario" href="<?= url('catalogo') ?>">Ver todo →</a>
@@ -97,7 +96,6 @@ $totalDiapositivas = count($diapositivas);
 <section class="seccion">
   <div class="seccion__cabecera">
     <div>
-      <p class="etiqueta">Lo más buscado</p>
       <h2>Destacados</h2>
     </div>
     <a class="enlace-secundario" href="<?= url('catalogo') ?>">Ver catálogo completo →</a>
@@ -125,15 +123,40 @@ $totalDiapositivas = count($diapositivas);
       <img src="<?= e(url('assets/img/coleccion-grupal-2026.webp')) ?>" alt="Equipaciones de la colección 2026/27" loading="lazy">
     </div>
     <div class="coleccion__texto">
-      <p class="etiqueta">Nueva temporada</p>
-      <h2>Colección 2026/27</h2>
-      <p class="texto-suave">Los diseños de la temporada, listos para llevar tu nombre y tu dorsal.</p>
+      <!-- Número dorsal gigante de fondo -->
+      <span class="coleccion__dorsal-bg" aria-hidden="true">10</span>
+
+      <!-- Badge esquina -->
+      <span class="coleccion__badge">Personalizable</span>
+
+      <p class="coleccion__eyebrow">— Nueva temporada</p>
+
+      <h2 class="coleccion__titulo">
+        <span class="coleccion__titulo--blanco">Colección</span>
+        <span class="coleccion__titulo--acento">2026/27</span>
+      </h2>
+
+      <p class="coleccion__desc">Los diseños de la temporada, listos para llevar tu nombre y tu dorsal.</p>
+
       <ul class="coleccion__lista">
-        <li>Nombre y dorsal personalizados</li>
-        <li>Tallas CH a XXG</li>
-        <li>Envío a todo México</li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">checkroom</span>
+          Nombre y dorsal personalizados
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">straighten</span>
+          Tallas CH a XXG
+        </li>
+        <li>
+          <span class="material-symbols-outlined" aria-hidden="true">local_shipping</span>
+          Envío a todo México
+        </li>
       </ul>
-      <a class="boton" href="<?= url('catalogo') ?>">Ver la colección</a>
+
+      <a class="boton coleccion__cta" href="<?= url('catalogo') ?>">
+        Ver la colección
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </a>
     </div>
   </section>
 <?php endif; ?>

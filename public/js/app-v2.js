@@ -554,7 +554,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let giroAuto = false;
   let arrastrando = false;
   let inicioX = 0;
+  let inicioY = 0;
   let inicioRotY = 0;
+  let movido = false;
+  let iniciado = false;
   let cuadro = null;
 
   const normalizar = (valor) => {
@@ -604,7 +607,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     detenerGiro();
     arrastrando = true;
+    iniciado = true;
+    movido = false;
     inicioX = evento.clientX;
+    inicioY = evento.clientY;
     inicioRotY = rotY;
     try {
       escenario.setPointerCapture(evento.pointerId);
@@ -624,14 +630,30 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!arrastrando) {
       return;
     }
+    if (Math.abs(evento.clientX - inicioX) > 4 || Math.abs(evento.clientY - inicioY) > 4) {
+      movido = true;
+    }
     rotY = normalizar(inicioRotY + (evento.clientX - inicioX) * 0.55);
     rotX = 0;
     aplicar(false);
   });
 
   const soltar = () => {
+    if (!arrastrando) {
+      return;
+    }
     arrastrando = false;
     escenario?.classList.remove('arrastrando');
+    // Un toque sin arrastre alterna frente y espalda: la prenda siempre puede
+    // regresar a su cara principal aunque no haya botones de lado.
+    if (iniciado && !movido) {
+      detenerGiro();
+      rotX = 0;
+      rotY = mirandoEspalda() ? 0 : 180;
+      aplicar(true);
+    }
+    iniciado = false;
+    movido = false;
   };
   escenario?.addEventListener('pointerup', soltar);
   escenario?.addEventListener('pointercancel', soltar);
@@ -831,6 +853,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     nombre?.addEventListener('input', () => {
+      // Eliminar cualquier dígito mientras el usuario escribe
+      const limpio = nombre.value.replace(/[0-9]/g, '');
+      if (nombre.value !== limpio) {
+        nombre.value = limpio;
+      }
       sincronizar();
       if ((nombre.value || '').trim() !== '') {
         mostrarEspalda();
@@ -857,7 +884,7 @@ document.addEventListener('DOMContentLoaded', () => {
           otro.classList.toggle('activa', activo);
           otro.setAttribute('aria-pressed', String(activo));
         });
-        jersey.style.setProperty('--fuente-personalizacion', '"' + (boton.dataset.fuente || 'Barlow Condensed') + '"');
+        jersey.style.setProperty('--fuente-personalizacion', '"' + (boton.dataset.fuente || 'Bebas Neue') + '"');
         sincronizar();
       });
     });
@@ -869,4 +896,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     sincronizar();
   }
+});
+
+// Gráficas del reporte mensual: el selector de periodo navega con GET y la
+// pastilla superior muestra la venta del día señalado sin recargar la página.
+document.addEventListener('DOMContentLoaded', () => {
+  const selectorMes = document.querySelector('[data-mes-select]');
+  if (selectorMes) {
+    selectorMes.addEventListener('change', () => {
+      if (selectorMes.form?.requestSubmit) {
+        selectorMes.form.requestSubmit();
+      } else {
+        selectorMes.form?.submit();
+      }
+    });
+  }
+
+  const svg = document.getElementById('daily-revenue-svg');
+  const pastilla = document.getElementById('daily-tooltip-text');
+  if (!svg || !pastilla) return;
+
+  const pico = svg.getAttribute('data-pico') || '';
+  const formato = new Intl.NumberFormat('es-MX', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const mostrarDia = (grupo) => {
+    if (!grupo) return;
+    pastilla.textContent = 'Día ' + grupo.dataset.day + ' · $' + formato.format(Number(grupo.dataset.val)) + ' MXN';
+  };
+  const restaurar = () => {
+    pastilla.textContent = pico;
+  };
+
+  svg.querySelectorAll('.daily-bar-group').forEach((grupo) => {
+    grupo.addEventListener('mouseenter', () => mostrarDia(grupo));
+    grupo.addEventListener('mouseleave', restaurar);
+    grupo.addEventListener('focus', () => mostrarDia(grupo));
+    grupo.addEventListener('blur', restaurar);
+  });
 });

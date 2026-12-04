@@ -245,17 +245,17 @@ function colorEquipoV2(string $texto): string
 {
     $texto = mb_strtolower($texto);
     $colores = [
-        'américa' => '#f5d20a', 'america' => '#f5d20a',
-        'cruz azul' => '#1646b8', 'santos laguna' => '#00a550',
-        'liverpool' => '#c8102e', 'aston villa' => '#8fb7dd', 'manchester city' => '#6cabdd',
-        'bayern' => '#d30b2f', 'dortmund' => '#f5d400', 'stuttgart' => '#e30613',
-        'psg' => '#102a63', 'lens' => '#f2c300', 'lyon' => '#e0231a',
-        'inter' => '#0068a8', 'milan' => '#c8102e', 'roma' => '#8e1f2f',
-        'flamengo' => '#d90b1c', 'fluminense' => '#7c1f2e', 'bahia' => '#1e6db5',
-        'barcelona' => '#a50044', 'betis' => '#00954c', 'real madrid' => '#00529f',
+        'américa' => '#dfc748', 'america' => '#dfc748',
+        'cruz azul' => '#2282c4', 'santos laguna' => '#39ac84',
+        'liverpool' => '#b43243', 'aston villa' => '#ac3953', 'manchester city' => '#deb04a',
+        'bayern' => '#e61d38', 'dortmund' => '#d29c17', 'stuttgart' => '#dc4c53',
+        'psg' => '#185bce', 'lens' => '#7a7a7a', 'lyon' => '#384dad',
+        'inter' => '#2b49ba', 'milan' => '#b0b0b0', 'roma' => '#c32335',
+        'flamengo' => '#ea463e', 'fluminense' => '#b1343f', 'bahia' => '#b0b0b0',
+        'barcelona' => '#bb2a4b', 'betis' => '#2cb969', 'real madrid' => '#2faab7',
         'la liga' => '#ff4b44',
-        'geng' => '#e8c03b', 'leviatán' => '#e8342b', 'leviatan' => '#e8342b',
-        'faze clan' => '#d8a22b', 'esports' => '#00c8ff',
+        'geng' => '#c9a85e', 'leviatán' => '#1787cf', 'leviatan' => '#1787cf',
+        'faze clan' => '#be363e', 'esports' => '#1787cf',
     ];
     foreach ($colores as $clave => $color) {
         if (str_contains($texto, $clave)) {
@@ -315,6 +315,7 @@ function configuracionEspaldaV2(string $slug): array
 {
     $porDefecto = [
         'color_texto' => '#ffffff',
+        'color_dorsal' => '',
         'nombre_y' => '31%',
         'dorsal_y' => '47%',
         'tamano_nombre' => '7cqi',
@@ -328,6 +329,50 @@ function configuracionEspaldaV2(string $slug): array
     }
 
     return array_merge($porDefecto, $configuraciones[$slug] ?? []);
+}
+
+/**
+ * Color dominante de la prenda en formato [r, g, b] para el destello del
+ * escenario 3D. Usa el mapa calculado en app/v2/colores.php y, si la prenda no
+ * está ahí, cae al color del equipo. Solo se invoca desde plantillas v2.
+ */
+function colorDestelloV2(string $slug, string $colorEquipo = '#c8ff3d'): array
+{
+    $archivo = dirname(__DIR__, 2) . '/app/v2/colores.php';
+    $colores = is_file($archivo) ? (require $archivo) : [];
+    if (!is_array($colores)) {
+        $colores = [];
+    }
+
+    $hex = $colores[$slug] ?? $colorEquipo;
+    if (!is_string($hex) || !preg_match('/^#([0-9a-f]{6})$/i', $hex, $partes)) {
+        $hex = '#c8ff3d';
+        $partes = [1 => 'c8ff3d'];
+    }
+
+    return [
+        hexdec(substr($partes[1], 0, 2)),
+        hexdec(substr($partes[1], 2, 2)),
+        hexdec(substr($partes[1], 4, 2)),
+    ];
+}
+
+/**
+ * Factor de escala de la cara trasera para que la prenda mida el mismo alto que
+ * el frente en el estudio 3D. Usa el mapa medido en app/v2/encuadre.php y cae a
+ * 1 (sin escala) cuando la prenda no aparece.
+ */
+function escalaEspaldaV2(string $slug): float
+{
+    $archivo = dirname(__DIR__, 2) . '/app/v2/encuadre.php';
+    $escalas = is_file($archivo) ? (require $archivo) : [];
+    if (!is_array($escalas)) {
+        $escalas = [];
+    }
+
+    $escala = (float) ($escalas[$slug] ?? 1.0);
+
+    return $escala > 0.5 && $escala < 2.0 ? $escala : 1.0;
 }
 
 /**
@@ -382,14 +427,29 @@ function imagen_espalda_v2(string $archivoFrente, string $colorEquipo, string $a
 /** Indicador accesible de los tres pasos del checkout v2. */
 function pasos_checkout_v2(int $pasoActual): string
 {
-    $pasos = [1 => '1. Dirección', 2 => '2. Pago', 3 => '3. Confirmación'];
-    $html = '<ol class="pasos-checkout" aria-label="Pasos de la compra">';
-    foreach ($pasos as $numero => $etiqueta) {
-        $estado = $numero < $pasoActual ? 'completado' : ($numero === $pasoActual ? 'activo' : '');
-        $atributo = $numero === $pasoActual ? ' aria-current="step"' : '';
-        $prefijo = $numero < $pasoActual ? '<span aria-hidden="true">✓ </span>' : '';
-        $html .= '<li class="' . $estado . '"' . $atributo . '>' . $prefijo
-            . '<span>' . e($etiqueta) . '</span></li>';
+    $pasos = [
+        1 => ['numero' => '1', 'texto' => 'Dirección'],
+        2 => ['numero' => '2', 'texto' => 'Pago'],
+        3 => ['numero' => '3', 'texto' => 'Confirmación']
+    ];
+    
+    $html = '<nav aria-label="Progreso del checkout" class="checkout-v2__pasos">';
+    $html .= '<div class="checkout-v2__pasos-contenedor">';
+    
+    foreach ($pasos as $numero => $paso) {
+        $esActivo = $numero === $pasoActual;
+        $claseEstado = $esActivo ? 'checkout-v2__paso--activo' : 'checkout-v2__paso--inactivo';
+        $ariaCurrent = $esActivo ? ' aria-current="step"' : '';
+        
+        $html .= '<div class="checkout-v2__paso ' . $claseEstado . '"' . $ariaCurrent . '>';
+        $html .= '<span class="checkout-v2__paso-numero">' . e($paso['numero']) . '</span>';
+        $html .= '<span class="checkout-v2__paso-texto">' . e($paso['texto']) . '</span>';
+        $html .= '</div>';
     }
-    return $html . '</ol>';
+    
+    $html .= '</div>';
+    $html .= '</nav>';
+    
+    return $html;
 }
+

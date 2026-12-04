@@ -126,13 +126,18 @@ final class SoporteController
         );
         Database::ejecutar('UPDATE consultas SET atendida = 1 WHERE id = ?', [$id]);
 
-        Mailer::enviar(
+        Mailer::enviarConPlantilla(
             (string) $consulta['correo'],
             (string) $consulta['cliente'],
             'Respuesta a tu consulta ' . $consulta['folio'],
-            '<p>Hola ' . e($consulta['cliente']) . ':</p><p>Tu consulta <strong>' .
-            e($consulta['folio']) . '</strong> fue respondida:</p><p>' . nl2br(e($mensaje)) . '</p>',
             'respuesta_soporte',
+            [
+                'nombre'        => $consulta['cliente'],
+                'ticket_id'     => $consulta['folio'],
+                'asunto'        => $consulta['asunto'],
+                'mensaje'       => $mensaje,
+                'agente'        => Auth::usuario()['nombre'] ?? 'Equipo de Soporte'
+            ],
             $consulta['pedido_id'] !== null ? (int) $consulta['pedido_id'] : null
         );
 

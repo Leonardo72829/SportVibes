@@ -307,15 +307,27 @@ final class InventarioController
             return;
         }
 
+        $tallas = Database::todos(
+            'SELECT t.id, t.etiqueta, COALESCE(i.existencias, 0) AS existencias
+             FROM tallas t
+             LEFT JOIN inventario i ON i.talla_id = t.id AND i.producto_id = ?
+             ORDER BY t.id',
+            [$id]
+        );
+
+        // Obtener liga para mostrar en vista
+        $liga = Database::uno('SELECT nombre FROM ligas WHERE id = ?', [(int) $producto['liga_id']]);
+        
+        // Calcular total
+        $total = array_reduce($tallas, function($acc, $talla) {
+            return $acc + (int)$talla['existencias'];
+        }, 0);
+
         View::render('inventario_stock', [
             'producto' => $producto,
-            'tallas' => Database::todos(
-                'SELECT t.id, t.etiqueta, COALESCE(i.existencias, 0) AS existencias
-                 FROM tallas t
-                 LEFT JOIN inventario i ON i.talla_id = t.id AND i.producto_id = ?
-                 ORDER BY t.id',
-                [$id]
-            ),
+            'liga' => $liga,
+            'tallas' => $tallas,
+            'total' => $total,
         ], 'Existencias de ' . $producto['nombre']);
     }
 

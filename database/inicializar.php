@@ -76,6 +76,13 @@ foreach (['carrito', 'pedido_detalle'] as $tabla) {
     }
 }
 
+// Agregar columna mostrar_en_portada a ligas
+$columnasLigas = array_column($pdo->query('PRAGMA table_info(ligas)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+if (!in_array('mostrar_en_portada', $columnasLigas, true)) {
+    $pdo->exec('ALTER TABLE ligas ADD COLUMN mostrar_en_portada INTEGER NOT NULL DEFAULT 0');
+    echo "Añadida columna mostrar_en_portada a ligas\n";
+}
+
 // Permitir múltiples personalizaciones del mismo producto/talla en carrito.
 $columnasCarrito = array_column($pdo->query('PRAGMA table_info(carrito)')->fetchAll(PDO::FETCH_ASSOC), 'name');
 if (!in_array('id', $columnasCarrito, true)) {

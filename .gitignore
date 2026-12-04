@@ -34,10 +34,18 @@ storage/correos/*
 # Dependencias y herramientas
 vendor/
 node_modules/
+python/venv/
+python/__pycache__/
+python/reportes/
+*.pyc
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Referencias de diseño locales (no se versionan)
+# Referencias de diseÃ±o locales (no se versionan)
 referencias/
+
+# Notas del agente y copia suelta de estilos (solo locales)
+/.agents/
+/css/

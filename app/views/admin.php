@@ -17,6 +17,28 @@
   <div class="metrica"><span>Utilidad estimada</span><strong><?= dinero((float) $utilidad['utilidad']) ?></strong></div>
 </div>
 
+<?php $graficas = $graficas ?? []; ?>
+<?php if ($graficas !== []): ?>
+  <h2>Gráficas del mes</h2>
+  <div class="reporte-graficas">
+    <?php
+      $titulosGraficas = [
+          'dias' => 'Ingresos por día',
+          'productos' => 'Productos más vendidos',
+          'estados' => 'Pedidos por estado',
+      ];
+    ?>
+    <?php foreach ($titulosGraficas as $clave => $tituloGrafica): ?>
+      <?php if (!empty($graficas[$clave])): ?>
+        <figure class="reporte-grafica<?= $clave === 'dias' ? ' reporte-grafica--ancha' : '' ?>">
+          <img src="data:image/png;base64,<?= e((string) $graficas[$clave]) ?>"
+               alt="<?= e($tituloGrafica . ' — ' . $mes) ?>" loading="lazy">
+        </figure>
+      <?php endif; ?>
+    <?php endforeach; ?>
+  </div>
+<?php endif; ?>
+
 <h2>Ventas por liga</h2>
 <?php if ($porLiga === []): ?>
   <div class="aviso aviso--info">No hay ventas registradas en <?= e($mes) ?>.</div>

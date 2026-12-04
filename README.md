@@ -42,6 +42,11 @@ SportVibes/
 │   ├── js/app.js
 │   ├── assets/img/
 │   └── uploads/                # Excluido de Git salvo .gitkeep
+├── python/                     # Gráficas del reporte (solo lectura)
+│   ├── graficas_datos.py       # JSON con los datos de las gráficas v2
+│   ├── graficas_admin.py       # PNG del reporte clásico
+│   ├── reporte_ventas.py       # Reporte HTML autocontenido
+│   └── requirements.txt
 ├── storage/correos/            # Correos capturados en modo local (excluidos de Git)
 ├── composer.json / composer.lock
 ├── .env.example                # Plantilla sin secretos
@@ -77,15 +82,15 @@ Abrir `http://127.0.0.1:8000`. `GET /health` devuelve un JSON con el estado de l
 
 Las 24 prendas del catálogo (tres equipos por cada una de las ocho ligas) muestran su playera sobre fondo transparente, guardada en `public/assets/img/` como WebP o PNG con el mismo marco proporcional. Cada producto guarda también su espalda real en `productos.imagen_espalda`, con el archivo en `public/assets/img/espaldas/`; cuando falta ese campo se deduce del frente por slug. Las prendas de fútbol llevan una insignia visible **LOCAL** o **VISITANTE** según `productos.variante`; los tres equipos de Esports (Gen.G, Leviatán y Faze Clan) usan una sola playera con variante `unica` y muestran la insignia **ESPORTS** en la misma esquina inferior derecha. El alta desde inventario permite capturar ambos archivos y la variante. Las fotos, sus fuentes y la validación de transparencia están documentadas en `docs/FUENTES_IMAGENES.md`; para uso comercial deben sustituirse por imágenes propias o licenciadas.
 
-### Tema visual v2 (prueba temporal y reversible)
+### Tema visual v2 (definitivo, con respaldo)
 
-El rediseño visual vive en la rama `rediseno-v2` y **no está fusionado en `main`**. Se activa con una sola clave de `.env`:
+El rediseño visual es el diseño **definitivo** del proyecto y vive en `main` desde el 2026-12-03; ya no existen las ramas `rediseno-v2` ni `feature/python-reportes`. Se activa con una sola clave de `.env`:
 
 ```ini
 TEMA_V2=1
 ```
 
-Con `TEMA_V2=1` se cargan `public/css/estilos-v2.css`, `public/js/app-v2.js`, la tipografía local de `public/fonts/`, las plantillas de `app/views/v2/` y las copias normalizadas de `public/assets/img/v2/`. Con `TEMA_V2=0` (valor por defecto, el de `.env.example`) la salida HTML de `/`, `/catalogo`, `/producto/1`, `/carrito` y `/checkout` es idéntica a la del diseño original. No hace falta reiniciar el servidor: basta con editar `.env` y recargar la página.
+`TEMA_V2=1` es el valor por defecto de `.env.example`. Con ese valor se cargan `public/css/estilos-v2.css`, `public/js/app-v2.js`, la tipografía local de `public/fonts/`, las plantillas de `app/views/v2/` y las copias normalizadas de `public/assets/img/v2/`. Con `TEMA_V2=0` se conserva el diseño anterior como respaldo: la salida HTML de `/`, `/catalogo`, `/producto/1`, `/carrito` y `/checkout` es idéntica a la del diseño original. No hace falta reiniciar el servidor: basta con editar `.env` y recargar la página. Si el VPS ya tenía un `.env` con `TEMA_V2=0`, cámbialo a `1` para publicar el diseño nuevo.
 
 La portada v2 reproduce la referencia aprobada: cuatro diapositivas apiladas en `grid-area: 1 / 1` —Liga MX, Europa, Esports y «Personaliza tu jersey»— con textos, degradados y variables CSS copiados de `Banners sportvibes/referencia/banners-referencia/index.html`. Las fotos se sirven desde `public/assets/img/banners/`; la carpeta `Banners sportvibes/` es solo de lectura y el sitio nunca enlaza desde `referencia/`. Las diapositivas rotan cada 5 s con fundido de 600 ms, flechas, puntos «píldora» de 30 px, deslizamiento táctil, pausa en hover/foco y `prefers-reduced-motion`; sin JavaScript queda visible la primera. Los datos y los enlaces están en `app/v2/banners.php`: «Clic y compra» busca la liga por nombre con consulta preparada y, si no existe o es `null`, apunta a `/catalogo`. Las tres ventajas («Envío fijo en México», «Pago en línea (modo demo)» y «Seguimiento con guía») van en una franja delgada debajo del banner. «Compra por liga» muestra ocho tarjetas en fila (scroll-snap en móvil) con el logo de `public/assets/img/ligas/<slug>.(svg|png|webp)`; si no hay archivo, `logo_liga_v2()` muestra el nombre de la liga como texto y Esports usa una marca de texto sencilla. Destacados y «Colección 2026/27» siguen excluyendo por id las playeras que usaba el banner anterior.
 
@@ -95,11 +100,24 @@ El catálogo v2 filtra por liga mediante chips, mantiene la búsqueda y permite 
 
 El checkout v2 tiene tres pasos con indicador: «1. Dirección» en `/checkout` (elegir o agregar dirección y «Continuar al pago»), «2. Pago» en `/checkout/pago?direccion=ID` (dirección, resumen, selector aprobar/rechazar de la pasarela simulada y botón «Pagar $X») y «3. Confirmación» en el detalle del pedido tras el POST. La ruta `/checkout/pago` es nueva y con `TEMA_V2=0` redirige a `/checkout`; la GET no cambia estados. El pago rechazado conserva el carrito y vuelve al paso 2 para poder intentarlo otra vez.
 
-- **Volver al diseño actual:** poner `TEMA_V2=0` o eliminar la línea de `.env`.
+- **Volver al diseño anterior (respaldo):** poner `TEMA_V2=0` o eliminar la línea de `.env`.
 - **Eliminar el tema por completo:** borrar `app/v2/`, `app/views/v2/`, `public/css/estilos-v2.css`, `public/js/app-v2.js`, `public/fonts/`, `public/assets/img/v2/`, `public/assets/img/banners/` y los directorios vacíos `public/assets/img/ligas/` y `public/assets/img/espaldas/`; quitar los condicionales de `TEMA_V2` en `app/config/config.php`, `app/core/helpers.php`, `app/views/layout.php`, `app/controllers/CatalogoController.php`, `app/controllers/PedidosController.php` y `.env.example`, y retirar la ruta `/checkout/pago` de `public/index.php`.
-- **Descartar la prueba sin borrar archivos:** `git checkout main` y `git branch -D rediseno-v2` (después de confirmar que no hay cambios propios que conservar).
+- **Deshacer la unificación de ramas:** las instrucciones exactas y los SHAs anteriores están en la entrada del 2026-12-03 de `bitacora.md`.
 
 La capa v2 no modifica los archivos originales de `estilos.css`, `app.js`, las plantillas originales de `app/views/` ni las imágenes originales de `public/assets/img/`. CSRF, roles, PDO y validación del servidor se mantienen; sin JavaScript siguen funcionando todas las operaciones salvo la rotación automática del banner, el `<dialog>` de personalización (que cae al `<details>`) y los botones −/+ del carrito. Las copias v2 se generan con `php -d extension=gd database/herramientas/normalizar_imagenes.php`: los frentes se enmarcan al 84 % de un lienzo de 1000 × 1000 y las espaldas al 84 % de uno de 750 × 1000 (`3 / 4`, igual que `.espalda-v2`). Las tres fotos originales de baja resolución (Liverpool, PSG e Inter) se amplían con Lanczos3 hasta un máximo de 2×; el detalle se lista en `public/assets/img/v2/baja-resolucion.txt` y el proceso no inventa información nueva. Las 24 espaldas se leen de `public/assets/img/espaldas/espalda-<slug>.webp` y se normalizan en `public/assets/img/v2/espaldas/`; el SVG de respaldo solo se usa si falta el archivo.
+
+### Gráficas del reporte mensual
+
+Con `TEMA_V2=0`, el panel `/admin` conserva el reporte clásico con sus tres PNG (se generan al abrir la página y tardan unos 15 s). La vista v2 `/admin/reportes` dibuja las gráficas en el navegador (ingresos por día, top 5 de productos y pedidos por estado) con datos reales y no genera imágenes: `app/core/DatosReporte.php` ejecuta `python/graficas_datos.py`, que consulta la base configurada en `.env` (SQLite en desarrollo, MySQL en el VPS) y solo ejecuta `SELECT`. La respuesta se guarda 60 s en el directorio temporal para no lanzar Python en cada recarga; con `TEMA_V2=1` el panel `/admin` ya no lanza los PNG.
+
+Requiere Python 3.10 o superior (en el VPS, `python3`) y las dependencias del módulo:
+
+```bash
+python -m venv python/venv
+python -m pip install -r python/requirements.txt
+```
+
+La variable `PYTHON_BIN` de `.env` permite fijar el intérprete; si está vacía se usa `python/venv` o el del `PATH`. La ruta exige rol de administrador y un mes real en formato `AAAA-MM`; los valores inválidos vuelven al mes actual. Con `TEMA_V2=0` la ruta redirige a `/admin`.
 
 ### Cuentas de demostración
 
