@@ -60,6 +60,7 @@ $categoria = static function (string $tipo): string {
       $tipo = (string) $notificacion['tipo'];
       $leida = (int) $notificacion['leida'] === 1;
       $pedidoId = $notificacion['pedido_id'] !== null ? (int) $notificacion['pedido_id'] : 0;
+      $consultaId = $notificacion['consulta_id'] !== null ? (int) $notificacion['consulta_id'] : 0;
       // El mensaje se guarda como HTML básico para el correo; en la bandeja se
       // muestra como texto plano para no enseñar las etiquetas <p> ni <strong>.
       $mensaje = (string) $notificacion['mensaje'];
@@ -86,9 +87,14 @@ $categoria = static function (string $tipo): string {
           <h2><?= e($notificacion['asunto']) ?></h2>
           <p><?= e($mensaje) ?></p>
 
-          <?php if (!$leida || $pedidoId > 0): ?>
+          <?php if (!$leida || $pedidoId > 0 || $consultaId > 0): ?>
             <div class="notif-card__acciones">
-              <?php if ($pedidoId > 0): ?>
+              <?php if ($tipo === 'respuesta_soporte' && $consultaId > 0): ?>
+                <a class="notif-card__ver" href="<?= url('consultas/' . $consultaId) ?>">
+                  Ver consulta
+                  <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                </a>
+              <?php elseif ($pedidoId > 0): ?>
                 <a class="notif-card__ver" href="<?= url('pedidos/' . $pedidoId) ?>">
                   Ver pedido
                   <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>

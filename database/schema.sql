@@ -213,6 +213,7 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   usuario_id INT UNSIGNED NOT NULL,
   pedido_id INT UNSIGNED NULL,
+  consulta_id INT UNSIGNED NULL,
   tipo ENUM('confirmacion','cambio_estado','respuesta_soporte') NOT NULL,
   asunto VARCHAR(150) NOT NULL,
   mensaje TEXT NOT NULL,
@@ -221,7 +222,8 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   PRIMARY KEY (id),
   KEY idx_notificaciones_usuario (usuario_id),
   CONSTRAINT fk_notificaciones_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE CASCADE,
-  CONSTRAINT fk_notificaciones_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos (id) ON DELETE SET NULL
+  CONSTRAINT fk_notificaciones_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos (id) ON DELETE SET NULL,
+  CONSTRAINT fk_notificaciones_consulta FOREIGN KEY (consulta_id) REFERENCES consultas (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS recuperacion_claves (

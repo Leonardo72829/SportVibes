@@ -20,6 +20,7 @@ final class Mailer
         string $asunto,
         string $tipo,
         array $datos = [],
+        ?int $consultaId = null,
         ?int $pedidoId = null,
         bool $guardarNotificacion = true
     ): bool {
@@ -32,7 +33,7 @@ final class Mailer
             'confirmacion_registro'   => EmailTemplates::confirmacionRegistro($datos),
             default                   => $datos['mensaje'] ?? '',
         };
-        return self::enviar($destinatario, $nombre, $asunto, $html, $tipo, $pedidoId, $guardarNotificacion);
+        return self::enviar($destinatario, $nombre, $asunto, $html, $tipo, $consultaId, $pedidoId, $guardarNotificacion);
     }
 
     public static function enviar(
@@ -41,13 +42,14 @@ final class Mailer
         string $asunto,
         string $mensaje,
         string $tipo = 'confirmacion',
+        ?int $consultaId = null,
         ?int $pedidoId = null,
         bool $guardarNotificacion = true
     ): bool {
         if ($guardarNotificacion) {
             Database::ejecutar(
-                'INSERT INTO notificaciones (usuario_id, pedido_id, tipo, asunto, mensaje) VALUES (?, ?, ?, ?, ?)',
-                [self::idPorCorreo($destinatario), $pedidoId, $tipo, $asunto, $mensaje]
+                'INSERT INTO notificaciones (usuario_id, consulta_id, pedido_id, tipo, asunto, mensaje) VALUES (?, ?, ?, ?, ?, ?)',
+                [self::idPorCorreo($destinatario), $consultaId, $pedidoId, $tipo, $asunto, $mensaje]
             );
         }
 

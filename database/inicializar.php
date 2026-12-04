@@ -106,6 +106,13 @@ if (!in_array('id', $columnasCarrito, true)) {
     echo "Migrada tabla carrito con clave primaria propia (id)\n";
 }
 
+// Agregar columna consulta_id a notificaciones
+$columnasNotificaciones = array_column($pdo->query('PRAGMA table_info(notificaciones)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+if (!in_array('consulta_id', $columnasNotificaciones, true)) {
+    $pdo->exec('ALTER TABLE notificaciones ADD COLUMN consulta_id INTEGER REFERENCES consultas(id) ON DELETE CASCADE');
+    echo "Añadida columna consulta_id a notificaciones\n";
+}
+
 aplicarSql($pdo, $base . '/seed.sqlite.sql');
 
 $tablas = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")

@@ -166,6 +166,7 @@ CREATE TABLE IF NOT EXISTS notificaciones (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
   pedido_id INTEGER REFERENCES pedidos(id) ON DELETE SET NULL,
+  consulta_id INTEGER REFERENCES consultas(id) ON DELETE CASCADE,
   tipo TEXT NOT NULL CHECK (tipo IN ('confirmacion','cambio_estado','respuesta_soporte')),
   asunto TEXT NOT NULL,
   mensaje TEXT NOT NULL,

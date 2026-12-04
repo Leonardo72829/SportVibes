@@ -138,6 +138,7 @@ final class SoporteController
                 'mensaje'       => $mensaje,
                 'agente'        => Auth::usuario()['nombre'] ?? 'Equipo de Soporte'
             ],
+            $id,  // consulta_id
             $consulta['pedido_id'] !== null ? (int) $consulta['pedido_id'] : null
         );
 
