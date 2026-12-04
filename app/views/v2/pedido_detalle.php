@@ -64,7 +64,7 @@
             <div class="md:col-span-5 flex items-center gap-gutter-sm min-w-0">
               <div class="w-12 h-12 rounded-lg bg-surface-container border border-outline-variant p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
                 <?php if (!empty($item['imagen'])): ?>
-                  <img src="<?= url('assets/img/' . e($item['imagen'])) ?>" alt="<?= e($item['nombre']) ?>" class="w-full h-full object-cover" loading="lazy">
+                  <img src="<?= asset_url('assets/img/' . e($item['imagen'])) ?>" alt="<?= e($item['nombre']) ?>" class="w-full h-full object-cover" loading="lazy">
                 <?php else: ?>
                   <span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">shopping_bag</span>
                 <?php endif; ?>

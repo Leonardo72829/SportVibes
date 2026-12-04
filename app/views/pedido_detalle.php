@@ -50,7 +50,7 @@
           <div class="flex gap-gutter-md items-start">
             <?php if (!empty($item['imagen'])): ?>
               <div class="w-16 h-16 rounded-lg bg-surface-container border border-outline-variant p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                <img src="<?= url('assets/img/' . e($item['imagen'])) ?>" alt="<?= e($item['nombre']) ?>" class="w-full h-full object-cover" loading="lazy">
+                <img src="<?= asset_url('assets/img/' . e($item['imagen'])) ?>" alt="<?= e($item['nombre']) ?>" class="w-full h-full object-cover" loading="lazy">
               </div>
             <?php endif; ?>
             <div class="flex flex-col gap-gutter-xs flex-1">
