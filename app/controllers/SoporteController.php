@@ -138,8 +138,9 @@ final class SoporteController
                 'mensaje'       => $mensaje,
                 'agente'        => Auth::usuario()['nombre'] ?? 'Equipo de Soporte'
             ],
-            $id,  // consulta_id
-            $consulta['pedido_id'] !== null ? (int) $consulta['pedido_id'] : null
+            $consulta['pedido_id'] !== null ? (int) $consulta['pedido_id'] : null,  // pedidoId
+            true,  // guardarNotificacion
+            $id    // consultaId
         );
 
         flash('exito', 'Respuesta enviada al cliente por correo.');
