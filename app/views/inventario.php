@@ -61,7 +61,8 @@
       <?php foreach ($productos as $producto): 
         $stock = (int) $producto['stock'];
         $activo = (int) $producto['activo'] === 1;
-        $region = strpos($producto['liga'], 'Liga MX') !== false ? 'Liga MX' : 'Europa';
+        $liga = $producto['liga'] ?? '—';
+        $region = !empty($producto['liga']) && strpos($producto['liga'], 'Liga MX') !== false ? 'Liga MX' : 'Europa';
       ?>
         <article class="inv-row bg-surface-container border border-outline-variant hover:border-outline rounded-xl px-gutter-lg py-gutter-md grid grid-cols-1 lg:grid-cols-11 gap-gutter-sm lg:gap-gutter-md items-start lg:items-center transition-colors duration-state-change" 
                  data-code="<?= e($producto['codigo_barras']) ?>" 
@@ -79,7 +80,7 @@
             </div>
           </div>
 
-          <span class="lg:col-span-2 font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm"><?= e($producto['liga'] ?? '—') ?></span>
+          <span class="lg:col-span-2 font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm"><?= e($liga) ?></span>
 
           <div class="lg:col-span-2 flex flex-col gap-0">
             <span class="font-body text-body-sm text-on-surface tabular-nums font-semibold" data-design-text-token="body-sm"><?= dinero((float) $producto['precio']) ?></span>
