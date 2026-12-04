@@ -33,7 +33,13 @@ final class Mailer
             'confirmacion_registro'   => EmailTemplates::confirmacionRegistro($datos),
             default                   => $datos['mensaje'] ?? '',
         };
-        return self::enviar($destinatario, $nombre, $asunto, $html, $tipo, $pedidoId, $guardarNotificacion, $consultaId);
+        // Normalize type for database: confirmacion_pedido and confirmacion_registro become 'confirmacion'
+        $tipoDb = match ($tipo) {
+            'confirmacion_pedido', 'confirmacion_registro' => 'confirmacion',
+            'actualizacion_estado', 'guia_envio' => 'cambio_estado',
+            default => $tipo,
+        };
+        return self::enviar($destinatario, $nombre, $asunto, $html, $tipoDb, $pedidoId, $guardarNotificacion, $consultaId);
     }
 
     public static function enviar(
