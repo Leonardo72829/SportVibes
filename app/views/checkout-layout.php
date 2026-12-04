@@ -25,12 +25,12 @@
     } }
   };
   </script>
-  <link rel="stylesheet" href="<?= url('css/estilos.css') ?>">
+  <link rel="stylesheet" href="<?= asset_url('css/estilos.css') ?>">
 <?php if (TEMA_V2) { ?>
-  <link rel="stylesheet" href="<?= url('css/estilos-v2.css') ?>">
-  <script src="<?= url('js/app-v2.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset_url('css/estilos-v2.css') ?>">
+  <script src="<?= asset_url('js/app-v2.js') ?>" defer></script>
 <?php } ?>
-  <script src="<?= url('js/app.js') ?>" defer></script>
+  <script src="<?= asset_url('js/app.js') ?>" defer></script>
 </head>
 <body class="bg-surface text-on-surface font-body min-h-screen flex flex-col<?= TEMA_V2 ? ' v2' : '' ?>">
   <?= $contenido ?>

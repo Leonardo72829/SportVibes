@@ -41,12 +41,12 @@ if (TEMA_V2 && $usuarioActual !== null && $rolActual === 'cliente') {
     } }
   };
   </script>
-  <link rel="stylesheet" href="<?= url('css/estilos.css') ?>">
+  <link rel="stylesheet" href="<?= asset_url('css/estilos.css') ?>">
 <?php if (TEMA_V2) { ?>
-  <link rel="stylesheet" href="<?= url('css/estilos-v2.css') ?>">
-  <script src="<?= url('js/app-v2.js') ?>" defer></script>
+  <link rel="stylesheet" href="<?= asset_url('css/estilos-v2.css') ?>">
+  <script src="<?= asset_url('js/app-v2.js') ?>" defer></script>
 <?php } ?>
-  <script src="<?= url('js/app.js') ?>" defer></script>
+  <script src="<?= asset_url('js/app.js') ?>" defer></script>
 </head>
 <body<?= TEMA_V2 ? ' class="v2" data-carrito="' . $carritoV2 . '"' : '' ?>>
   <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">

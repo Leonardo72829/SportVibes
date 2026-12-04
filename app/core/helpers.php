@@ -13,6 +13,27 @@ function url(string $ruta = ''): string
     return APP_URL . '/' . ltrim($ruta, '/');
 }
 
+/**
+ * URL de un recurso estático con sello de versión (fecha de modificación).
+ *
+ * Nginx sirve CSS, JS e imágenes con `expires 7d` e `immutable`, así que sin
+ * este parámetro el navegador seguiría mostrando la versión anterior después
+ * de un despliegue. El sello cambia solo cuando el archivo cambia.
+ */
+function asset_url(string $ruta): string
+{
+    static $versiones = [];
+    $ruta = ltrim($ruta, '/');
+    $base = url($ruta);
+
+    if (!isset($versiones[$ruta])) {
+        $archivo = dirname(__DIR__, 2) . '/public/' . $ruta;
+        $versiones[$ruta] = is_file($archivo) ? (string) filemtime($archivo) : '';
+    }
+
+    return $versiones[$ruta] === '' ? $base : $base . '?v=' . $versiones[$ruta];
+}
+
 function redirect(string $ruta): never
 {
     // Conserva códigos explícitos (403, 419, etc.) en lugar de sobrescribirlos con 302.

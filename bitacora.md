@@ -2,7 +2,7 @@
 
 > Registro cronológico de avances, artefactos, decisiones y actividades realizadas.
 > **Fecha de creación del archivo:** 2026-11-26
-> **Última actualización:** 2026-11-27 20:05
+> **Última actualización:** 2026-12-03
 > Para memoria de equipo y preferencias técnicas, ver `claude.md`.
 
 ---
@@ -840,3 +840,13 @@ Formato para nuevas entradas:
 - **Artefactos:** `.gitignore`, `.env.example`, `README.md`, `claude.md`, `bitacora.md` y todo el trabajo pendiente consolidado en `main`.
 - **Responsable:** Usuario / Agente de IA
 - **Acción derivada:** Sin ramas adicionales; el despliegue sigue con `sudo bash deploy/deploy.sh` sobre `main`. **Resultado:** el commit de consolidación es `1f77ca2`; `main` local y `origin/main` están sincronizados (este registro se añadió en un commit posterior) y `git ls-remote --heads origin` solo devuelve `refs/heads/main`. No quedan ramas locales adicionales y el árbol de trabajo está limpio (solo archivos ignorados). Los 74 commits del historial pertenecen a `Leonardo72829 <sanchezleo8291@gmail.com>`, sin autores externos. La lista de colaboradores de GitHub no se pudo consultar sin token de administración (HTTP 401), así que debe revisarse a mano en *Settings → Collaborators*.
+
+### 2026-12-03 - Sello de versión en CSS y JS para evitar la caché del navegador
+
+- **Tipo:** despliegue / rendimiento / interfaz / documentación
+- **Descripción:** Al explicar el flujo GitHub → VPS se detectó que `deploy/nginx.conf.example` sirve `.css`, `.js` e imágenes con `expires 7d` y `Cache-Control: public, immutable`, y que las etiquetas `<link>`/`<script>` no llevaban versión. Después de un despliegue, el navegador podía seguir usando el diseño anterior hasta siete días (o hasta un Ctrl + F5). A petición del usuario se añadió `asset_url()` en `app/core/helpers.php`: devuelve la URL del archivo con `?v=<filemtime>` (fecha de modificación) y, si el archivo no existe, la URL simple. Se aplicó a `estilos.css`, `estilos-v2.css`, `app.js` y `app-v2.js` en `app/views/layout.php`, `app/views/checkout-layout.php`, `app/views/v2/checkout.php`, `app/views/v2/checkout/pago.php` y `app/views/v2/checkout/confirmacion.php`. El sello cambia solo cuando cambia el archivo, así que cada despliegue invalida su propia caché sin renombrar recursos ni tocar Nginx. No se cachean con sello las imágenes ni el favicon.
+- **Verificación:** `php -l` sin errores en `helpers.php` y en las cinco plantillas. En `http://127.0.0.1:8000/` el HTML sirve `css/estilos.css?v=1796362605`, `css/estilos-v2.css?v=1796362605`, `js/app.js?v=1795711632` y `js/app-v2.js?v=1796362605`; el CSS con sello responde `200 text/css` y 90 122 bytes, y el diseño v2 sigue aplicándose. `/`, `/catalogo`, `/producto/1` y `/carrito` responden 200 con el tema v2, sin errores de consola. Los sellos de `app.js` y de los demás archivos difieren porque sus fechas de modificación son distintas, lo que confirma que cada recurso toma su propio sello. Consecuencia: con `TEMA_V2=0` el HTML ya no es byte a byte el del diseño original; solo difiere en el `?v=` de CSS y JS.
+- **Reversión:** volver `url(...)` en lugar de `asset_url(...)` en las cinco plantillas y eliminar la función `asset_url()` de `app/core/helpers.php`. No hay cambios de datos ni de configuración del servidor.
+- **Artefactos:** `app/core/helpers.php`, `app/views/layout.php`, `app/views/checkout-layout.php`, `app/views/v2/checkout.php`, `app/views/v2/checkout/pago.php`, `app/views/v2/checkout/confirmacion.php`, `README.md`, `claude.md`, `bitacora.md`
+- **Responsable:** Usuario / Agente de IA
+- **Acción derivada:** El despliegue sigue con `sudo bash deploy/deploy.sh`. Si en el VPS se actualizó un recurso sin cambiar su fecha de modificación (`git` sí la cambia, así que no es lo habitual), bastará Ctrl + F5 una vez. Se puede aplicar el mismo sello a las imágenes si en el futuro se reemplazan con frecuencia.
