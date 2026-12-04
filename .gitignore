@@ -21,6 +21,8 @@ database/*.sqlite-journal
 database/*.sqlite-wal
 database/*.sqlite-shm
 database/migracion_datos.sql
+# EXCEPTO: datos_exportados.sql se versiona para sincronización
+!database/datos_exportados.sql
 
 # Correos capturados en desarrollo (pueden contener datos de clientes)
 storage/correos/*
