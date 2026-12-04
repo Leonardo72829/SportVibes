@@ -51,8 +51,8 @@ final class EmailTemplates
     {
         $nombre = htmlspecialchars($data['nombre'] ?? 'Cliente', ENT_QUOTES, 'UTF-8');
         $pedidoId = htmlspecialchars($data['numero_pedido'] ?? $data['pedido_id'] ?? '—', ENT_QUOTES, 'UTF-8');
-        // Show "Pendiente por asignar" if guía/tracking not yet assigned
-        $guiaDisplay = (empty($pedidoId) || $pedidoId === '—') ? 'Pendiente por asignar' : $pedidoId;
+        // Show "Pendiente por asignar" if no guía/tracking number assigned (since confirmation is sent before guía is assigned)
+        $guiaDisplay = 'Pendiente por asignar';
         $items = $data['items'] ?? [];
         $subtotal = htmlspecialchars($data['subtotal'] ?? '$0.00', ENT_QUOTES, 'UTF-8');
         $envio = htmlspecialchars($data['envio'] ?? '$0.00', ENT_QUOTES, 'UTF-8');
