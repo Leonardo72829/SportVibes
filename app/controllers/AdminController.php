@@ -147,6 +147,25 @@ final class AdminController
         redirect('admin/ligas');
     }
 
+    public static function contarProductosLiga(array $parametros): void
+    {
+        Auth::requerirRol(['administrador']);
+        
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        if ($id === null) {
+            http_response_code(400);
+            header('Content-Type: application/json');
+            echo json_encode(['count' => 0, 'error' => 'ID inválido']);
+            return;
+        }
+
+        $result = Database::uno('SELECT COUNT(*) as count FROM productos WHERE liga_id = ?', [$id]);
+        $count = (int) ($result['count'] ?? 0);
+        
+        header('Content-Type: application/json');
+        echo json_encode(['count' => $count]);
+    }
+
     public static function eliminarLiga(array $parametros): void
     {
         Auth::requerirRol(['administrador']);
@@ -161,9 +180,21 @@ final class AdminController
             redirect('admin/ligas');
         }
 
-        // Eliminate the league (ON DELETE SET NULL handles related foreign keys)
+        // Count related products that will be deleted
+        $productosCount = Database::uno(
+            'SELECT COUNT(*) as count FROM productos WHERE liga_id = ?',
+            [$id]
+        );
+        $count = (int) ($productosCount['count'] ?? 0);
+
+        // Eliminate the league (ON DELETE CASCADE will delete related products)
         Database::ejecutar('DELETE FROM ligas WHERE id = ?', [$id]);
-        flash('exito', 'Liga "' . $liga['nombre'] . '" eliminada. Los productos asociados han sido desvinculados.');
+        
+        if ($count > 0) {
+            flash('exito', 'Liga "' . $liga['nombre'] . '" eliminada. Se eliminaron ' . $count . ' producto(s) asociado(s).');
+        } else {
+            flash('exito', 'Liga "' . $liga['nombre'] . '" eliminada.');
+        }
         redirect('admin/ligas');
     }
 
@@ -227,6 +258,25 @@ final class AdminController
         redirect('admin/categorias');
     }
 
+    public static function contarProductosCategoria(array $parametros): void
+    {
+        Auth::requerirRol(['administrador']);
+        
+        $id = Validator::entero($parametros[0] ?? null, 1);
+        if ($id === null) {
+            http_response_code(400);
+            header('Content-Type: application/json');
+            echo json_encode(['count' => 0, 'error' => 'ID inválido']);
+            return;
+        }
+
+        $result = Database::uno('SELECT COUNT(*) as count FROM productos WHERE categoria_id = ?', [$id]);
+        $count = (int) ($result['count'] ?? 0);
+        
+        header('Content-Type: application/json');
+        echo json_encode(['count' => $count]);
+    }
+
     public static function eliminarCategoria(array $parametros): void
     {
         Auth::requerirRol(['administrador']);
@@ -241,9 +291,21 @@ final class AdminController
             redirect('admin/categorias');
         }
 
-        // Eliminate the category (ON DELETE SET NULL handles related foreign keys)
+        // Count related products that will be deleted
+        $productosCount = Database::uno(
+            'SELECT COUNT(*) as count FROM productos WHERE categoria_id = ?',
+            [$id]
+        );
+        $count = (int) ($productosCount['count'] ?? 0);
+
+        // Eliminate the category (ON DELETE CASCADE will delete related products)
         Database::ejecutar('DELETE FROM categorias WHERE id = ?', [$id]);
-        flash('exito', 'Categoría "' . $categoria['nombre'] . '" eliminada. Los productos asociados han sido desvinculados.');
+        
+        if ($count > 0) {
+            flash('exito', 'Categoría "' . $categoria['nombre'] . '" eliminada. Se eliminaron ' . $count . ' producto(s) asociado(s).');
+        } else {
+            flash('exito', 'Categoría "' . $categoria['nombre'] . '" eliminada.');
+        }
         redirect('admin/categorias');
     }
 

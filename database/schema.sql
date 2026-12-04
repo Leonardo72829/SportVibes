@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS categorias (
   PRIMARY KEY (id),
   UNIQUE KEY uq_categorias_nombre (nombre),
   KEY idx_categorias_liga (liga_id),
-  CONSTRAINT fk_categorias_liga FOREIGN KEY (liga_id) REFERENCES ligas (id) ON DELETE SET NULL
+  CONSTRAINT fk_categorias_liga FOREIGN KEY (liga_id) REFERENCES ligas (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS tallas (
@@ -75,8 +75,8 @@ CREATE TABLE IF NOT EXISTS productos (
   UNIQUE KEY uq_productos_codigo (codigo_barras),
   KEY idx_productos_liga (liga_id),
   KEY idx_productos_categoria (categoria_id),
-  CONSTRAINT fk_productos_liga FOREIGN KEY (liga_id) REFERENCES ligas (id) ON DELETE SET NULL,
-  CONSTRAINT fk_productos_categoria FOREIGN KEY (categoria_id) REFERENCES categorias (id) ON DELETE SET NULL
+  CONSTRAINT fk_productos_liga FOREIGN KEY (liga_id) REFERENCES ligas (id) ON DELETE CASCADE,
+  CONSTRAINT fk_productos_categoria FOREIGN KEY (categoria_id) REFERENCES categorias (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS inventario (

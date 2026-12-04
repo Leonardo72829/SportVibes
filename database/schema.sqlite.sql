@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS ligas (
 
 CREATE TABLE IF NOT EXISTS categorias (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  liga_id INTEGER REFERENCES ligas(id) ON DELETE SET NULL,
+  liga_id INTEGER REFERENCES ligas(id) ON DELETE CASCADE,
   nombre TEXT NOT NULL UNIQUE
 );
 CREATE INDEX IF NOT EXISTS idx_categorias_liga ON categorias(liga_id);
@@ -47,8 +47,8 @@ CREATE TABLE IF NOT EXISTS productos (
   descripcion TEXT,
   precio REAL NOT NULL,
   costo REAL NOT NULL DEFAULT 0,
-  liga_id INTEGER REFERENCES ligas(id) ON DELETE SET NULL,
-  categoria_id INTEGER REFERENCES categorias(id) ON DELETE SET NULL,
+  liga_id INTEGER REFERENCES ligas(id) ON DELETE CASCADE,
+  categoria_id INTEGER REFERENCES categorias(id) ON DELETE CASCADE,
   personalizable INTEGER NOT NULL DEFAULT 0,
   imagen TEXT,
   imagen_espalda TEXT,

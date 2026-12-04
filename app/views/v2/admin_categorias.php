@@ -29,7 +29,7 @@
 
           <div class="md:col-span-2 flex md:justify-end gap-gutter-xs">
             <button type="button" class="btn-edit px-gutter-sm py-1 rounded-md border border-outline-variant bg-surface-container-low font-body text-label-sm text-on-surface hover:border-outline">Editar</button>
-            <form method="post" action="<?= url('admin/categorias/' . (int) $categoria['id'] . '/eliminar') ?>" style="display: inline;" onsubmit="return confirm('¿Eliminar la categoría <?= e($categoria['nombre']) ?>? Esta acción no se puede deshacer.');">
+            <form method="post" action="<?= url('admin/categorias/' . (int) $categoria['id'] . '/eliminar') ?>" style="display: inline;" data-categoria-id="<?= (int) $categoria['id'] ?>" data-categoria-nombre="<?= e($categoria['nombre']) ?>" class="delete-categoria-form" onsubmit="return handleDeleteCategoria(event, this);">
               <?= csrf_field() ?>
               <button type="submit" class="btn-delete px-gutter-sm py-1 rounded-md border border-error/60 bg-error/10 font-body text-label-sm text-error hover:border-error hover:bg-error/20">Eliminar</button>
             </form>
@@ -164,4 +164,41 @@
     });
 
   })();
+
+  // Handle delete categoría with product warning
+  async function handleDeleteCategoria(event, form) {
+    event.preventDefault();
+    
+    const categoriaId = form.dataset.categoriaId;
+    const categoriaNombre = form.dataset.categoriaNombre;
+    
+    try {
+      const response = await fetch('<?= url('admin/categorias') ?>/' + categoriaId + '/productos-count', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      const data = await response.json();
+      const productCount = data.count || 0;
+      
+      let mensaje = '¿Eliminar la categoría "' + categoriaNombre + '"?';
+      if (productCount > 0) {
+        mensaje += '\n\n⚠️ ADVERTENCIA: Se eliminarán ' + productCount + ' producto(s) asociado(s) a esta categoría.\nEsta acción no se puede deshacer.';
+      } else {
+        mensaje += '\n\nEsta acción no se puede deshacer.';
+      }
+      
+      if (confirm(mensaje)) {
+        form.submit();
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      // Si falla la solicitud, permitir que continúe
+      if (confirm('¿Eliminar la categoría "' + categoriaNombre + '"? Esta acción no se puede deshacer.')) {
+        form.submit();
+      }
+    }
+    
+    return false;
+  }
 </script>

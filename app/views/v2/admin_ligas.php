@@ -39,7 +39,7 @@
                 <?= (int) $liga['activa'] === 1 ? 'Desactivar' : 'Activar' ?>
               </button>
             </form>
-            <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/eliminar') ?>" style="display: inline;" onsubmit="return confirm('¿Eliminar la liga <?= e($liga['nombre']) ?>? Esta acción no se puede deshacer.');">
+            <form method="post" action="<?= url('admin/ligas/' . (int) $liga['id'] . '/eliminar') ?>" style="display: inline;" data-liga-id="<?= (int) $liga['id'] ?>" data-liga-nombre="<?= e($liga['nombre']) ?>" class="delete-liga-form" onsubmit="return handleDeleteLiga(event, this);">
               <?= csrf_field() ?>
               <button type="submit" class="btn-delete px-gutter-sm py-1 rounded-md border border-error/60 bg-error/10 font-body text-label-sm text-error hover:border-error hover:bg-error/20">Eliminar</button>
             </form>
@@ -169,4 +169,41 @@
     });
 
   })();
+
+  // Handle delete liga with product warning
+  async function handleDeleteLiga(event, form) {
+    event.preventDefault();
+    
+    const ligaId = form.dataset.ligaId;
+    const ligaNombre = form.dataset.ligaNombre;
+    
+    try {
+      const response = await fetch('<?= url('admin/ligas') ?>/' + ligaId + '/productos-count', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      const data = await response.json();
+      const productCount = data.count || 0;
+      
+      let mensaje = '¿Eliminar la liga "' + ligaNombre + '"?';
+      if (productCount > 0) {
+        mensaje += '\n\n⚠️ ADVERTENCIA: Se eliminarán ' + productCount + ' producto(s) asociado(s) a esta liga.\nEsta acción no se puede deshacer.';
+      } else {
+        mensaje += '\n\nEsta acción no se puede deshacer.';
+      }
+      
+      if (confirm(mensaje)) {
+        form.submit();
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      // Si falla la solicitud, permitir que continúe
+      if (confirm('¿Eliminar la liga "' + ligaNombre + '"? Esta acción no se puede deshacer.')) {
+        form.submit();
+      }
+    }
+    
+    return false;
+  }
 </script>
