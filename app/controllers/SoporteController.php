@@ -134,7 +134,7 @@ final class SoporteController
             [
                 'nombre'        => $consulta['cliente'],
                 'ticket_id'     => $consulta['folio'],
-                'asunto'        => $consulta['asunto'],
+                'asunto'        => $consulta['mensaje'],
                 'mensaje'       => $mensaje,
                 'agente'        => Auth::usuario()['nombre'] ?? 'Equipo de Soporte'
             ],
