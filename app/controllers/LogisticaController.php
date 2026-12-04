@@ -156,6 +156,15 @@ final class LogisticaController
             [$id, $estado, (int) Auth::id()]
         );
 
+        // Generar mensaje personalizado según el estado
+        $mensajesPorEstado = [
+            'en_preparacion' => 'Tu pedido está siendo empacado cuidadosamente en nuestro almacén. Pronto recibirás el número de rastreo.',
+            'enviado' => 'Tu pedido está en camino hacia ti. Número de rastreo: ' . ($numeroGuiaFinal !== '' ? $numeroGuiaFinal : '—'),
+            'entregado' => 'Tu pedido ha sido entregado. Gracias por tu compra en SportVibes.',
+            'pagado' => 'Tu pago ha sido confirmado. Comenzaremos a preparar tu pedido.',
+        ];
+        $mensajePersonalizado = $mensajesPorEstado[$estado] ?? 'Tu pedido ha sido actualizado.';
+
         // SP07: el cliente recibe el aviso con la actualización de estado.
         Mailer::enviarConPlantilla(
             (string) $pedido['correo'],
@@ -169,7 +178,7 @@ final class LogisticaController
                 'estado_nuevo'         => $estado,
                 'numero_guia'          => $numeroGuiaFinal !== '' ? $numeroGuiaFinal : null,
                 'carrier'              => null,
-                'mensaje_personalizado' => null
+                'mensaje_personalizado' => $mensajePersonalizado
             ],
             $id
         );
