@@ -2,96 +2,123 @@
 declare(strict_types=1);
 
 /**
- * Material Design 3 HTML Email Templates for SportVibes
+ * Material Design 3 Dark Theme HTML Email Templates for SportVibes
  * All CSS is inline; no external stylesheets or fonts.
  * Designed for maximum email client compatibility.
+ * 
+ * Implements the SportVibes Material Design 3 dark theme with these core colors:
+ * - Surface: #0B0E16 (dark background)
+ * - Surface Container: #141B2A (card background)
+ * - Primary: #C8FF3D (lime accent for CTAs and highlights)
+ * - On Surface: #F6F8FC (primary text)
  */
 final class EmailTemplates
 {
-    private const COLOR_PRIMARY = '#1F41D6';
-    private const COLOR_SUCCESS = '#4CAF50';
-    private const COLOR_WARNING = '#FF9800';
-    private const COLOR_ERROR = '#F44336';
-    private const COLOR_TEXT = '#333333';
-    private const COLOR_TEXT_SECONDARY = '#666666';
-    private const COLOR_BACKGROUND = '#F5F5F5';
-    private const COLOR_CARD = '#FFFFFF';
-    private const COLOR_DIVIDER = '#E0E0E0';
-    private const COLOR_DISABLED = '#BDBDBD';
+    // Dark theme surface colors
+    private const COLOR_SURFACE = '#0B0E16';
+    private const COLOR_SURFACE_CONTAINER_LOW = '#111726';
+    private const COLOR_SURFACE_CONTAINER = '#141B2A';
+    private const COLOR_SURFACE_CONTAINER_HIGH = '#293040';
+    
+    // Primary accent
+    private const COLOR_PRIMARY = '#C8FF3D';
+    private const COLOR_ON_PRIMARY = '#151F00';
+    private const COLOR_PRIMARY_CONTAINER = '#394D00';
+    
+    // Secondary
+    private const COLOR_SECONDARY = '#99B658';
+    
+    // On surface text
+    private const COLOR_ON_SURFACE = '#F6F8FC';
+    private const COLOR_ON_SURFACE_VARIANT = '#A4ABBF';
+    
+    // Semantic colors
+    private const COLOR_OUTLINE = '#575E70';
+    private const COLOR_OUTLINE_VARIANT = '#293040';
+    private const COLOR_WARNING = '#F59E0B';
+    private const COLOR_WARNING_CONTAINER = '#2A1E00';
+    private const COLOR_WARNING_BORDER = '#7C5100';
+    private const COLOR_SUCCESS = '#A3D700';
+    private const COLOR_ERROR = '#FF5449';
 
     /**
      * Generate order confirmation email
+     * 
+     * @param array $data Keys: nombre, pedido_id, fecha, items (array of {nombre, cantidad, precio}), 
+     *                     subtotal, envio, total, direccion
      */
     public static function confirmacionPedido(array $data): string
     {
         $nombre = htmlspecialchars($data['nombre'] ?? 'Cliente', ENT_QUOTES, 'UTF-8');
         $pedidoId = htmlspecialchars($data['pedido_id'] ?? '—', ENT_QUOTES, 'UTF-8');
-        $fecha = htmlspecialchars($data['fecha'] ?? date('d/m/Y'), ENT_QUOTES, 'UTF-8');
         $items = $data['items'] ?? [];
         $subtotal = htmlspecialchars($data['subtotal'] ?? '$0.00', ENT_QUOTES, 'UTF-8');
         $envio = htmlspecialchars($data['envio'] ?? '$0.00', ENT_QUOTES, 'UTF-8');
         $total = htmlspecialchars($data['total'] ?? '$0.00', ENT_QUOTES, 'UTF-8');
         $direccion = htmlspecialchars($data['direccion'] ?? '—', ENT_QUOTES, 'UTF-8');
 
+        // Build items table rows with alternating backgrounds
         $itemsHtml = '';
         $alternate = false;
         foreach ($items as $item) {
             $nombre_item = htmlspecialchars($item['nombre'] ?? '—', ENT_QUOTES, 'UTF-8');
             $cantidad = (int)($item['cantidad'] ?? 0);
             $precio = htmlspecialchars($item['precio'] ?? '$0.00', ENT_QUOTES, 'UTF-8');
-            $bgColor = $alternate ? self::COLOR_BACKGROUND : self::COLOR_CARD;
+            $bgColor = $alternate ? self::COLOR_SURFACE_CONTAINER : self::COLOR_SURFACE_CONTAINER_LOW;
             $itemsHtml .= sprintf(
-                '<tr style="background-color:%s"><td style="padding:12px;border-bottom:1px solid %s;text-align:left;font-size:14px;color:%s">%s</td><td style="padding:12px;border-bottom:1px solid %s;text-align:center;font-size:14px;color:%s">%d</td><td style="padding:12px;border-bottom:1px solid %s;text-align:right;font-size:14px;color:%s">%s</td></tr>',
+                '<tr style="background-color:%s"><td style="padding:12px;border-bottom:1px solid %s;text-align:left;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td><td style="padding:12px;border-bottom:1px solid %s;text-align:center;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%d</td><td style="padding:12px;border-bottom:1px solid %s;text-align:right;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr>',
                 $bgColor,
-                self::COLOR_DIVIDER,
-                self::COLOR_TEXT,
+                self::COLOR_OUTLINE_VARIANT,
+                self::COLOR_ON_SURFACE,
                 $nombre_item,
-                self::COLOR_DIVIDER,
-                self::COLOR_TEXT,
+                self::COLOR_OUTLINE_VARIANT,
+                self::COLOR_ON_SURFACE,
                 $cantidad,
-                self::COLOR_DIVIDER,
-                self::COLOR_TEXT,
+                self::COLOR_OUTLINE_VARIANT,
+                self::COLOR_ON_SURFACE,
                 $precio
             );
             $alternate = !$alternate;
         }
 
         $content = sprintf(
-            '<div style="color:%s"><p style="font-size:18px;font-weight:700;margin:0 0 24px 0;color:%s">¡Gracias por tu compra!</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Hola %s,</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Tu pedido <strong>#%s</strong> ha sido confirmado y está siendo procesado.</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0;text-align:center"><p style="font-size:12px;color:%s;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:0.5px">Número de Pedido</p><p style="font-size:24px;font-weight:700;color:%s;margin:0;font-family:\'Courier New\',monospace">%s</p></div><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s"><strong>Resumen:</strong></p><table style="width:100%;border-collapse:collapse;margin:0 0 24px 0"><thead><tr style="background-color:%s"><th style="padding:12px;text-align:left;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s">Producto</th><th style="padding:12px;text-align:center;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s">Cantidad</th><th style="padding:12px;text-align:right;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s">Precio</th></tr></thead><tbody>%s</tbody></table><div style="border-top:1px solid %s;padding-top:16px;margin-top:16px"><div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:14px"><span style="color:%s">Subtotal:</span><span style="color:%s;font-weight:600">%s</span></div><div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:14px"><span style="color:%s">Envío:</span><span style="color:%s;font-weight:600">%s</span></div><div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid %s;font-size:16px"><span style="color:%s;font-weight:700">Total:</span><span style="color:%s;font-weight:700">%s</span></div></div><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s"><strong>Dirección de entrega:</strong><br>%s</p><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s">Seguiremos el estado de tu pedido y te notificaremos cuando esté listo para enviar.</p></div>',
-            self::COLOR_TEXT,
+            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Confirmación de pedido</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">¡Gracias por tu compra!</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Tu pedido <strong>#%s</strong> ha sido confirmado y está siendo procesado.</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0;text-align:center"><p style="font-size:12px;color:%s;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Número de Pedido</p><p style="font-size:24px;font-weight:700;color:%s;margin:0;font-family:\'Courier New\',monospace">%s</p></div><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Resumen:</strong></p><table style="width:100%%;border-collapse:collapse;margin:0 0 24px 0"><thead><tr style="background-color:%s"><th style="padding:12px;text-align:left;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Producto</th><th style="padding:12px;text-align:center;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Cantidad</th><th style="padding:12px;text-align:right;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Precio</th></tr></thead><tbody>%s</tbody></table><div style="border-top:1px solid %s;padding-top:16px;margin-top:16px;background-color:%s"><table style="width:100%%;border-collapse:collapse"><tr><td style="padding:12px 0;text-align:left;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Subtotal:</td><td style="padding:12px 0;text-align:right;font-size:15px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr><tr><td style="padding:12px 0;text-align:left;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Envío:</td><td style="padding:12px 0;text-align:right;font-size:15px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr><tr style="border-top:1px solid %s"><td style="padding:12px 0;text-align:left;font-size:16px;font-weight:700;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Total:</td><td style="padding:12px 0;text-align:right;font-size:16px;font-weight:700;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr></table></div><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Dirección de entrega:</strong><br>%s</p><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Seguiremos el estado de tu pedido y te notificaremos cuando esté listo para enviar.</p></div>',
+            self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT,
             $nombre,
-            self::COLOR_TEXT,
+            self::COLOR_ON_SURFACE,
             $pedidoId,
-            self::COLOR_BACKGROUND,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_SURFACE_CONTAINER_LOW,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE_VARIANT,
             self::COLOR_PRIMARY,
             $pedidoId,
-            self::COLOR_TEXT,
-            self::COLOR_BACKGROUND,
-            self::COLOR_TEXT,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT,
-            self::COLOR_DIVIDER,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_SURFACE_CONTAINER_LOW,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_OUTLINE_VARIANT,
             $itemsHtml,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT_SECONDARY,
-            self::COLOR_TEXT,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_SURFACE_CONTAINER,
+            self::COLOR_ON_SURFACE_VARIANT,
+            self::COLOR_ON_SURFACE,
             $subtotal,
-            self::COLOR_TEXT_SECONDARY,
-            self::COLOR_TEXT,
+            self::COLOR_ON_SURFACE_VARIANT,
+            self::COLOR_ON_SURFACE,
             $envio,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
             $total,
-            self::COLOR_TEXT,
+            self::COLOR_ON_SURFACE,
             $direccion,
-            self::COLOR_TEXT_SECONDARY
+            self::COLOR_ON_SURFACE_VARIANT
         );
 
         return self::layoutHTML($content, 'Confirmación de Pedido');
@@ -99,6 +126,8 @@ final class EmailTemplates
 
     /**
      * Generate order status update email
+     * 
+     * @param array $data Keys: nombre, pedido_id, estado (procesando|enviado|entregado), fecha, mensaje
      */
     public static function actualizacionEstado(array $data): string
     {
@@ -108,50 +137,55 @@ final class EmailTemplates
         $fecha = htmlspecialchars($data['fecha'] ?? date('d/m/Y'), ENT_QUOTES, 'UTF-8');
         $mensaje = htmlspecialchars($data['mensaje'] ?? 'Tu pedido ha sido actualizado.', ENT_QUOTES, 'UTF-8');
 
-        // Define status order
+        // Define status order and labels
         $estados = ['procesando' => 0, 'enviado' => 1, 'entregado' => 2];
         $currentStep = $estados[$estado] ?? 0;
         $statesLabels = ['Procesando', 'Enviado', 'Entregado'];
 
-        // Build 3-step progress bar using tables
+        // Build 3-step progress stepper using tables
         $stepsHtml = '<table style="width:100%;border-collapse:collapse;margin:24px 0"><tr>';
         for ($i = 0; $i < 3; $i++) {
             $isActive = $i <= $currentStep;
-            $dotColor = $isActive ? self::COLOR_PRIMARY : self::COLOR_DISABLED;
-            $lineColor = $i < 2 ? ($i < $currentStep ? self::COLOR_PRIMARY : self::COLOR_DISABLED) : 'transparent';
+            $dotColor = $isActive ? self::COLOR_PRIMARY : self::COLOR_OUTLINE_VARIANT;
+            $textColor = $isActive ? self::COLOR_ON_SURFACE : self::COLOR_ON_SURFACE_VARIANT;
+            $connectorColor = $i < 2 ? ($i < $currentStep ? self::COLOR_PRIMARY : self::COLOR_OUTLINE_VARIANT) : 'transparent';
 
+            // Step circle cell
             $stepsHtml .= sprintf(
-                '<td style="text-align:center;padding:0"><div style="width:40px;height:40px;border-radius:50%%;background-color:%s;border:2px solid %s;display:inline-flex;align-items:center;justify-content:center"><span style="color:white;font-weight:700;font-size:16px">%d</span></div><p style="font-size:12px;color:%s;margin:8px 0 0 0;font-weight:600;text-transform:uppercase">%s</p></td>',
+                '<td style="text-align:center;padding:0"><div style="width:40px;height:40px;border-radius:50%%;background-color:%s;border:2px solid %s;display:inline-flex;align-items:center;justify-content:center;margin:0 auto"><span style="color:%s;font-weight:700;font-size:16px;font-family:\'Commissioner\',Arial,sans-serif">%d</span></div><p style="font-size:12px;color:%s;margin:8px 0 0 0;font-weight:600;text-transform:uppercase;font-family:\'Barlow Condensed\',Arial,sans-serif">%s</p></td>',
                 $dotColor,
                 $dotColor,
+                $isActive ? self::COLOR_ON_PRIMARY : self::COLOR_ON_SURFACE_VARIANT,
                 $i + 1,
-                $isActive ? self::COLOR_TEXT : self::COLOR_TEXT_SECONDARY,
+                $textColor,
                 $statesLabels[$i]
             );
 
+            // Connector line between steps
             if ($i < 2) {
                 $stepsHtml .= sprintf(
                     '<td style="vertical-align:middle;padding:0 8px"><div style="height:3px;background-color:%s;width:100%%"></div></td>',
-                    $lineColor
+                    $connectorColor
                 );
             }
         }
         $stepsHtml .= '</tr></table>';
 
         $content = sprintf(
-            '<div style="color:%s"><p style="font-size:18px;font-weight:700;margin:0 0 24px 0;color:%s">Actualización de tu Pedido</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Hola %s,</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px">Pedido #%s</p>%s</div><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s">%s</p><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s"><strong>Fecha:</strong> %s</p></div>',
-            self::COLOR_TEXT,
+            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Estado de pedido</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">Actualización de tu Pedido</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Pedido #%s</p>%s</div><p style="font-size:15px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</p><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Fecha:</strong> %s</p></div>',
+            self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT,
             $nombre,
-            self::COLOR_BACKGROUND,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_SURFACE_CONTAINER_LOW,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE_VARIANT,
             $pedidoId,
             $stepsHtml,
-            self::COLOR_TEXT,
+            self::COLOR_ON_SURFACE,
             $mensaje,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE_VARIANT,
             $fecha
         );
 
@@ -160,6 +194,9 @@ final class EmailTemplates
 
     /**
      * Generate shipping guide email
+     * 
+     * @param array $data Keys: nombre, pedido_id, guia (tracking number), paqueteria (carrier name), 
+     *                     fecha_estimada, direccion, tracking_url (optional carrier tracking URL)
      */
     public static function guiaEnvio(array $data): string
     {
@@ -169,38 +206,42 @@ final class EmailTemplates
         $paqueteria = htmlspecialchars($data['paqueteria'] ?? '—', ENT_QUOTES, 'UTF-8');
         $fechaEstimada = htmlspecialchars($data['fecha_estimada'] ?? '—', ENT_QUOTES, 'UTF-8');
         $direccion = htmlspecialchars($data['direccion'] ?? '—', ENT_QUOTES, 'UTF-8');
+        $trackingUrl = htmlspecialchars($data['tracking_url'] ?? '#', ENT_QUOTES, 'UTF-8');
 
         $content = sprintf(
-            '<div style="color:%s"><p style="font-size:18px;font-weight:700;margin:0 0 24px 0;color:%s">Tu Paquete está en Camino</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Hola %s,</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Tu pedido #%s ha sido entregado a %s y está en camino hacia ti.</p><div style="background-color:%s;border:2px solid %s;border-radius:12px;padding:24px;margin:24px 0;text-align:center"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px">Número de Rastreo</p><p style="font-size:28px;font-weight:700;color:%s;margin:0;font-family:\'Courier New\',monospace;letter-spacing:2px">%s</p><p style="font-size:12px;color:%s;margin:12px 0 0 0">%s</p></div><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0"><p style="font-size:14px;font-weight:700;margin:0 0 12px 0;color:%s">Detalles de Envío</p><div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:14px;border-bottom:1px solid %s;padding-bottom:12px"><span style="color:%s">Paquetería:</span><span style="color:%s;font-weight:600">%s</span></div><div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:14px;border-bottom:1px solid %s;padding-bottom:12px"><span style="color:%s">Entrega estimada:</span><span style="color:%s;font-weight:600">%s</span></div><div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:%s">Dirección:</span><span style="color:%s;font-weight:600;text-align:right;max-width:50%%">%s</span></div></div><div style="text-align:center;margin:24px 0"><a href="#" style="display:inline-block;background-color:%s;color:white;padding:12px 32px;border-radius:24px;text-decoration:none;font-weight:700;font-size:14px">Rastrear envío</a></div></div>',
-            self::COLOR_TEXT,
+            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Tu paquete está en camino</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">Guía de Envío</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Tu pedido <strong>#%s</strong> ha sido entregado a %s y está en camino hacia ti.</p><div style="background-color:%s;border:2px solid %s;border-radius:12px;padding:24px;margin:24px 0;text-align:center"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Número de Rastreo</p><p style="font-size:28px;font-weight:700;color:%s;margin:0;font-family:\'Courier New\',monospace;letter-spacing:2px">%s</p><p style="font-size:12px;color:%s;margin:12px 0 0 0;font-family:\'Commissioner\',Arial,sans-serif">%s</p></div><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0"><p style="font-size:14px;font-weight:700;margin:0 0 12px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Detalles de Envío</p><table style="width:100%%;border-collapse:collapse"><tr><td style="padding:12px 0;text-align:left;font-size:14px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Paquetería:</td><td style="padding:12px 0;text-align:right;font-size:14px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr><tr style="border-top:1px solid %s"><td style="padding:12px 0;text-align:left;font-size:14px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Entrega estimada:</td><td style="padding:12px 0;text-align:right;font-size:14px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr><tr style="border-top:1px solid %s"><td style="padding:12px 0;text-align:left;font-size:14px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Dirección:</td><td style="padding:12px 0;text-align:right;font-size:14px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif;word-break:break-word">%s</td></tr></table></div><div style="text-align:center;margin:24px 0"><a href="%s" style="display:inline-block;background-color:%s;color:%s;padding:12px 32px;border-radius:12px;text-decoration:none;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:0.5px;font-family:\'Barlow Condensed\',Arial,sans-serif">Rastrear envío</a></div></div>',
+            self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT,
             $nombre,
-            self::COLOR_TEXT,
+            self::COLOR_ON_SURFACE,
             $pedidoId,
             $paqueteria,
-            self::COLOR_BACKGROUND,
+            self::COLOR_SURFACE_CONTAINER_LOW,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE_VARIANT,
             self::COLOR_PRIMARY,
             $guia,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE_VARIANT,
             $paqueteria,
-            self::COLOR_BACKGROUND,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT_SECONDARY,
-            self::COLOR_TEXT,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT_SECONDARY,
-            self::COLOR_TEXT,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT_SECONDARY,
-            self::COLOR_TEXT,
-            self::COLOR_TEXT_SECONDARY,
-            self::COLOR_TEXT,
-            self::COLOR_PRIMARY
+            self::COLOR_SURFACE_CONTAINER,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT,
+            self::COLOR_ON_SURFACE,
+            $paqueteria,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE_VARIANT,
+            self::COLOR_ON_SURFACE,
+            $fechaEstimada,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE_VARIANT,
+            self::COLOR_ON_SURFACE,
+            $direccion,
+            $trackingUrl,
+            self::COLOR_PRIMARY,
+            self::COLOR_ON_PRIMARY
         );
 
         return self::layoutHTML($content, 'Guía de Envío');
@@ -208,6 +249,8 @@ final class EmailTemplates
 
     /**
      * Generate support reply email
+     * 
+     * @param array $data Keys: nombre, ticket_id, asunto, mensaje (can include <p>, <br>, <strong>, <b>, <em>, <i>, <u>), agente
      */
     public static function respuestaSoporte(array $data): string
     {
@@ -222,24 +265,25 @@ final class EmailTemplates
         $mensaje = strip_tags($mensaje, '<' . implode('><', $allowed) . '>');
 
         $content = sprintf(
-            '<div style="color:%s"><p style="font-size:18px;font-weight:700;margin:0 0 24px 0;color:%s">Respuesta a tu Consulta</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Hola %s,</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0"><p style="font-size:12px;color:%s;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:0.5px">Ticket #%s</p><p style="font-size:14px;font-weight:700;color:%s;margin:0">%s</p></div><div style="background-color:%s;border-left:4px solid %s;border-radius:4px;padding:20px;margin:24px 0"><p style="font-size:14px;line-height:1.6;margin:0;color:%s">❝ %s</p><p style="font-size:12px;margin:12px 0 0 0;color:%s;text-align:right">— %s</p></div><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s">Si tienes más preguntas o necesitas más ayuda, no dudes en responder a este correo.</p></div>',
-            self::COLOR_TEXT,
+            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Soporte</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">Respuesta a tu Consulta</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0"><p style="font-size:12px;color:%s;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Ticket #%s</p><p style="font-size:14px;font-weight:700;color:%s;margin:0;font-family:\'Commissioner\',Arial,sans-serif">%s</p></div><div style="background-color:%s;border-left:4px solid %s;border-radius:4px;padding:20px;margin:24px 0"><p style="font-size:14px;line-height:1.6;margin:0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</p><p style="font-size:12px;margin:12px 0 0 0;color:%s;text-align:right;font-family:\'Commissioner\',Arial,sans-serif">— %s</p></div><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Si tienes más preguntas o necesitas más ayuda, no dudes en responder a este correo.</p></div>',
+            self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT,
             $nombre,
-            self::COLOR_BACKGROUND,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_SURFACE_CONTAINER_LOW,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE_VARIANT,
             $ticketId,
-            self::COLOR_TEXT,
+            self::COLOR_ON_SURFACE,
             $asunto,
-            self::COLOR_BACKGROUND,
+            self::COLOR_SURFACE_CONTAINER_LOW,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT,
+            self::COLOR_ON_SURFACE,
             $mensaje,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE_VARIANT,
             $agente,
-            self::COLOR_TEXT_SECONDARY
+            self::COLOR_ON_SURFACE_VARIANT
         );
 
         return self::layoutHTML($content, 'Respuesta de Soporte');
@@ -247,31 +291,38 @@ final class EmailTemplates
 
     /**
      * Generate password recovery email
+     * 
+     * @param array $data Keys: nombre, link, expira (default '1 hora')
      */
     public static function recuperacionContrasena(array $data): string
     {
         $nombre = htmlspecialchars($data['nombre'] ?? 'Cliente', ENT_QUOTES, 'UTF-8');
         $link = htmlspecialchars($data['link'] ?? '#', ENT_QUOTES, 'UTF-8');
-        $expira = htmlspecialchars($data['expira'] ?? '24 horas', ENT_QUOTES, 'UTF-8');
+        $expira = htmlspecialchars($data['expira'] ?? '1 hora', ENT_QUOTES, 'UTF-8');
 
         $content = sprintf(
-            '<div style="color:%s"><p style="font-size:18px;font-weight:700;margin:0 0 24px 0;color:%s">Restablece tu Contraseña</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Hola %s,</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:24px;margin:24px 0;text-align:center"><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Hemos recibido una solicitud para restablecer tu contraseña. Haz clic en el botón a continuación para crear una nueva.</p><a href="%s" style="display:inline-block;background-color:%s;color:white;padding:12px 32px;border-radius:24px;text-decoration:none;font-weight:700;font-size:14px;margin:0 auto">Restablecer contraseña</a><p style="font-size:12px;line-height:1.6;margin:24px 0 0 0;color:%s">O copia este enlace en tu navegador:<br><span style="word-break:break-all;font-family:\'Courier New\',monospace;font-size:11px">%s</span></p></div><div style="background-color:%s;border:1px solid %s;border-radius:8px;padding:16px;margin:24px 0"><p style="font-size:12px;margin:0;color:%s"><strong>⚠ Nota de seguridad:</strong> Este enlace expirará en %s. Si no solicitaste cambiar tu contraseña, puedes ignorar este correo de forma segura.</p></div><p style="font-size:12px;line-height:1.6;margin:24px 0;color:%s">El equipo de SportVibes</p></div>',
-            self::COLOR_TEXT,
+            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Seguridad de cuenta</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">Restablece tu Contraseña</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:24px;margin:24px 0;text-align:center"><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hemos recibido una solicitud para restablecer tu contraseña. Haz clic en el botón a continuación para crear una nueva.</p><a href="%s" style="display:inline-block;background-color:%s;color:%s;padding:12px 32px;border-radius:12px;text-decoration:none;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:0.5px;font-family:\'Barlow Condensed\',Arial,sans-serif">Restablecer contraseña</a><div style="border-top:1px solid %s;padding-top:16px;margin-top:16px"><p style="font-size:12px;line-height:1.6;margin:0 0 8px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">O copia este enlace en tu navegador:</p><div style="word-break:break-all;font-family:\'Courier New\',monospace;font-size:13px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</div></div></div><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:16px;margin:24px 0"><p style="font-size:12px;margin:0;color:%s;line-height:1.6;font-family:\'Commissioner\',Arial,sans-serif"><strong style="color:%s">⚠ Nota de seguridad:</strong> Este enlace expirará en %s. Si no solicitaste cambiar tu contraseña, puedes ignorar este correo de forma segura.</p></div><p style="font-size:12px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">El equipo de SportVibes</p></div>',
+            self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT,
             $nombre,
-            self::COLOR_BACKGROUND,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT,
+            self::COLOR_SURFACE_CONTAINER_LOW,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE_VARIANT,
             $link,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_PRIMARY,
+            self::COLOR_OUTLINE_VARIANT,
+            self::COLOR_ON_SURFACE_VARIANT,
+            self::COLOR_PRIMARY,
             $link,
+            self::COLOR_WARNING_CONTAINER,
+            self::COLOR_WARNING_BORDER,
+            self::COLOR_ON_SURFACE,
             self::COLOR_WARNING,
-            self::COLOR_DIVIDER,
-            self::COLOR_TEXT_SECONDARY,
             $expira,
-            self::COLOR_TEXT_SECONDARY
+            self::COLOR_ON_SURFACE_VARIANT
         );
 
         return self::layoutHTML($content, 'Restablecimiento de Contraseña');
@@ -279,6 +330,8 @@ final class EmailTemplates
 
     /**
      * Generate registration confirmation email
+     * 
+     * @param array $data Keys: nombre, link
      */
     public static function confirmacionRegistro(array $data): string
     {
@@ -286,19 +339,24 @@ final class EmailTemplates
         $link = htmlspecialchars($data['link'] ?? '#', ENT_QUOTES, 'UTF-8');
 
         $content = sprintf(
-            '<div style="color:%s"><p style="font-size:18px;font-weight:700;margin:0 0 24px 0;color:%s">¡Bienvenido a SportVibes!</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Hola %s,</p><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s">Gracias por registrarte en SportVibes. Para activar tu cuenta y comenzar a disfrutar de nuestros servicios, haz clic en el botón a continuación.</p><div style="text-align:center;margin:24px 0"><a href="%s" style="display:inline-block;background-color:%s;color:white;padding:12px 32px;border-radius:24px;text-decoration:none;font-weight:700;font-size:14px">Activar mi cuenta</a></div><p style="font-size:14px;font-weight:700;margin:24px 0 12px 0;color:%s">¿Por qué elegir SportVibes?</p><ul style="margin:12px 0 24px 24px;padding:0;list-style-position:inside"><li style="font-size:14px;line-height:1.6;margin:0 0 8px 0;color:%s">✓ Amplio catálogo de artículos deportivos</li><li style="font-size:14px;line-height:1.6;margin:0 0 8px 0;color:%s">✓ Pagos 100%% seguros con encriptación</li><li style="font-size:14px;line-height:1.6;margin:0 0 8px 0;color:%s">✓ Envíos rápidos a toda la república</li></ul><p style="font-size:12px;line-height:1.6;margin:24px 0;color:%s">Si no creaste esta cuenta, por favor ignora este correo.</p></div>',
-            self::COLOR_TEXT,
+            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">¡Bienvenido!</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">Bienvenido a SportVibes</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Gracias por registrarte en SportVibes. Para activar tu cuenta y comenzar a disfrutar de nuestros servicios, haz clic en el botón a continuación.</p><div style="text-align:center;margin:24px 0"><a href="%s" style="display:inline-block;background-color:%s;color:%s;padding:12px 32px;border-radius:12px;text-decoration:none;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:0.5px;font-family:\'Barlow Condensed\',Arial,sans-serif">Activar mi cuenta</a></div><p style="font-size:14px;font-weight:700;margin:24px 0 12px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">¿Por qué elegir SportVibes?</p><table style="margin:12px 0 24px 0;border-collapse:collapse"><tr><td style="padding:0 12px 8px 0;font-size:16px;color:%s;font-family:\'Commissioner\',Arial,sans-serif;vertical-align:top">✓</td><td style="padding:0 0 8px 0;font-size:14px;line-height:1.6;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Amplio catálogo de artículos deportivos</td></tr><tr><td style="padding:0 12px 8px 0;font-size:16px;color:%s;font-family:\'Commissioner\',Arial,sans-serif;vertical-align:top">✓</td><td style="padding:0 0 8px 0;font-size:14px;line-height:1.6;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Pagos 100%% seguros con encriptación</td></tr><tr><td style="padding:0 12px 8px 0;font-size:16px;color:%s;font-family:\'Commissioner\',Arial,sans-serif;vertical-align:top">✓</td><td style="padding:0 0 8px 0;font-size:14px;line-height:1.6;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Envíos rápidos a toda la república</td></tr></table><p style="font-size:12px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Si no creaste esta cuenta, por favor ignora este correo.</p></div>',
+            self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT_SECONDARY,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT,
             $nombre,
-            self::COLOR_TEXT,
+            self::COLOR_ON_SURFACE,
             $link,
             self::COLOR_PRIMARY,
-            self::COLOR_TEXT,
-            self::COLOR_TEXT,
-            self::COLOR_TEXT,
-            self::COLOR_TEXT,
-            self::COLOR_TEXT_SECONDARY
+            self::COLOR_ON_PRIMARY,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_SUCCESS,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_SUCCESS,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_SUCCESS,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT
         );
 
         return self::layoutHTML($content, 'Confirmación de Registro');
@@ -306,10 +364,16 @@ final class EmailTemplates
 
     /**
      * Shared layout wrapper for all templates
-     * Wraps content in Material Design 3 HTML envelope with header, footer, responsive container
+     * Wraps content in Material Design 3 dark theme HTML envelope with header, footer, responsive container
+     * 
+     * @param string $content HTML content (already formatted)
+     * @param string $pageTitle Browser title (optional)
+     * @return string Complete HTML email document
      */
     private static function layoutHTML(string $content, string $pageTitle = ''): string
     {
+        $pageTitle = htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8');
+        
         return sprintf(
             '<!DOCTYPE html>
 <html lang="es">
@@ -318,34 +382,37 @@ final class EmailTemplates
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>%s</title>
 </head>
-<body style="margin:0;padding:0;background-color:%s;font-family:\'Roboto\',Arial,sans-serif;-webkit-font-smoothing:antialiased">
+<body style="margin:0;padding:0;background-color:%s;font-family:\'Commissioner\',Arial,sans-serif;-webkit-font-smoothing:antialiased">
   <table style="width:100%%;border-collapse:collapse;margin:0;padding:0">
     <tr>
-      <td style="padding:0">
+      <td style="padding:0;background-color:%s">
         <!-- Outer container -->
         <table style="width:100%%;max-width:600px;margin:0 auto;border-collapse:collapse">
-          <!-- Header Banner -->
+          <!-- Header Row with Brand -->
           <tr>
-            <td style="background-color:%s;padding:32px 24px;text-align:center;border-collapse:collapse">
-              <p style="margin:0;font-size:28px;font-weight:700;color:white;letter-spacing:-0.5px">SportVibes</p>
-              <p style="margin:4px 0 0 0;font-size:12px;color:rgba(255,255,255,0.8);text-transform:uppercase;letter-spacing:0.5px">Tu tienda de deportes en línea</p>
+            <td style="background-color:%s;padding:24px;text-align:center;border:1px solid %s;border-radius:12px;margin:16px;border-collapse:collapse">
+              <table style="width:100%%;border-collapse:collapse;margin:0;padding:0">
+                <tr>
+                  <td style="text-align:center;padding:0"><div style="display:inline-block"><div style="width:10px;height:24px;background-color:%s;border-radius:3px;display:inline-block;margin-right:8px;vertical-align:middle"></div><span style="font-family:\'Barlow Condensed\',Arial,sans-serif;font-size:24px;font-weight:700;color:%s;text-transform:uppercase;vertical-align:middle">SportVibes</span></div></td>
+                </tr>
+              </table>
+              <p style="margin:4px 0 0 0;font-size:12px;color:%s;text-transform:uppercase;letter-spacing:0.5px;font-family:\'Barlow Condensed\',Arial,sans-serif">Tu tienda de deportes en línea</p>
             </td>
           </tr>
 
-          <!-- Body Card -->
+          <!-- Body Row with Content Card -->
           <tr>
             <td style="padding:32px 24px;background-color:%s;border-collapse:collapse">
-              <div style="background-color:%s;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.12),0 1px 2px rgba(0,0,0,0.24);padding:32px;margin:0">
+              <div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:32px;margin:0">
                 %s
               </div>
             </td>
           </tr>
 
-          <!-- Footer -->
+          <!-- Footer Row -->
           <tr>
             <td style="background-color:%s;padding:24px;text-align:center;border-collapse:collapse">
-              <p style="margin:0 0 8px 0;font-size:12px;color:%s;line-height:1.5">© 2026 SportVibes. Todos los derechos reservados.</p>
-              <p style="margin:0;font-size:11px;color:%s">Este es un mensaje automático, por favor no respondas a este correo.</p>
+              <p style="margin:0;font-size:12px;color:%s;line-height:1.5;font-family:\'Commissioner\',Arial,sans-serif">SportVibes · Jerseys oficiales de fútbol y Esports</p>
             </td>
           </tr>
         </table>
@@ -354,15 +421,20 @@ final class EmailTemplates
   </table>
 </body>
 </html>',
-            htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'),
-            self::COLOR_BACKGROUND,
+            $pageTitle,
+            self::COLOR_SURFACE,
+            self::COLOR_SURFACE,
+            self::COLOR_SURFACE_CONTAINER_LOW,
+            self::COLOR_OUTLINE_VARIANT,
             self::COLOR_PRIMARY,
-            self::COLOR_BACKGROUND,
-            self::COLOR_CARD,
+            self::COLOR_ON_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT,
+            self::COLOR_SURFACE,
+            self::COLOR_SURFACE_CONTAINER,
+            self::COLOR_OUTLINE_VARIANT,
             $content,
-            self::COLOR_BACKGROUND,
-            self::COLOR_TEXT_SECONDARY,
-            self::COLOR_TEXT_SECONDARY
+            self::COLOR_SURFACE,
+            self::COLOR_ON_SURFACE_VARIANT
         );
     }
 }
