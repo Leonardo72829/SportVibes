@@ -94,13 +94,13 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-end">
         <div class="flex flex-col gap-gutter-xs">
           <span class="font-body text-label-sm text-on-surface-variant">Reemplazar imagen de espalda</span>
-          <label for="imagen_espalda_archivo" class="cursor-pointer flex items-center justify-between gap-gutter-sm bg-surface-container-low border border-outline-variant hover:border-outline rounded-md px-gutter-md py-gutter-xs transition-colors duration-state-change">
+          <label for="espalda_archivo" class="cursor-pointer flex items-center justify-between gap-gutter-sm bg-surface-container-low border border-outline-variant hover:border-outline rounded-md px-gutter-md py-gutter-xs transition-colors duration-state-change">
             <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-on-surface min-w-0">
               <span class="material-symbols-outlined text-title-md text-primary flex-shrink-0" aria-hidden="true">upload_file</span>
               <span id="back-file-label" class="truncate">Seleccionar archivo</span>
             </span>
             <span class="font-body text-label-sm text-on-surface-variant flex-shrink-0">Explorar</span>
-            <input id="imagen_espalda_archivo" name="imagen_espalda_archivo" type="file" accept=".webp,.png,.jpg,.jpeg" class="sr-only">
+            <input id="espalda_archivo" name="espalda_archivo" type="file" accept=".webp,.png,.jpg,.jpeg" class="sr-only">
           </label>
         </div>
         <div class="flex flex-col gap-gutter-xs">
@@ -183,7 +183,7 @@
 <script>
   (function () {
     const frontFileInput = document.getElementById('imagen_archivo');
-    const backFileInput = document.getElementById('imagen_espalda_archivo');
+    const backFileInput = document.getElementById('espalda_archivo');
     const frontFileLabel = document.getElementById('front-file-label');
     const backFileLabel = document.getElementById('back-file-label');
 
