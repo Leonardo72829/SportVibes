@@ -85,7 +85,7 @@ final class AdminController
         validarCsrf();
 
         $nombre = Validator::texto($_POST['nombre'] ?? '', 2, 80);
-        $activa = isset($_POST['activa']) ? 1 : 0;
+        $activo = isset($_POST['activa']) ? 1 : 0;
         $mostrarEnPortada = isset($_POST['mostrar_en_portada']) ? 1 : 0;
         
         if ($nombre === null) {
@@ -98,8 +98,8 @@ final class AdminController
         }
 
         Database::ejecutar(
-            'INSERT INTO ligas (nombre, activa, mostrar_en_portada) VALUES (?, ?, ?)',
-            [$nombre, $activa, $mostrarEnPortada]
+            'INSERT INTO ligas (nombre, activo, mostrar_en_portada) VALUES (?, ?, ?)',
+            [$nombre, $activo, $mostrarEnPortada]
         );
         flash('exito', 'Liga agregada al catálogo.');
         redirect('admin/ligas');
@@ -113,7 +113,7 @@ final class AdminController
 
         $id = Validator::entero($parametros[0] ?? null, 1);
         $nombre = Validator::texto($_POST['nombre'] ?? '', 2, 80);
-        $activa = isset($_POST['activa']) ? 1 : 0;
+        $activo = isset($_POST['activa']) ? 1 : 0;
         $mostrarEnPortada = isset($_POST['mostrar_en_portada']) ? 1 : 0;
         
         if ($id === null || $nombre === null) {
@@ -125,7 +125,7 @@ final class AdminController
             redirect('admin/ligas');
         }
 
-        Database::ejecutar('UPDATE ligas SET nombre = ?, activa = ?, mostrar_en_portada = ? WHERE id = ?', [$nombre, $activa, $mostrarEnPortada, $id]);
+        Database::ejecutar('UPDATE ligas SET nombre = ?, activo = ?, mostrar_en_portada = ? WHERE id = ?', [$nombre, $activo, $mostrarEnPortada, $id]);
         flash('exito', 'Liga actualizada.');
         redirect('admin/ligas');
     }
@@ -139,7 +139,7 @@ final class AdminController
         $id = Validator::entero($parametros[0] ?? null, 1);
         if ($id !== null && Database::uno('SELECT id FROM ligas WHERE id = ?', [$id]) !== null) {
             Database::ejecutar(
-                'UPDATE ligas SET activa = CASE WHEN activa = 1 THEN 0 ELSE 1 END WHERE id = ?',
+                'UPDATE ligas SET activo = CASE WHEN activo = 1 THEN 0 ELSE 1 END WHERE id = ?',
                 [$id]
             );
             flash('exito', 'Estado de la liga actualizado.');
@@ -204,9 +204,10 @@ final class AdminController
         View::render('admin_categorias', [
             'categorias' => Database::todos(
                 'SELECT c.*, l.nombre AS liga FROM categorias c
-                 LEFT JOIN ligas l ON l.id = c.liga_id ORDER BY c.id'
+                 LEFT JOIN ligas l ON l.id = c.liga_id 
+                 WHERE c.activo = 1 ORDER BY c.id'
             ),
-            'ligas' => Database::todos('SELECT id, nombre FROM ligas ORDER BY id'),
+            'ligas' => Database::todos('SELECT id, nombre FROM ligas WHERE activo = 1 ORDER BY id'),
         ], 'Categorías');
     }
 
@@ -291,21 +292,23 @@ final class AdminController
             redirect('admin/categorias');
         }
 
-        // Count related products that will be deleted
+        // Count related products
         $productosCount = Database::uno(
-            'SELECT COUNT(*) as count FROM productos WHERE categoria_id = ?',
+            'SELECT COUNT(*) as count FROM productos WHERE categoria_id = ? AND activo = 1',
             [$id]
         );
         $count = (int) ($productosCount['count'] ?? 0);
 
-        // Eliminate the category (ON DELETE CASCADE will delete related products)
-        Database::ejecutar('DELETE FROM categorias WHERE id = ?', [$id]);
-        
         if ($count > 0) {
-            flash('exito', 'Categoría "' . $categoria['nombre'] . '" eliminada. Se eliminaron ' . $count . ' producto(s) asociado(s).');
-        } else {
-            flash('exito', 'Categoría "' . $categoria['nombre'] . '" eliminada.');
+            flash('error', 'No puedes eliminar esta categoría porque tiene ' . $count . ' producto(s) activo(s). Desactívalos primero.');
+            redirect('admin/categorias');
         }
+
+        // FIX: Soft-delete en lugar de hard-delete
+        // Desactivar categoría en lugar de eliminarla
+        Database::ejecutar('UPDATE categorias SET activo = 0 WHERE id = ?', [$id]);
+        
+        flash('exito', 'Categoría "' . $categoria['nombre'] . '" desactivada.');
         redirect('admin/categorias');
     }
 

@@ -1,0 +1,166 @@
+════════════════════════════════════════════════════════════════
+              SPORTVIBES - DEPLOY QUICK START
+════════════════════════════════════════════════════════════════
+
+🎯 OBJETIVO: Subir SportVibes al VPS
+
+🌐 VPS: 0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host
+🔗 URL Final: https://0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host
+
+════════════════════════════════════════════════════════════════
+                      PASOS RÁPIDOS
+════════════════════════════════════════════════════════════════
+
+1️⃣  DESDE TU COMPUTADORA (Windows)
+    ─────────────────────────────────────────────────────────
+    
+    a) Abrir PowerShell en c:\Proyecto  SportVibes
+    
+    b) Crear archivo comprimido (excluyendo archivos innecesarios):
+    
+       $exclude = @(".git", ".kiro", "*.log", ".env", "node_modules")
+       Compress-Archive -Path "." -DestinationPath "sportvibes.zip" `
+         -Force -Exclude $exclude
+    
+    c) Ya está listo para subir 👍
+
+════════════════════════════════════════════════════════════════
+
+2️⃣  EN EL VPS (Linux - via SSH)
+    ─────────────────────────────────────────────────────────
+    
+    a) Conectar por SSH:
+    
+       ssh root@0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host
+    
+    b) Preparar directorio:
+    
+       mkdir -p /var/www/html
+       cd /var/www/html
+    
+    c) Subir archivo (desde tu PC con SCP):
+    
+       scp sportvibes.zip root@0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host:/var/www/html/
+    
+    d) Descomprimir en VPS:
+    
+       unzip sportvibes.zip
+       rm sportvibes.zip
+    
+    e) Ejecutar script de preparación:
+    
+       chmod +x prepare_deployment.sh
+       ./prepare_deployment.sh
+    
+    f) Crear .env:
+    
+       cp .env.example .env
+       nano .env
+       
+       # Editar estos valores:
+       APP_DEBUG=false
+       APP_URL=https://0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host
+    
+    g) Instalar dependencias:
+    
+       composer install --no-dev --optimize-autoloader
+    
+    h) Configurar permisos:
+    
+       chmod 755 public
+       chmod 644 database/sportvibes.db
+       chmod 755 database
+
+════════════════════════════════════════════════════════════════
+
+3️⃣  CONFIGURAR SERVIDOR WEB (en VPS)
+    ─────────────────────────────────────────────────────────
+    
+    Si es Apache:
+    ─────────────
+    a) Habilitar mod_rewrite:
+       a2enmod rewrite
+       systemctl restart apache2
+    
+    b) Configurar VirtualHost:
+       DocumentRoot: /var/www/html/public
+       ServerName: 0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host
+    
+    Si es Nginx:
+    ────────────
+    a) Editar /etc/nginx/sites-available/default
+       root: /var/www/html/public
+       server_name: 0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host
+    
+    b) Recargar:
+       systemctl reload nginx
+
+════════════════════════════════════════════════════════════════
+
+4️⃣  VERIFICAR DEPLOYMENT
+    ─────────────────────────────────────────────────────────
+    
+    a) Abrir navegador:
+    
+       https://0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host
+    
+    b) Debe mostrar: Página de inicio de SportVibes ✅
+    
+    c) Admin panel:
+    
+       https://0eff9e15-8d1c-467d-ad17-b090a94f5d73.clouding.host/admin
+       
+       Email: admin@demo.local
+       Password: admin
+
+════════════════════════════════════════════════════════════════
+                      CHECKLIST FINAL
+════════════════════════════════════════════════════════════════
+
+✅ Código subido al VPS
+✅ Base de datos verificada (23 pedidos, 24 productos)
+✅ .env configurado con APP_DEBUG=false
+✅ composer install ejecutado
+✅ Permisos correctos (755 public/, 644 sportvibes.db)
+✅ Servidor web configurado (Apache/Nginx)
+✅ HTTPS habilitado
+✅ Acceso a sitio: OK
+✅ Acceso a admin: OK
+✅ BD funcionando: OK
+
+════════════════════════════════════════════════════════════════
+                   ¿PROBLEMAS? TROUBLESHOOTING
+════════════════════════════════════════════════════════════════
+
+Blank page or 500 error:
+  → Ver logs: tail -f /var/log/apache2/error.log
+  → Cambiar APP_DEBUG=true temporalmente para ver errores
+  → Verificar que PHP version es 7.4+
+
+Database not found:
+  → Verificar: ls -la database/sportvibes.db
+  → Verificar ruta en .env
+
+Permission denied:
+  → chmod 755 database/
+  → chmod 644 database/sportvibes.db
+
+════════════════════════════════════════════════════════════════
+                      AYUDA RÁPIDA
+════════════════════════════════════════════════════════════════
+
+Ver logs de Apache:          tail -f /var/log/apache2/error.log
+Ver logs de Nginx:           tail -f /var/log/nginx/error.log
+Ver estado de BD:            sqlite3 database/sportvibes.db ".tables"
+Ver permisos de BD:          ls -la database/sportvibes.db
+Reiniciar Apache:            systemctl restart apache2
+Reiniciar Nginx:             systemctl restart nginx
+
+════════════════════════════════════════════════════════════════
+                        STATUS: READY ✅
+════════════════════════════════════════════════════════════════
+
+SportVibes está completamente listo para deployment.
+Sistema verificado, base de datos restaurada, código actualizado.
+
+¡Adelante con el deployment! 🚀

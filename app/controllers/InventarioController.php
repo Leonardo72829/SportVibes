@@ -175,7 +175,7 @@ final class InventarioController
     {
         Auth::requerirRol(['inventario', 'administrador']);
         View::render('inventario_crear', [
-            'ligas' => Database::todos('SELECT id, nombre FROM ligas WHERE activa = 1 ORDER BY id'),
+            'ligas' => Database::todos('SELECT id, nombre FROM ligas WHERE activo = 1 ORDER BY id'),
             'categorias' => Database::todos('SELECT id, liga_id, nombre FROM categorias ORDER BY id'),
             'tallas' => Database::todos('SELECT id, etiqueta FROM tallas ORDER BY id'),
         ], 'Registrar artículo');

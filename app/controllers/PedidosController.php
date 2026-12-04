@@ -116,11 +116,16 @@ final class PedidosController
         validarCsrf();
 
         $usuarioId = (int) Auth::id();
-        $items = CarritoController::obtenerItems($usuarioId);
-        if ($items === []) {
-            flash('error', 'Tu carrito está vacío.');
+        
+        // FIX: Validar que carrito existe ANTES de procesar
+        // Esto evita que se creen pedidos vacíos
+        $cartItems = CarritoController::obtenerItems($usuarioId);
+        if ($cartItems === []) {
+            flash('error', 'Tu carrito está vacío. Por favor, agrega productos antes de continuar.');
             redirect('carrito');
         }
+        
+        $items = $cartItems;
 
         // Agrupar cantidades solicitadas por (producto_id, talla_id) para validar existencias totales.
         $porTalla = [];
@@ -203,6 +208,15 @@ final class PedidosController
                         $item['fuente_personalizada'] ?? null,
                     ]
                 );
+            }
+            
+            // FIX: Validar que se insertaron todos los items
+            $itemsInsertados = Database::uno(
+                'SELECT COUNT(*) as cnt FROM pedido_detalle WHERE pedido_id = ?',
+                [$pedidoId]
+            );
+            if ((int) $itemsInsertados['cnt'] !== count($items)) {
+                throw new RuntimeException('Error crítico: No se guardaron todos los items del pedido. Por favor, inténtalo de nuevo.');
             }
 
             Database::ejecutar(
