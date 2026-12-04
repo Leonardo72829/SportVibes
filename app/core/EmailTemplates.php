@@ -50,7 +50,7 @@ final class EmailTemplates
     public static function confirmacionPedido(array $data): string
     {
         $nombre = htmlspecialchars($data['nombre'] ?? 'Cliente', ENT_QUOTES, 'UTF-8');
-        $pedidoId = htmlspecialchars($data['pedido_id'] ?? '—', ENT_QUOTES, 'UTF-8');
+        $pedidoId = htmlspecialchars($data['numero_pedido'] ?? $data['pedido_id'] ?? '—', ENT_QUOTES, 'UTF-8');
         // Show "Pendiente por asignar" if guía/tracking not yet assigned
         $guiaDisplay = (empty($pedidoId) || $pedidoId === '—') ? 'Pendiente por asignar' : $pedidoId;
         $items = $data['items'] ?? [];
