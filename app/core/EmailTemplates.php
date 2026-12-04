@@ -51,6 +51,8 @@ final class EmailTemplates
     {
         $nombre = htmlspecialchars($data['nombre'] ?? 'Cliente', ENT_QUOTES, 'UTF-8');
         $pedidoId = htmlspecialchars($data['pedido_id'] ?? '—', ENT_QUOTES, 'UTF-8');
+        // Show "Pendiente por asignar" if guía/tracking not yet assigned
+        $guiaDisplay = (empty($pedidoId) || $pedidoId === '—') ? 'Pendiente por asignar' : $pedidoId;
         $items = $data['items'] ?? [];
         $subtotal = htmlspecialchars($data['subtotal'] ?? '$0.00', ENT_QUOTES, 'UTF-8');
         $envio = htmlspecialchars($data['envio'] ?? '$0.00', ENT_QUOTES, 'UTF-8');
@@ -82,7 +84,7 @@ final class EmailTemplates
         }
 
         $content = sprintf(
-            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Confirmación de pedido</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">¡Gracias por tu compra!</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Tu pedido <strong>#%s</strong> ha sido confirmado y está siendo procesado.</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0;text-align:center"><p style="font-size:12px;color:%s;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Número de Pedido</p><p style="font-size:24px;font-weight:700;color:%s;margin:0;font-family:\'Courier New\',monospace">%s</p></div><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Resumen:</strong></p><table style="width:100%%;border-collapse:collapse;margin:0 0 24px 0"><thead><tr style="background-color:%s"><th style="padding:12px;text-align:left;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Producto</th><th style="padding:12px;text-align:center;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Cantidad</th><th style="padding:12px;text-align:right;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Precio</th></tr></thead><tbody>%s</tbody></table><div style="border-top:1px solid %s;padding-top:16px;margin-top:16px;background-color:%s"><table style="width:100%%;border-collapse:collapse"><tr><td style="padding:12px 0;text-align:left;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Subtotal:</td><td style="padding:12px 0;text-align:right;font-size:15px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr><tr><td style="padding:12px 0;text-align:left;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Envío:</td><td style="padding:12px 0;text-align:right;font-size:15px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr><tr style="border-top:1px solid %s"><td style="padding:12px 0;text-align:left;font-size:16px;font-weight:700;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Total:</td><td style="padding:12px 0;text-align:right;font-size:16px;font-weight:700;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr></table></div><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Dirección de entrega:</strong><br>%s</p><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Seguiremos el estado de tu pedido y te notificaremos cuando esté listo para enviar.</p></div>',
+            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Confirmación de pedido</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">¡Gracias por tu compra!</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Tu pedido <strong>#%s</strong> ha sido confirmado y está siendo procesado.</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0;text-align:center"><p style="font-size:12px;color:%s;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Número de Guía</p><p style="font-size:24px;font-weight:700;color:%s;margin:0;font-family:\'Courier New\',monospace">%s</p></div><p style="font-size:14px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Resumen:</strong></p><table style="width:100%%;border-collapse:collapse;margin:0 0 24px 0"><thead><tr style="background-color:%s"><th style="padding:12px;text-align:left;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Producto</th><th style="padding:12px;text-align:center;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Cantidad</th><th style="padding:12px;text-align:right;font-size:12px;font-weight:700;color:%s;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid %s;font-family:\'Barlow Condensed\',Arial,sans-serif">Precio</th></tr></thead><tbody>%s</tbody></table><div style="border-top:1px solid %s;padding-top:16px;margin-top:16px;background-color:%s"><table style="width:100%%;border-collapse:collapse"><tr><td style="padding:12px 0;text-align:left;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Subtotal:</td><td style="padding:12px 0;text-align:right;font-size:15px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr><tr><td style="padding:12px 0;text-align:left;font-size:15px;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Envío:</td><td style="padding:12px 0;text-align:right;font-size:15px;font-weight:600;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr><tr style="border-top:1px solid %s"><td style="padding:12px 0;text-align:left;font-size:16px;font-weight:700;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Total:</td><td style="padding:12px 0;text-align:right;font-size:16px;font-weight:700;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</td></tr></table></div><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Dirección de entrega:</strong><br>%s</p><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Seguiremos el estado de tu pedido y te notificaremos cuando esté listo para enviar.</p></div>',
             self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
             self::COLOR_ON_SURFACE,
@@ -94,7 +96,7 @@ final class EmailTemplates
             self::COLOR_OUTLINE_VARIANT,
             self::COLOR_ON_SURFACE_VARIANT,
             self::COLOR_PRIMARY,
-            $pedidoId,
+            $guiaDisplay,
             self::COLOR_ON_SURFACE,
             self::COLOR_SURFACE_CONTAINER_LOW,
             self::COLOR_ON_SURFACE,
@@ -127,20 +129,22 @@ final class EmailTemplates
     /**
      * Generate order status update email
      * 
-     * @param array $data Keys: nombre, pedido_id, estado (procesando|enviado|entregado), fecha, mensaje
+     * @param array $data Keys: nombre, numero_pedido, estado (procesando|enviado|entregado), fecha, 
+     *                     numero_guia (optional tracking number for enviado state)
      */
     public static function actualizacionEstado(array $data): string
     {
-        $nombre = htmlspecialchars($data['nombre'] ?? 'Cliente', ENT_QUOTES, 'UTF-8');
-        $pedidoId = htmlspecialchars($data['pedido_id'] ?? '—', ENT_QUOTES, 'UTF-8');
-        $estado = strtolower($data['estado'] ?? 'procesando');
+        $nombre = htmlspecialchars($data['nombre'] ?? $data['cliente_nombre'] ?? 'Cliente', ENT_QUOTES, 'UTF-8');
+        $pedidoId = htmlspecialchars($data['numero_pedido'] ?? $data['pedido_id'] ?? '—', ENT_QUOTES, 'UTF-8');
+        $estado = strtolower($data['estado'] ?? $data['estado_nuevo'] ?? 'procesando');
         $fecha = htmlspecialchars($data['fecha'] ?? date('d/m/Y'), ENT_QUOTES, 'UTF-8');
-        $mensaje = htmlspecialchars($data['mensaje'] ?? 'Tu pedido ha sido actualizado.', ENT_QUOTES, 'UTF-8');
+        $numeroGuia = htmlspecialchars($data['numero_guia'] ?? $data['guia'] ?? '', ENT_QUOTES, 'UTF-8');
+        $mensaje = htmlspecialchars($data['mensaje_personalizado'] ?? $data['mensaje'] ?? 'Tu pedido ha sido actualizado.', ENT_QUOTES, 'UTF-8');
 
         // Define status order and labels
-        $estados = ['procesando' => 0, 'enviado' => 1, 'entregado' => 2];
+        $estados = ['en_preparacion' => 0, 'enviado' => 1, 'entregado' => 2];
         $currentStep = $estados[$estado] ?? 0;
-        $statesLabels = ['Procesando', 'Enviado', 'Entregado'];
+        $statesLabels = ['En Preparación', 'Enviado', 'Entregado'];
 
         // Build 3-step progress stepper using tables
         $stepsHtml = '<table style="width:100%;border-collapse:collapse;margin:24px 0"><tr>';
@@ -171,8 +175,37 @@ final class EmailTemplates
         }
         $stepsHtml .= '</tr></table>';
 
+        // Build state-specific details section
+        $detallesHtml = '';
+        if ($estado === 'en_preparacion') {
+            $detallesHtml = sprintf(
+                '<div style="background-color:%s;border-left:4px solid %s;border-radius:4px;padding:16px;margin:16px 0;text-align:center"><p style="font-size:14px;font-weight:600;color:%s;margin:0 0 8px 0;font-family:\'Commissioner\',Arial,sans-serif">📦 Empacando tu pedido</p><p style="font-size:13px;color:%s;margin:0;line-height:1.5;font-family:\'Commissioner\',Arial,sans-serif">Estamos preparando cuidadosamente tus artículos. Pronto recibirás el número de rastreo.</p></div>',
+                self::COLOR_PRIMARY_CONTAINER,
+                self::COLOR_PRIMARY,
+                self::COLOR_ON_SURFACE,
+                self::COLOR_ON_SURFACE_VARIANT
+            );
+        } elseif ($estado === 'enviado' && $numeroGuia !== '') {
+            $detallesHtml = sprintf(
+                '<div style="background-color:%s;border:2px solid %s;border-radius:12px;padding:20px;margin:16px 0;text-align:center"><p style="font-size:12px;color:%s;margin:0 0 8px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Tu número de rastreo</p><p style="font-size:28px;font-weight:700;color:%s;margin:0;font-family:\'Courier New\',monospace;letter-spacing:2px">%s</p></div>',
+                self::COLOR_SURFACE_CONTAINER_LOW,
+                self::COLOR_PRIMARY,
+                self::COLOR_ON_SURFACE_VARIANT,
+                self::COLOR_PRIMARY,
+                $numeroGuia
+            );
+        } elseif ($estado === 'entregado') {
+            $detallesHtml = sprintf(
+                '<div style="background-color:%s;border-left:4px solid %s;border-radius:4px;padding:16px;margin:16px 0;text-align:center"><p style="font-size:14px;font-weight:600;color:%s;margin:0 0 8px 0;font-family:\'Commissioner\',Arial,sans-serif">✓ Entregado</p><p style="font-size:13px;color:%s;margin:0;line-height:1.5;font-family:\'Commissioner\',Arial,sans-serif">¡Tu pedido ha llegado! Gracias por tu compra en SportVibes.</p></div>',
+                self::COLOR_SUCCESS,
+                self::COLOR_SUCCESS,
+                self::COLOR_ON_SURFACE,
+                self::COLOR_ON_SURFACE_VARIANT
+            );
+        }
+
         $content = sprintf(
-            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Estado de pedido</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">Actualización de tu Pedido</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Pedido #%s</p>%s</div><p style="font-size:15px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</p><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Fecha:</strong> %s</p></div>',
+            '<div style="color:%s"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Estado de pedido</p><h1 style="font-size:28px;font-weight:700;margin:0 0 24px 0;color:%s;font-family:\'Barlow Condensed\',Arial,sans-serif;text-transform:uppercase">Actualización de tu Pedido</h1><p style="font-size:15px;line-height:1.6;margin:0 0 24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">Hola %s,</p><div style="background-color:%s;border:1px solid %s;border-radius:12px;padding:20px;margin:24px 0"><p style="font-size:12px;color:%s;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;font-family:\'Barlow Condensed\',Arial,sans-serif">Pedido #%s</p>%s</div>%s<p style="font-size:15px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif">%s</p><p style="font-size:14px;line-height:1.6;margin:24px 0;color:%s;font-family:\'Commissioner\',Arial,sans-serif"><strong>Fecha:</strong> %s</p></div>',
             self::COLOR_ON_SURFACE,
             self::COLOR_PRIMARY,
             self::COLOR_ON_SURFACE,
@@ -183,6 +216,7 @@ final class EmailTemplates
             self::COLOR_ON_SURFACE_VARIANT,
             $pedidoId,
             $stepsHtml,
+            $detallesHtml,
             self::COLOR_ON_SURFACE,
             $mensaje,
             self::COLOR_ON_SURFACE_VARIANT,

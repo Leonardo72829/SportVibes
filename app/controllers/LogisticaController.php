@@ -172,13 +172,15 @@ final class LogisticaController
             'Actualización de tu pedido ' . $pedido['numero_pedido'],
             'actualizacion_estado',
             [
-                'cliente_nombre'       => $pedido['cliente'],
-                'numero_pedido'        => $pedido['numero_pedido'],
-                'estado_anterior'      => $pedido['estado'],
-                'estado_nuevo'         => $estado,
-                'numero_guia'          => $numeroGuiaFinal !== '' ? $numeroGuiaFinal : null,
-                'carrier'              => null,
-                'mensaje_personalizado' => $mensajePersonalizado
+                'nombre'                  => $pedido['cliente'],
+                'cliente_nombre'          => $pedido['cliente'],
+                'numero_pedido'           => $pedido['numero_pedido'],
+                'estado'                  => $estado,
+                'estado_nuevo'            => $estado,
+                'numero_guia'             => $numeroGuiaFinal !== '' ? $numeroGuiaFinal : null,
+                'guia'                    => $numeroGuiaFinal !== '' ? $numeroGuiaFinal : null,
+                'mensaje_personalizado'   => $mensajePersonalizado,
+                'fecha'                   => date('d/m/Y')
             ],
             $id
         );
