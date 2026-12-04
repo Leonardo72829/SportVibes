@@ -91,11 +91,21 @@ final class InventarioController
             flash('error', 'Revisa el código, nombre, precio y costo del artículo.');
             return null;
         }
-        if ($ligaId === null || $categoriaId === null
-            || Database::uno('SELECT id FROM categorias WHERE id = ? AND liga_id = ?', [$categoriaId, $ligaId]) === null) {
-            flash('error', 'La categoría seleccionada no pertenece a la liga elegida.');
-            return null;
+        
+        // Validar que la categoría pertenece a la liga, pero permitir si ambas son null
+        // Esto permite editar productos sin liga/categoría (útil para productos orfandos)
+        if (($ligaId !== null || $categoriaId !== null)) {
+            // Si hay liga O categoría, validar que la categoría pertenezca a la liga
+            if ($ligaId === null || $categoriaId === null) {
+                flash('error', 'Debes seleccionar tanto liga como categoría, o ninguna.');
+                return null;
+            }
+            if (Database::uno('SELECT id FROM categorias WHERE id = ? AND liga_id = ?', [$categoriaId, $ligaId]) === null) {
+                flash('error', 'La categoría seleccionada no pertenece a la liga elegida.');
+                return null;
+            }
         }
+        
         $duplicado = $ignorarId === null
             ? Database::uno('SELECT id FROM productos WHERE codigo_barras = ?', [$codigo])
             : Database::uno('SELECT id FROM productos WHERE codigo_barras = ? AND id <> ?', [$codigo, $ignorarId]);
