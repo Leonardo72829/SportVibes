@@ -397,6 +397,35 @@ function escalaEspaldaV2(string $slug): float
 }
 
 /**
+ * Genera un número de guía único en formato TRACK-YYYYMMDD-XXXXXXXX
+ * donde XXXXXXXX son 8 caracteres alfanuméricos aleatorios.
+ */
+function generarNumeroGuia(): string
+{
+    require_once __DIR__ . '/Database.php';
+    
+    $fecha = date('Ymd');
+    
+    do {
+        // Generar 8 caracteres alfanuméricos aleatorios
+        $caracteres = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $aleatorio = '';
+        for ($i = 0; $i < 8; $i++) {
+            $aleatorio .= $caracteres[random_int(0, strlen($caracteres) - 1)];
+        }
+        $numeroGuia = 'TRACK-' . $fecha . '-' . $aleatorio;
+        
+        // Verificar que sea único en la base de datos
+        $existe = Database::uno(
+            'SELECT id FROM pedidos WHERE numero_guia = ?',
+            [$numeroGuia]
+        );
+    } while ($existe !== null);
+    
+    return $numeroGuia;
+}
+
+/**
  * Espalda real de una prenda del tema v2. Prefiere el archivo guardado en
  * productos.imagen_espalda; si no hay, deduce espalda-<slug> del frente. Busca
  * primero la copia normalizada en v2/espaldas/ y después el original. Si no hay

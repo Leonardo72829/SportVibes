@@ -47,9 +47,16 @@
 
       <?php foreach ($items as $item): ?>
         <div class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-gutter-xs">
-            <span class="font-body text-label-sm text-on-surface-variant uppercase tracking-wider">Producto</span>
-            <span class="font-body text-body-md text-on-surface"><?= e($item['nombre']) ?></span>
+          <div class="flex gap-gutter-md items-start">
+            <?php if (!empty($item['imagen'])): ?>
+              <div class="w-16 h-16 rounded-lg bg-surface-container border border-outline-variant p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                <img src="<?= url('assets/img/' . e($item['imagen'])) ?>" alt="<?= e($item['nombre']) ?>" class="w-full h-full object-cover" loading="lazy">
+              </div>
+            <?php endif; ?>
+            <div class="flex flex-col gap-gutter-xs flex-1">
+              <span class="font-body text-label-sm text-on-surface-variant uppercase tracking-wider">Producto</span>
+              <span class="font-body text-body-md text-on-surface"><?= e($item['nombre']) ?></span>
+            </div>
           </div>
           
           <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-md">

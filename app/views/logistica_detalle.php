@@ -59,16 +59,8 @@
     <p class="resumen__total"><span>Total pagado</span><strong><?= dinero((float) $pedido['total']) ?></strong></p>
 
     <div class="no-imprimir">
-      <form method="post" action="<?= url('logistica/' . (int) $pedido['id'] . '/guia') ?>" class="formulario">
+      <form method="post" action="<?= url('logistica/' . (int) $pedido['id'] . '/estado') ?>" class="formulario">
         <?= csrf_field() ?>
-        <label for="numero_guia">Número de guía</label>
-        <input id="numero_guia" type="text" name="numero_guia" maxlength="60" value="<?= e($pedido['numero_guia'] ?? '') ?>" placeholder="Ej. DHL-99887766">
-        <button class="boton boton--claro" type="submit">Guardar guía</button>
-      </form>
-
-      <form method="post" action="<?= url('logistica/' . (int) $pedido['id'] . '/estado') ?>" class="formulario" style="margin-top: .75rem;">
-        <?= csrf_field() ?>
-        <input type="hidden" name="numero_guia" value="<?= e($pedido['numero_guia'] ?? '') ?>">
         <label for="estado">Actualizar estado del envío</label>
         <select id="estado" name="estado">
           <?php foreach ($estados as $estado): ?>

@@ -130,7 +130,6 @@ final class LogisticaController
 
         $id = Validator::entero($parametros[0] ?? null, 1);
         $estado = (string) ($_POST['estado'] ?? '');
-        $guia = Validator::texto($_POST['numero_guia'] ?? '', 4, 60);
         $pedido = $id === null ? null : self::pedido($id);
 
         if ($pedido === null || !in_array($estado, self::ESTADOS, true)) {
@@ -138,14 +137,12 @@ final class LogisticaController
             redirect('logistica');
         }
 
-        // Validar: "enviado" REQUIERE guía, otros estados no
-        if ($estado === 'enviado' && $guia === null && $pedido['numero_guia'] === null) {
-            flash('error', 'Registra el número de guía antes de marcar el pedido como enviado.');
-            redirect('logistica');
+        // Auto-generar número de guía cuando el estado cambia a "enviado"
+        $numeroGuia = $pedido['numero_guia'];
+        if ($estado === 'enviado' && $numeroGuia === null) {
+            $numeroGuia = generarNumeroGuia();
         }
 
-        // Usar guía nueva o la existente, o null
-        $numeroGuia = $guia ?? $pedido['numero_guia'] ?? null;
         Database::ejecutar(
             'UPDATE pedidos SET estado = ?, numero_guia = ? WHERE id = ?',
             [$estado, $numeroGuia, $id]
@@ -155,7 +152,7 @@ final class LogisticaController
             [$id, $estado, (int) Auth::id()]
         );
 
-        // SP07: el cliente recibe el aviso con el número de guía.
+        // SP07: el cliente recibe el aviso con la actualización de estado.
         Mailer::enviarConPlantilla(
             (string) $pedido['correo'],
             (string) $pedido['cliente'],
@@ -172,6 +169,26 @@ final class LogisticaController
             ],
             $id
         );
+
+        // Si se cambió a "enviado", enviar email con la guía de envío
+        if ($estado === 'enviado' && $numeroGuia !== null) {
+            Mailer::enviarConPlantilla(
+                (string) $pedido['correo'],
+                (string) $pedido['cliente'],
+                'Tu número de guía: ' . $numeroGuia,
+                'guia_envio',
+                [
+                    'nombre'         => $pedido['cliente'],
+                    'pedido_id'      => $pedido['numero_pedido'],
+                    'guia'           => $numeroGuia,
+                    'paqueteria'     => 'En proceso',
+                    'fecha_estimada' => 'Próximos días',
+                    'direccion'      => $pedido['calle'] . ' ' . ($pedido['numero_ext'] ?? '') . ', ' . $pedido['colonia'] . ', ' . $pedido['ciudad'],
+                    'tracking_url'   => url('pedidos')
+                ],
+                $id
+            );
+        }
 
         flash('exito', 'Estado del pedido actualizado y cliente notificado.');
         redirect('logistica');
